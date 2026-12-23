@@ -311,7 +311,7 @@ fun <T> Segments(options: List<Pair<T, String>>, picked: T, onPick: (T) -> Unit,
 
 @Composable
 fun <T> Chips(options: List<Pair<T, String>>, on: (T) -> Boolean, onTap: (T) -> Unit, modifier: Modifier = Modifier) {
-    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (value, text) -> Chip(text, on(value)) { onTap(value) } }
     }
 }
