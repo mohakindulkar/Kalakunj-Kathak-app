@@ -1,8 +1,11 @@
 {
-  "versionCode": 1,
-  "versionName": "0.1.0",
-  "sizeBytes": 3603013,
+  "versionCode": 2,
+  "versionName": "0.1.1",
+  "sizeBytes": 3607109,
   "changes": [
-    "First version"
+    "Students bring their phone up to date with one message from the teacher",
+    "Two children can share a phone",
+    "Your own register stays apart from the sample class",
+    "Deleting asks first"
   ]
 }
