@@ -13,42 +13,50 @@ permissions:
   contents: read
 
 jobs:
-  apk:
-    name: APKs
+  test:
+    name: Unit tests and screens
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
+    permissions:
+      contents: write # commits refreshed screenshots when the commit message asks for them
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { cache-read-only: false }
-      - name: Assemble
-        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace -q 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: apks
-          path: |
-            build.log
-            app/build/outputs/apk/**/*.apk
+      - name: Compile
+        run: ./gradlew :app:compileDebugUnitTestKotlin 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Test
+        run: ./gradlew :app:testDebugUnitTest --continue 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Explain the failure
+        if: failure()
+        run: python3 ci/annotate.py build.log
+      - name: Refresh screenshots
+        if: always() && contains(github.event.head_commit.message, '[screens]')
+        run: |
+          shopt -s globstar nullglob
+          sudo apt-get install -y -q webp >/dev/null
+          rm -rf docs/screens && mkdir -p docs/screens
+          for f in app/build/outputs/roborazzi/**/*.png; do cwebp -quiet -q 78 "$f" -o "docs/screens/$(basename "${f%.png}").webp"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/screens
+          git diff --cached --quiet || { git commit -qm "Refresh screenshots"; git pull -q --rebase; git push -q; }
 
-  tests:
-    name: Unit tests and screens
+  apk:
+    name: Release APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Test
-        run: ./gradlew :app:testDebugUnitTest -q 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+      - name: Assemble
+        run: ./gradlew :app:assembleRelease 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Explain the failure
+        if: failure()
+        run: python3 ci/annotate.py build.log
       - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: tests
-          path: |
-            test.log
-            app/build/outputs/roborazzi/**
-            app/build/test-results/**/*.xml
+        with: { name: avartan-apk, path: "app/build/outputs/apk/release/*.apk" }

@@ -1,0 +1,298 @@
+package app.avartan.ui.student
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import app.avartan.R
+import app.avartan.data.Institute
+import app.avartan.data.Ledger
+import app.avartan.data.PayMode
+import app.avartan.data.Student
+import app.avartan.pay.GatewayResult
+import app.avartan.pay.Gateways
+import app.avartan.pay.Order
+import app.avartan.pay.PaymentGateway
+import app.avartan.pay.Upi
+import app.avartan.pay.UpiRequest
+import app.avartan.pay.UpiStatus
+import app.avartan.ui.Gone
+import app.avartan.ui.LocalRepo
+import app.avartan.ui.Nav
+import app.avartan.ui.Route
+import app.avartan.ui.Send
+import app.avartan.ui.classData
+import app.avartan.ui.label
+import app.avartan.ui.money
+import app.avartan.ui.monthList
+import app.avartan.ui.parts.Chips
+import app.avartan.ui.parts.Field
+import app.avartan.ui.parts.FormLabel
+import app.avartan.ui.parts.GroupRow
+import app.avartan.ui.parts.Heading
+import app.avartan.ui.parts.LocalSnack
+import app.avartan.ui.parts.MainButton
+import app.avartan.ui.parts.Page
+import app.avartan.ui.parts.Pill
+import app.avartan.ui.parts.QrImage
+import app.avartan.ui.parts.Segments
+import app.avartan.ui.parts.SoftButton
+import app.avartan.ui.parts.SymTile
+import app.avartan.ui.parts.Symbol
+import app.avartan.ui.theme.Sym
+import kotlinx.coroutines.launch
+
+/**
+ * Money goes straight from the family's UPI app to the teacher's bank account. No company sits in
+ * between, so there's no fee, and also nobody to tell this app it arrived: the teacher confirms.
+ */
+@Composable
+fun PayPage(nav: Nav, claim: Boolean) {
+    val repo = LocalRepo.current
+    val ctx = LocalContext.current
+    val data = classData()
+    val snack = LocalSnack.current
+    val scope = rememberCoroutineScope()
+    val s = me() ?: return Gone(nav)
+    val i = data.institute ?: return Gone(nav)
+    val a = remember(data, s.id) { Ledger.account(data, s, repo.today()) }
+    var count by rememberSaveable { mutableIntStateOf(a.open.size.coerceAtLeast(1)) }
+    var claiming by rememberSaveable { mutableStateOf(claim) }
+    var sent by rememberSaveable { mutableStateOf<String?>(null) }
+    var showQr by rememberSaveable { mutableStateOf(false) }
+    var asking by remember { mutableStateOf(false) }
+    var testing by remember { mutableStateOf<String?>(null) }
+    val (amount, months) = a.quote(count)
+    val teacher = i.teacher.substringBefore(' ')
+    val note = "${s.code} ${monthList(months)}"
+
+    sent?.let { id ->
+        val p = data.payments.firstOrNull { it.id == id }
+        return Told(nav, i, s, p?.amount ?: amount, p?.reference.orEmpty())
+    }
+    if (claiming) return ClaimForm(teacher, amount, monthList(months), count, a.open.size, { count = it }, { if (claim) nav.back() else claiming = false }) { mode, ref ->
+        sent = repo.claim(s.id, amount, mode, ref).id
+    }
+
+    val failed = stringResource(R.string.upi_failed)
+    val none = stringResource(R.string.upi_wouldnt_open)
+    val upi = rememberLauncherForActivityResult(Upi.Contract) { r ->
+        when (r.status) {
+            UpiStatus.Success -> sent = repo.claim(s.id, amount, PayMode.Upi, r.reference).id
+            UpiStatus.Failed -> scope.launch { snack.showSnackbar(failed) }
+            else -> asking = true
+        }
+    }
+    fun request(app: String?) = UpiRequest(i.upiId, i.teacher, amount, note, app)
+    val ready = Upi.isValid(i.upiId)
+
+    Page(stringResource(R.string.pay_fees), nav::back) {
+        item(key = "amount") {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(24.dp)) {
+                    AnimatedContent(amount, label = "amount") { Text(money(it), style = MaterialTheme.typography.displayMedium) }
+                    Text(stringResource(R.string.covers, monthList(months)), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.to_teacher, i.teacher), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            MonthChips(count, a.open.size) { count = it }
+        }
+        item(key = "upi") {
+            Heading(stringResource(R.string.pay_upi))
+            if (!ready) {
+                GroupRow(0, 1, stringResource(R.string.upi_missing), sub = stringResource(if (i.sample) R.string.upi_missing_sample else R.string.upi_missing_body, teacher), leading = { SymTile(Sym.AccountBalance) })
+            } else {
+                val apps = remember { Upi.apps(ctx) }
+                val rows = apps.size.coerceAtLeast(1) + 1
+                if (apps.isEmpty()) GroupRow(0, rows, stringResource(R.string.any_upi_app), leading = { SymTile(Sym.AccountBalanceWallet) }, onClick = {
+                    runCatching { upi.launch(request(null)) }.onFailure { scope.launch { snack.showSnackbar(none) } }
+                })
+                apps.forEachIndexed { k, app ->
+                    GroupRow(
+                        k, rows, app.label,
+                        leading = {
+                            val icon = remember(app.packageName) { app.icon?.toBitmap(96, 96)?.asImageBitmap() }
+                            if (icon != null) Image(icon, null, Modifier.size(42.dp).clip(MaterialTheme.shapes.medium)) else SymTile(Sym.AccountBalanceWallet)
+                        },
+                        trailing = { Symbol(Sym.ChevronRight) },
+                        onClick = { runCatching { upi.launch(request(app.packageName)) }.onFailure { scope.launch { snack.showSnackbar(none) } } },
+                    )
+                }
+                GroupRow(rows - 1, rows, stringResource(R.string.scan_or_copy), sub = stringResource(R.string.scan_or_copy_body), leading = { SymTile(Sym.QrCode2) },
+                    trailing = { Symbol(if (showQr) Sym.KeyboardArrowUp else Sym.KeyboardArrowDown) }, onClick = { showQr = !showQr })
+                AnimatedVisibility(showQr) {
+                    Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        QrImage(request(null).link(), Modifier.size(260.dp).clip(MaterialTheme.shapes.extraLarge))
+                        Spacer(Modifier.height(12.dp))
+                        Text(i.upiId, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(8.dp))
+                        SoftButton(stringResource(R.string.copy_upi), { ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("UPI", i.upiId)) }, sym = Sym.ContentCopy)
+                    }
+                }
+                Text(stringResource(R.string.upi_free), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item(key = "gateway") {
+            Heading(stringResource(R.string.other_ways))
+            val gate = remember(i) { Gateways.forInstitute(i) }
+            val ways = listOf(R.string.way_card to Sym.CreditCard, R.string.way_bank to Sym.AccountBalance, R.string.way_wallet to Sym.AccountBalanceWallet)
+            val on = gate.status != PaymentGateway.Status.NotConnected
+            ways.forEachIndexed { k, (name, sym) ->
+                val text = stringResource(name)
+                GroupRow(k, ways.size, text, leading = { SymTile(sym) }, trailing = {
+                    when (gate.status) {
+                        PaymentGateway.Status.NotConnected -> Pill(stringResource(R.string.coming_later), MaterialTheme.colorScheme.onSurfaceVariant, MaterialTheme.colorScheme.surfaceContainerHighest)
+                        PaymentGateway.Status.Test -> Pill(stringResource(R.string.test_mode), MaterialTheme.colorScheme.onTertiaryContainer, MaterialTheme.colorScheme.tertiaryContainer)
+                        PaymentGateway.Status.Live -> Symbol(Sym.ChevronRight)
+                    }
+                }, onClick = if (on) ({ testing = text }) else null)
+            }
+        }
+        item(key = "done") {
+            Spacer(Modifier.height(24.dp))
+            SoftButton(stringResource(R.string.already_paid), { claiming = true }, Modifier.fillMaxWidth().height(54.dp), Sym.TaskAlt)
+        }
+    }
+
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(R.string.did_it_go)) },
+        text = { Text(stringResource(R.string.did_it_go_body, teacher)) },
+        confirmButton = { Button({ asking = false; claiming = true }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.yes_paid)) } },
+        dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.not_yet)) } },
+    )
+    testing?.let { way ->
+        TestSheet(i, Order(s.id, s.name, amount, note), way, onClose = { testing = null }) { ref ->
+            testing = null
+            val p = repo.recordPayment(s.id, amount, PayMode.Online, repo.today(), ref)
+            nav.swap(Route.Receipt(p.id))
+        }
+    }
+}
+
+@Composable
+private fun MonthChips(count: Int, open: Int, onPick: (Int) -> Unit) {
+    val options = (1..maxOf(3, open + 1).coerceAtMost(6)).toList()
+    Chips(options.map { it to pluralStringResource(R.plurals.n_months, it, it) }, { it == count }, onPick)
+}
+
+@Composable
+private fun ClaimForm(teacher: String, amount: Int, months: String, count: Int, open: Int, onCount: (Int) -> Unit, onBack: () -> Unit, onSend: (PayMode, String) -> Unit) {
+    var mode by rememberSaveable { mutableStateOf(PayMode.Upi) }
+    var ref by rememberSaveable { mutableStateOf("") }
+    Page(stringResource(R.string.already_paid), onBack, bottom = {
+        MainButton(stringResource(R.string.tell_teacher, teacher), { onSend(mode, ref) }, sym = Sym.Send)
+    }) {
+        item {
+            Text(stringResource(R.string.claim_body, teacher), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FormLabel(stringResource(R.string.how_much))
+            MonthChips(count, open, onCount)
+            Spacer(Modifier.height(12.dp))
+            Text(money(amount), style = MaterialTheme.typography.headlineLarge)
+            Text(stringResource(R.string.covers, months), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FormLabel(stringResource(R.string.how_paid))
+            Segments(listOf(PayMode.Upi, PayMode.Cash, PayMode.Bank).map { it to stringResource(it.label) }, mode, { mode = it })
+            Spacer(Modifier.height(16.dp))
+            if (mode != PayMode.Cash) Field(ref, { ref = it }, stringResource(R.string.reference_optional), hint = stringResource(R.string.reference_hint), caps = KeyboardCapitalization.Characters)
+        }
+    }
+}
+
+/** The claim is on this phone. WhatsApp carries it to the teacher until the two phones share a server. */
+@Composable
+private fun Told(nav: Nav, i: Institute, s: Student, amount: Int, ref: String) {
+    val ctx = LocalContext.current
+    val teacher = i.teacher.substringBefore(' ')
+    val message = stringResource(R.string.claim_message, money(amount), s.name) + if (ref.isNotBlank()) "\n" + stringResource(R.string.ref_x, ref) else ""
+    Page("", nav::back, bottom = {
+        MainButton(stringResource(R.string.send_whatsapp), { Send.message(ctx, i.phone, message) }, sym = Sym.Chat)
+        TextButton(nav::back, Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.done)) }
+    }) {
+        item {
+            Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                app.avartan.ui.teacher.SettledMark()
+                Spacer(Modifier.height(24.dp))
+                Text(stringResource(R.string.told_title, money(amount)), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.told_body, teacher), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/** What a gateway's checkout will feel like, with the outcome chosen by hand. */
+@Composable
+private fun TestSheet(i: Institute, order: Order, way: String, onClose: () -> Unit, onPaid: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    fun run(ok: Boolean) {
+        busy = true; failed = false
+        scope.launch {
+            when (val r = Gateways.forInstitute(i).pay(order, ok)) {
+                is GatewayResult.Paid -> onPaid(r.reference)
+                else -> { busy = false; failed = true }
+            }
+        }
+    }
+    ModalBottomSheet(onDismissRequest = { if (!busy) onClose() }) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding().padding(bottom = 20.dp)) {
+            Text(way, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(money(order.amount), style = MaterialTheme.typography.displaySmall)
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.test_sheet_body), style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(20.dp))
+            if (busy) Box(Modifier.fillMaxWidth().height(124.dp), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(72.dp)) }
+            else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (failed) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Symbol(Sym.Error, tint = MaterialTheme.colorScheme.error, fill = 1f); Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.test_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                }
+                MainButton(stringResource(R.string.test_succeed), { run(true) })
+                SoftButton(stringResource(R.string.test_fail), { run(false) }, Modifier.fillMaxWidth().height(52.dp))
+            }
+        }
+    }
+}

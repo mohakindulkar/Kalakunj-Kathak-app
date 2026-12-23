@@ -1,0 +1,560 @@
+# key | English | Marathi        {1s} {2d} are values. key#one / key#other are plurals.
+app_name | Avartan | आवर्तन
+back | Back | मागे
+next | Next | पुढे
+skip | Skip | वगळा
+done | Done | झालं
+save | Save | सेव्ह करा
+saved | Saved | सेव्ह झालं
+cancel | Cancel | रद्द करा
+change | Change | बदला
+edit | Edit | बदल करा
+delete | Delete | काढून टाका
+clear | Clear | पुसा
+send | Send | पाठवा
+share | Share | शेअर करा
+call | Call | फोन करा
+message | Message | मेसेज करा
+remind | Remind | आठवण करा
+more | More | आणखी
+today | Today | आज
+tomorrow | Tomorrow | उद्या
+yesterday | Yesterday | काल
+just_now | Just now | आत्ताच
+everyone | Everyone | सगळे
+needed | This is needed | हे भरणं गरजेचं आहे
+settings | Settings | सेटिंग्ज
+see_all | See all | सगळं पाहा
+
+# Welcome
+welcome_title | Your class, all in one place | तुमचा क्लास, एकाच ठिकाणी
+welcome_body | Fees, attendance and notices for teachers and their students. | शिक्षक आणि विद्यार्थ्यांसाठी फी, हजेरी आणि सूचना.
+i_teach | I teach | मी शिकवते / शिकवतो
+i_teach_body | See who has paid, take attendance, send notices | फी कोणी दिली ते पाहा, हजेरी घ्या, सूचना द्या
+i_learn | I learn | मी शिकते / शिकतो
+i_learn_body | Pay fees, check in to class, never miss a notice | फी भरा, हजेरी लावा, एकही सूचना चुकवू नका
+look_around_first | Look around a sample class first | आधी नमुना क्लास पाहा
+tour_t1 | Tap only who is missing | फक्त गैरहजर असलेल्यांवर टॅप करा
+tour_t1_body | Everyone starts as here. Fifteen students with two away takes two taps and Save. | सुरुवातीला सगळे हजर असतात. पंधरा जणांत दोघं नसतील तर दोन टॅप आणि सेव्ह.
+tour_t2 | One bead for every student | प्रत्येक विद्यार्थ्यासाठी एक मणी
+tour_t2_body | A bead fills when a month is paid. A glance tells you who is left. | महिन्याची फी आली की मणी भरतो. कोण राहिलं ते एका नजरेत दिसतं.
+tour_t3 | The app does the asking | आठवण ॲप करून देतं
+tour_t3_body | Students get a reminder every day from the due date until they pay. You never have to bring it up. | फी भरेपर्यंत विद्यार्थ्यांना दररोज आठवण जाते. तुम्हाला विचारावं लागत नाही.
+tour_s1 | Pay in a few seconds | काही सेकंदांत फी भरा
+tour_s1_body | Your UPI app opens with the amount already filled in. The receipt stays here. | तुमचं UPI ॲप रक्कम भरूनच उघडतं. पावती इथेच राहते.
+tour_s2 | Your pass at the door | दारावर दाखवायचा तुमचा पास
+tour_s2_body | Hold it up when you reach class and you are marked here. It works without internet. | क्लासला पोहोचल्यावर हा दाखवा, हजेरी लागते. इंटरनेट लागत नाही.
+tour_s3 | Know before you leave home | घरून निघण्याआधीच कळेल
+tour_s3_body | Cancelled class, new time or a costume trial: it is all in one list. | क्लास रद्द, नवी वेळ किंवा कॉश्च्यूम ट्रायल: सगळं एकाच यादीत.
+tour_day_1 | 5 December | 5 डिसेंबर
+tour_day_2 | 6 December | 6 डिसेंबर
+tour_day_3 | 7 December | 7 डिसेंबर
+tour_n1 | December fees are due today | डिसेंबरची फी आज भरायची आहे
+tour_n2 | December fees are still due | डिसेंबरची फी अजून बाकी आहे
+tour_n3 | Paid. Reminders stop here. | फी भरली. आता आठवण येणार नाही.
+tour_notice_1 | Praveshika is cancelled today | आज प्रवेशिकाचा क्लास नाही
+tour_notice_2 | Costume trial on Sunday | रविवारी कॉश्च्यूम ट्रायल
+tour_pay_due | December, was due on the 5th | डिसेंबर, 5 तारखेपर्यंत भरायची होती
+tour_pay_done | December is settled | डिसेंबरची फी पूर्ण
+set_up_my_class | Set up my class | माझा क्लास सुरू करा
+join_my_class | Join my class | माझ्या क्लासमध्ये सामील व्हा
+
+# Setting up
+your_class | Your class | तुमचा क्लास
+class_name | Class name | क्लासचं नाव
+class_name_hint | Such as Kalakunj Kathak Kendra | उदा. कलाकुंज कथक केंद्र
+your_name | Teacher’s name | शिक्षकांचं नाव
+what_you_teach | What you teach | काय शिकवता
+what_you_teach_hint | Kathak, singing, maths tuition | कथक, गायन, गणिताची शिकवणी
+upi_id | UPI ID | UPI ID
+upi_id_optional | UPI ID (can wait) | UPI ID (नंतर दिला तरी चालेल)
+upi_id_hint | Fees go straight to the bank account behind it | फी थेट याच्याशी जोडलेल्या बँक खात्यात जाते
+upi_id_wrong | A UPI ID looks like name@bank | UPI ID असा दिसतो: name@bank
+first_batch | Your first batch | तुमची पहिली बॅच
+batch | Batch | बॅच
+batches | Batches | बॅचेस
+batch_name | Batch name | बॅचचं नाव
+batch_name_hint | Such as Praveshika or Evening beginners | उदा. प्रवेशिका किंवा संध्याकाळची बॅच
+monthly_fee | Monthly fee | महिन्याची फी
+class_days | Class days | क्लासचे वार
+pick_days | Pick at least one day | किमान एक वार निवडा
+class_time | Class time | क्लासची वेळ
+starts_at | Starts at | सुरू होण्याची वेळ
+n_min | {1d} min | {1d} मि.
+open_my_class | Open my class | माझा क्लास उघडा
+add_batch | Add a batch | बॅच जोडा
+edit_batch | Edit batch | बॅचमध्ये बदल
+delete_batch | Delete this batch | ही बॅच काढून टाका
+new_fee_from | New fee starts from | नवी फी कधीपासून
+room_optional | Room or place (optional) | खोली किंवा जागा (ऐच्छिक)
+no_batches | Add your first batch | पहिली बॅच जोडा
+no_batches_body | A batch has its days, its time and its monthly fee. | बॅच म्हणजे तिचे वार, वेळ आणि महिन्याची फी.
+per_month | {1s} a month | महिना {1s}
+fee_a_month | {1s} a month | महिना {1s}
+
+# Joining
+join_body | Your teacher has an invite for you. Scan it from their phone, or copy the whole WhatsApp message they sent. | तुमच्या शिक्षकांकडे तुमच्यासाठी आमंत्रण आहे. त्यांच्या फोनवरून ते स्कॅन करा, किंवा त्यांनी पाठवलेला पूर्ण WhatsApp मेसेज कॉपी करा.
+scan_invite | Scan the invite | आमंत्रण स्कॅन करा
+paste_invite | Paste the copied message | कॉपी केलेला मेसेज पेस्ट करा
+join_wrong | That is not an invite. Copy the whole message, including the long code at the end, and try again. | हे आमंत्रण नाही. शेवटच्या मोठ्या कोडसह पूर्ण मेसेज कॉपी करून पुन्हा प्रयत्न करा.
+join_how | No invite yet? Ask your teacher to open your name in Avartan and tap Connect app. | आमंत्रण मिळालं नाही? शिक्षकांना आवर्तनमध्ये तुमचं नाव उघडून ‘ॲप जोडा’ वर टॅप करायला सांगा.
+camera_needed | The camera is only used to read the QR code. | कॅमेरा फक्त QR कोड वाचण्यासाठी वापरला जातो.
+allow_camera | Allow camera | कॅमेऱ्याला परवानगी द्या
+camera_failed | The camera would not open. Close other camera apps and come back. | कॅमेरा उघडला नाही. कॅमेरा वापरणारी इतर ॲप्स बंद करून पुन्हा या.
+qr_code | QR code | QR कोड
+
+# Tabs
+tab_today | Today | आज
+tab_home | Home | होम
+tab_students | Students | विद्यार्थी
+tab_fees | Fees | फी
+tab_notices | Notices | सूचना
+tab_study | Study | अभ्यास
+tab_classes | Classes | क्लास
+
+# Today
+sample_note | This is a sample class. Tap here when you want to start your own. | हा नमुना क्लास आहे. तुमचा क्लास सुरू करायचा असेल तेव्हा इथे टॅप करा.
+on_now | On now | आत्ता सुरू आहे
+starting_now | Starting now | आत्ता सुरू होतोय
+starts_in_min#one | Starts in {1d} minute | {1d} मिनिटात सुरू
+starts_in_min#other | Starts in {1d} minutes | {1d} मिनिटांत सुरू
+next_today | Next class today | आजचा पुढचा क्लास
+next_on | Next class: {1s} | पुढचा क्लास: {1s}
+class_line | {1s} to {2s} | {1s} ते {2s}
+students#one | {1d} student | {1d} विद्यार्थी
+students#other | {1d} students | {1d} विद्यार्थी
+n_of_m | {1d} of {2d} | {2d} पैकी {1d}
+n_of_m_here | {1d} of {2d} here | {2d} पैकी {1d} हजर
+n_of_m_paid | {1d} of {2d} paid | {2d} पैकी {1d} जणांची फी आली
+n_slash_m | {1d}/{2d} | {1d}/{2d}
+take_attendance | Take attendance | हजेरी घ्या
+change_attendance | Change attendance | हजेरी बदला
+cancel_class | Cancel class | क्लास रद्द करा
+nothing_until | Nothing until {1s} | {1s}पर्यंत क्लास नाही
+also_today | Also today | आज आणखी
+not_marked | Attendance not taken | हजेरी राहिली आहे
+mark | Mark | घ्या
+cancelled | Cancelled | रद्द
+worth_a_call | Worth a call | एकदा फोन करा
+missed_last#one | Missed the last class | मागच्या क्लासला गैरहजर
+missed_last#other | Missed the last {1d} classes | मागचे {1d} क्लास गैरहजर
+month_fees | {1s} fees | {1s}ची फी
+all_in | All of it is in | सगळी फी आली
+to_come | {1s} to come | {1s} बाकी
+claims_waiting#one | {1d} payment to confirm | {1d} पेमेंट तपासायचं आहे
+claims_waiting#other | {1d} payments to confirm | {1d} पेमेंट तपासायची आहेत
+cancel_q | Cancel {1s}? | {1s} रद्द करायची?
+cancel_explain | The class comes off the timetable, a notice is posted, and WhatsApp opens so you can tell everyone right away. | क्लास वेळापत्रकातून निघेल, सूचना लागेल आणि सगळ्यांना लगेच कळवायला WhatsApp उघडेल.
+cancel_and_tell | Cancel and tell everyone | रद्द करा आणि कळवा
+keep_class | Keep the class | क्लास ठेवा
+cancel_notice_title | No {1s} class: {2s} | {1s} क्लास नाही: {2s}
+cancel_notice_body | The {1s} class is cancelled.\n{2s} | {1s} चा क्लास रद्द आहे.\n{2s}
+
+# Roll
+save_everyone | Save: everyone is here | सेव्ह करा: सगळे हजर
+save_roll#one | Save: {1d} here, {2d} away | सेव्ह करा: {1d} हजर, {2d} गैरहजर
+save_roll#other | Save: {1d} here, {2d} away | सेव्ह करा: {1d} हजर, {2d} गैरहजर
+roll_hint | Tap whoever is away. Press and hold for late. | गैरहजर असलेल्यांवर टॅप करा. उशिरा आल्यास दाबून ठेवा.
+roll_saved | Attendance saved | हजेरी सेव्ह झाली
+tell_families | Tell the families | पालकांना कळवा
+absent_message | Namaste, {1s} was not in the {2s} class today. Hope all is well.\n{3s} | नमस्कार, {1s} आज {2s} क्लासला आली/आला नाही. सगळं ठीक आहे ना?\n{3s}
+absent_topic | We covered: {1s} | आज शिकवलं: {1s}
+covered | What you covered (optional) | आज काय शिकवलं (ऐच्छिक)
+covered_hint | Shown to whoever missed the class | गैरहजर असलेल्यांना हे दिसतं
+batch_empty | No students in this batch | या बॅचमध्ये विद्यार्थी नाहीत
+batch_empty_body | Add students and they will show up here. | विद्यार्थी जोडा, ते इथे दिसतील.
+class_cancelled | This class was cancelled | हा क्लास रद्द केला होता
+class_cancelled_body | It does not count against anyone’s attendance. | याचा कोणाच्याही हजेरीवर परिणाम होत नाही.
+class_back_on | It is back on | क्लास होणार आहे
+mark_here | Here | हजर
+mark_late | Late | उशिरा
+mark_away | Away | गैरहजर
+mark_none | Not marked | नोंद नाही
+mark_absent | Mark away | गैरहजर करा
+scan | Scan | स्कॅन
+scan_title | Scan passes | पास स्कॅन करा
+scan_hint | Hold a student’s pass in front of the camera. | विद्यार्थ्याचा पास कॅमेऱ्यासमोर धरा.
+scan_welcome | {1s} is here | {1s} हजर
+scan_late | {1s} is here, a little late | {1s} हजर, थोडा उशीर
+scan_already | {1s} is already marked | {1s}ची हजेरी आधीच लागली आहे
+scan_stale | {1s}’s pass has run out. Open the pass again and scan the live one. | {1s}चा पास जुना आहे. पास पुन्हा उघडून नवा स्कॅन करा.
+scan_other | {1s} is in another batch. Mark by hand if they are joining today. | {1s} दुसऱ्या बॅचमध्ये आहे. आज इथे असेल तर हाताने नोंद करा.
+scan_unknown | That is not a student pass. | हा विद्यार्थ्याचा पास नाही.
+
+# Students
+add_student | Add a student | विद्यार्थी जोडा
+edit_student | Edit student | माहिती बदला
+find_student | Find a student | विद्यार्थी शोधा
+nobody_found | Nobody called “{1s}” | “{1s}” नावाचं कोणी नाही
+nobody_found_body | Check the spelling, or search by student code. | स्पेलिंग तपासा, किंवा विद्यार्थी कोडने शोधा.
+no_students | Add your first student | पहिला विद्यार्थी जोडा
+no_students_body | A name and a batch is enough to begin. | सुरुवातीला नाव आणि बॅच पुरेशी आहे.
+past_students | Past students | जुने विद्यार्थी
+student_name | Student’s name | विद्यार्थ्याचं नाव
+whatsapp_number | WhatsApp number (optional) | WhatsApp नंबर (ऐच्छिक)
+whatsapp_number_hint | Reminders and receipts go here | आठवणी आणि पावत्या इथे जातात
+phone_wrong | A mobile number has 10 digits | मोबाईल नंबर 10 अंकी असतो
+guardian_optional | Parent’s name (optional) | पालकांचं नाव (ऐच्छिक)
+pick_batch | Pick a batch | बॅच निवडा
+joined_on | Joined on | प्रवेशाची तारीख
+fees_so_far | Fees so far | आतापर्यंतची फी
+paid_till_last | Paid till {1s} | {1s}पर्यंत भरली
+months_behind#one | {1d} month behind | {1d} महिना बाकी
+months_behind#other | {1d} months behind | {1d} महिने बाकी
+own_fee | Different fee for this student (optional) | या विद्यार्थ्यासाठी वेगळी फी (ऐच्छिक)
+own_fee_hint | Leave empty for the batch fee, {1s} | बॅचची फी {1s} हवी असेल तर रिकामं ठेवा
+notes_optional | Notes, only you see these (optional) | नोंदी, फक्त तुम्हालाच दिसतात (ऐच्छिक)
+connect_app | Connect app | ॲप जोडा
+attendance | Attendance | हजेरी
+payments | Payments | पेमेंट
+about_student | About | माहिती
+joined | Joined | प्रवेश
+guardian | Parent | पालक
+phone | Phone | फोन
+notes | Notes | नोंदी
+left_class | Left the class | क्लास सोडला
+back_in_class | Back in the class | पुन्हा क्लासमध्ये
+left_q | Has {1s} left the class? | {1s} ने क्लास सोडला का?
+left_explain | They come off attendance and fees. Their history stays, and you can bring them back any time. | हजेरी आणि फीच्या यादीतून नाव निघेल. जुनी माहिती राहील आणि कधीही परत आणता येईल.
+came_to | Came to {1d} of {2d} classes | {2d} पैकी {1d} क्लासला हजर
+late_times#one | Late once | एकदा उशिरा
+late_times#other | Late {1d} times | {1d} वेळा उशिरा
+streak#one | {1d} class in a row | सलग {1d} क्लास
+streak#other | {1d} classes in a row | सलग {1d} क्लास
+month_grid_hint | Tap a month to see it or to let it go. | महिना पाहायला किंवा माफ करायला त्यावर टॅप करा.
+month_detail | Fee {1s}, paid {2s}, due {3s} | फी {1s}, भरली {2s}, शेवटची तारीख {3s}
+waive_explain | If {1s} was away for a long illness or a break, you can let this month go. | {1s} दीर्घ आजारपणामुळे किंवा सुट्टीमुळे नसेल तर हा महिना माफ करू शकता.
+unwaive_explain | You let this month go for {1s}. | {1s}साठी हा महिना माफ केला आहे.
+waive_month | Let this month go | हा महिना माफ करा
+charge_month | Charge this month again | या महिन्याची फी पुन्हा लावा
+
+# Invite
+invite_title | Bring {1s} in | {1s}ला ॲपमध्ये आणा
+invite_body | On the student’s phone, open Avartan, choose I learn, and scan this. | विद्यार्थ्याच्या फोनवर आवर्तन उघडा, ‘मी शिकते’ निवडा आणि हे स्कॅन करा.
+invite_refresh | Send it again any time to update their phone with new payments, attendance and notices. | नवीन पेमेंट, हजेरी आणि सूचना त्यांच्या फोनवर पोहोचवायला हे पुन्हा कधीही पाठवा.
+send_invite | Send on WhatsApp instead | त्याऐवजी WhatsApp वर पाठवा
+invite_message | Namaste {1s}, {2s} is on Avartan. It shows fees, attendance and notices.\n\n1. Install: {3s}\n2. Copy this whole message\n3. Open Avartan, choose I learn, and tap Paste the copied message | नमस्कार {1s}, {2s} आता आवर्तन ॲपवर आहे. फी, हजेरी आणि सूचना इथे दिसतात.\n\n1. इन्स्टॉल करा: {3s}\n2. हा पूर्ण मेसेज कॉपी करा\n3. आवर्तन उघडा, ‘मी शिकते’ निवडा आणि ‘कॉपी केलेला मेसेज पेस्ट करा’ वर टॅप करा
+
+# Fees
+to_confirm | Check your bank, then confirm | बँकेत पाहा, मग नक्की करा
+says_paid | {1s} says it is paid | {1s}: फी भरल्याचं कळवलं आहे
+ref_x | Ref {1s} | संदर्भ {1s}
+got_it | Money came in | पैसे आले
+not_received | Not received | मिळाले नाहीत
+of_amount | of {1s} | {1s} पैकी
+ring_hint | Each bead is a student. Tap one to open them. | प्रत्येक मणी म्हणजे एक विद्यार्थी. उघडायला टॅप करा.
+unpaid_n | Unpaid {1d} | बाकी {1d}
+paid_n | Paid {1d} | भरली {1d}
+remind_all#one | Remind {1d} student | {1d} विद्यार्थ्याला आठवण करा
+remind_all#other | Remind all {1d}, one by one | {1d} जणांना एकेक करून आठवण करा
+remind_x | Remind {1s} on WhatsApp | {1s}ला WhatsApp वर आठवण करा
+nobody_paid | No payments for this month yet | या महिन्याची फी अजून आली नाही
+nobody_paid_body | They will show up here as you record them. | नोंद केली की इथे दिसेल.
+all_paid | All paid | सगळी फी भरली
+all_paid_body | Everyone has settled this month. | या महिन्याची फी सगळ्यांनी भरली आहे.
+paid_through | Paid till {1s} | {1s}पर्यंत फी भरली
+part_paid | Paid {1s} of {2s} | {2s} पैकी {1s} भरले
+was_due | Was due {1s} | शेवटची तारीख होती {1s}
+due_by | Due by {1s} | {1s}पर्यंत भरायची
+owes | Owes {1s} for {2s} | {2s} ची {1s} बाकी
+owed_for | Due for {1s} | {1s} ची फी बाकी
+nothing_due | Nothing due right now | आत्ता काही बाकी नाही
+claimed_waiting | {1s} is waiting to be confirmed | {1s} तपासायचे बाकी आहेत
+month_before | Previous month | मागचा महिना
+month_after | Next month | पुढचा महिना
+fee_message | Namaste, {1s}’s fee for {2s} is due: {3s}. | नमस्कार, {1s}ची {2s} ची फी बाकी आहे: {3s}.
+fee_message_upi | UPI: {1s} | UPI: {1s}
+record_payment | Record a payment | फी जमा करा
+who_paid | Who paid? | फी कोणी दिली?
+how_much | How much? | किती?
+n_months#one | {1d} month | {1d} महिना
+n_months#other | {1d} months | {1d} महिने
+other_amount | Another amount | वेगळी रक्कम
+other_amount_hint | It settles the oldest month first | आधी सर्वात जुना महिना पूर्ण होतो
+amount | Amount | रक्कम
+covers | For {1s} | {1s} साठी
+how_paid | How was it paid? | कसे दिले?
+mode_cash | Cash | रोख
+mode_upi | UPI | UPI
+mode_bank | Bank transfer | बँक ट्रान्सफर
+mode_online | Online | ऑनलाइन
+reference_optional | Reference number (optional) | संदर्भ क्रमांक (ऐच्छिक)
+reference_hint | The UTR or transaction ID from the UPI app | UPI ॲपमधला UTR किंवा ट्रान्झॅक्शन आयडी
+paid_on | Paid on | कधी दिले
+save_amount | Save {1s} | {1s} जमा करा
+state_paid | Paid | भरली
+state_waived | Let go | माफ
+state_upcoming | Coming up | पुढची
+state_due | Due | भरायची
+state_overdue | Late | उशीर
+receipt | Receipt | पावती
+receipts | Receipts | पावत्या
+receipt_share | Share the receipt | पावती पाठवा
+receipt_share_text | Fee receipt for {1s} from {2s} | {2s} कडून {1s} ची फी पावती
+open_pdf | Open as PDF | PDF उघडा
+from_x | from {1s} | {1s} कडून
+receipt_title | Fee received | फी मिळाली
+receipt_no | Receipt number | पावती क्रमांक
+receipt_date | Date | तारीख
+receipt_from | Student | विद्यार्थी
+receipt_for | For | महिने
+receipt_mode | Paid by | कसे दिले
+receipt_ref | Reference | संदर्भ
+receipt_test | Test payment. No money was received. | चाचणी पेमेंट. पैसे मिळालेले नाहीत.
+receipt_footer | Made with Avartan | आवर्तन ॲपमधून
+delete_payment | Delete this payment | हे पेमेंट काढून टाका
+delete_payment_q | Delete this payment? | हे पेमेंट काढून टाकायचं?
+delete_payment_body | {1s} will show as unpaid for {2s} again. | {2s}ची {1s} फी पुन्हा बाकी दिसेल.
+
+# Notices
+new_notice | New notice | नवी सूचना
+no_notices | No notices yet | अजून सूचना नाहीत
+no_notices_teacher | Post one when the time changes, a holiday is coming, or there is a show to prepare for. | वेळ बदलली, सुट्टी आली किंवा कार्यक्रम असेल तेव्हा सूचना लावा.
+no_notices_student | News from your teacher will be here. | शिक्षकांच्या सूचना इथे दिसतील.
+to_x | To {1s} | {1s} साठी
+pinned | Pinned | वर ठेवलेली
+about_what | What is it about? | कशाबद्दल?
+kind_general | News | माहिती
+kind_cancelled | Class cancelled | क्लास रद्द
+kind_time | Time change | वेळेत बदल
+kind_fees | Fees | फी
+kind_event | Event | कार्यक्रम
+kind_holiday | Holiday | सुट्टी
+notice_title | Title | शीर्षक
+notice_body | Details (optional) | तपशील (ऐच्छिक)
+who_for | Who is it for? | कोणासाठी?
+pin_notice | Keep at the top | सगळ्यात वर ठेवा
+pin_notice_body | Stays above newer notices | नव्या सूचनांच्याही वर राहते
+also_whatsapp | Send on WhatsApp too | WhatsApp वरही पाठवा
+also_whatsapp_body | Opens your class group so everyone hears at once | क्लासचा ग्रुप निवडा, सगळ्यांना लगेच कळेल
+post_notice | Post notice | सूचना लावा
+
+# Study
+share_something | Add something | काहीतरी जोडा
+shelf_gallery | Gallery | गॅलरी
+shelf_lessons | Lessons | धडे
+shelf_assignments | Homework | गृहपाठ
+shelf_books | Books | पुस्तकं
+shelf_empty | Nothing on this shelf yet | इथे अजून काही नाही
+shelf_empty_teacher | Add a YouTube link, a photo, a recording or a PDF. | YouTube लिंक, फोटो, रेकॉर्डिंग किंवा PDF जोडा.
+shelf_empty_student | Your teacher’s videos and notes will be here. | शिक्षकांचे व्हिडिओ आणि नोट्स इथे दिसतील.
+cant_open | This file would not open. | ही फाईल उघडली नाही.
+which_shelf | Where does it go? | कुठे ठेवायचं?
+link_or_file | Link or file | लिंक किंवा फाईल
+paste_link | Paste a link | लिंक पेस्ट करा
+paste_link_hint | Links reach students’ phones with the next invite or update | पुढच्या अपडेटबरोबर लिंक विद्यार्थ्यांच्या फोनवर पोहोचते
+photo_or_video | Photo or video | फोटो किंवा व्हिडिओ
+file | File | फाईल
+file_note | Files stay on this phone for now. To reach students, share a link. | फाईल्स सध्या याच फोनवर राहतात. विद्यार्थ्यांपर्यंत पोहोचवायला लिंक द्या.
+material_title | Title | नाव
+material_note | Note (optional) | टीप (ऐच्छिक)
+put_on_shelf | Add to Study | अभ्यासात जोडा
+exams | Exams | परीक्षा
+add_exam | Add an exam | परीक्षा जोडा
+no_exams | Dates and marks will be here. | तारखा आणि गुण इथे दिसतील.
+exam_name | Exam name | परीक्षेचं नाव
+exam_name_hint | Such as Praveshika Pratham, practical | उदा. प्रवेशिका प्रथम, प्रात्यक्षिक
+exam_date | Date | तारीख
+marks_out_of | Marks out of | एकूण गुण
+marks | Marks | गुण
+out_of | out of {1d} | {1d} पैकी
+save_marks | Save marks | गुण सेव्ह करा
+too_high | Too high | जास्त आहेत
+
+# Student portal
+hello_x | Namaste, {1s} | नमस्कार, {1s}
+fees_for | Fees for {1s} | {1s} ची फी
+pay_now | Pay now | आत्ता भरा
+pay_ahead | Pay ahead | पुढची फी भरा
+already_paid | I have already paid | मी आधीच भरली आहे
+waiting_title | {1s} sent | {1s} पाठवले
+waiting_body | {1s} will confirm it after checking the bank. | {1s} बँकेत पाहून नक्की करतील.
+waiting_for_ok | Waiting to be confirmed | तपासणी बाकी
+latest | Latest | नवीन
+my_attendance | My attendance | माझी हजेरी
+about_class | About the class | क्लासबद्दल
+where_we_meet | Where we meet | क्लासची जागा
+location_soon | Location will be added soon | पत्ता लवकरच येईल
+open_map | Open in Maps | नकाशात उघडा
+call_teacher | Call the teacher | शिक्षकांना फोन करा
+show_pass | Show my pass | माझा पास दाखवा
+my_pass | My pass | माझा पास
+pass_how | Hold this up to your teacher’s phone at the door | दारावर शिक्षकांच्या फोनसमोर हा धरा
+pass_why | It changes every 30 seconds, so only the phone in your hand can check you in. | हा दर 30 सेकंदांनी बदलतो, त्यामुळे हजेरी फक्त तुमच्या हातातल्या फोननेच लागते.
+bead_a_class | Each bead is one class this month. | प्रत्येक मणी म्हणजे या महिन्यातला एक क्लास.
+next_two_weeks | Next two weeks | पुढचे दोन आठवडे
+no_classes | No classes in the next two weeks | पुढचे दोन आठवडे क्लास नाही
+no_classes_body | Your timetable will show up here. | तुमचं वेळापत्रक इथे दिसेल.
+catch_up | Catch up on what you missed | राहिलेलं शिकून घ्या
+taught_on | Taught {1s} | शिकवलं: {1s}
+month_by_month | Month by month | महिन्यानुसार
+no_receipts | No receipts yet | अजून पावत्या नाहीत
+no_receipts_body | Every payment your teacher confirms gets one. | शिक्षकांनी नक्की केलेल्या प्रत्येक पेमेंटची पावती मिळते.
+
+# Paying
+pay_fees | Pay fees | फी भरा
+to_teacher | To {1s} | {1s} यांना
+pay_upi | Pay by UPI | UPI ने भरा
+upi_missing | No UPI ID yet | UPI ID अजून नाही
+upi_missing_body | {1s} has not added one. Pay by cash or bank transfer, then tap I have already paid. | {1s} यांनी तो अजून दिलेला नाही. रोख किंवा बँकेने भरा आणि मग ‘मी आधीच भरली आहे’ वर टॅप करा.
+upi_missing_sample | In your real class, Google Pay, PhonePe, Paytm and others open from here with the amount filled in. | तुमच्या खऱ्या क्लासमध्ये Google Pay, PhonePe, Paytm इथून रक्कम भरूनच उघडतात.
+any_upi_app | Open a UPI app | UPI ॲप उघडा
+scan_or_copy | Pay from another phone | दुसऱ्या फोनवरून भरा
+scan_or_copy_body | Scan a QR code or copy the UPI ID | QR स्कॅन करा किंवा UPI ID कॉपी करा
+copy_upi | Copy UPI ID | UPI ID कॉपी करा
+upi_free | UPI has no extra charge. The money goes straight to your teacher’s bank account. | UPI ला जास्तीचे पैसे लागत नाहीत. पैसे थेट शिक्षकांच्या बँक खात्यात जातात.
+upi_failed | The UPI app says it did not go through. Check your bank before trying again. | UPI ॲपनुसार पेमेंट झालं नाही. पुन्हा करण्याआधी बँकेत तपासा.
+upi_wouldnt_open | That app would not open. Try another, or scan the QR code. | ते ॲप उघडलं नाही. दुसरं वापरा किंवा QR स्कॅन करा.
+other_ways | Other ways | इतर मार्ग
+way_card | Credit or debit card | क्रेडिट किंवा डेबिट कार्ड
+way_bank | Netbanking | नेटबँकिंग
+way_wallet | Wallets | वॉलेट
+coming_later | Later | नंतर
+test_mode | Test | चाचणी
+did_it_go | Did the payment go through? | पेमेंट झालं का?
+did_it_go_body | The UPI app did not say. If the money left your account, we will tell {1s}. | UPI ॲपने काही सांगितलं नाही. पैसे खात्यातून गेले असतील तर {1s} यांना कळवू.
+yes_paid | Yes, it is paid | हो, झालं
+not_yet | Not yet | अजून नाही
+claim_body | Tell {1s} what you paid. It counts as soon as they see it in the bank. | किती भरले ते {1s} यांना सांगा. बँकेत दिसलं की नोंद होईल.
+tell_teacher | Tell {1s} | {1s} यांना सांगा
+claim_message | Namaste, I have paid {1s} for {2s}’s fees. | नमस्कार, मी {2s}ची {1s} फी भरली आहे.
+told_title | {1s} noted | {1s} ची नोंद झाली
+told_body | Send {1s} a message so they can check and confirm. Daily reminders stop until then. | {1s} यांना मेसेज करा म्हणजे ते तपासून नक्की करतील. तोपर्यंत रोजची आठवण थांबेल.
+send_whatsapp | Send on WhatsApp | WhatsApp वर पाठवा
+test_sheet_body | This is a rehearsal of card checkout in the sample class. No money moves. Choose how it should end. | नमुना क्लासमधली ही कार्ड पेमेंटची तालीम आहे. पैसे जात नाहीत. शेवट कसा हवा ते निवडा.
+test_succeed | Pay successfully | पेमेंट यशस्वी करा
+test_fail | Make it fail | पेमेंट फसवा
+test_failed | The bank said no. Nothing was charged. | बँकेने नकार दिला. पैसे कापले गेले नाहीत.
+
+# Settings
+in_sample | You are in the sample class | तुम्ही नमुना क्लासमध्ये आहात
+in_sample_body | Every student here is made up. Try anything: nothing is sent or charged. | इथले सगळे विद्यार्थी काल्पनिक आहेत. काहीही करून पाहा: काही पाठवलं किंवा कापलं जात नाही.
+start_real_class | Start my real class | माझा खरा क्लास सुरू करा
+see_student_side | See what students see | विद्यार्थ्यांना काय दिसतं ते पाहा
+see_teacher_side | See what the teacher sees | शिक्षकांना काय दिसतं ते पाहा
+app_updates | App updates | ॲप अपडेट
+version_x | Avartan {1s} | आवर्तन {1s}
+update_sub | See if there is a newer version | नवी आवृत्ती आली आहे का पाहा
+up_to_date | Avartan {1s} is the latest | आवर्तन {1s} हीच नवीन आवृत्ती आहे
+up_to_date_sub | You have everything new | सगळं नवीन तुमच्याकडे आहे
+check_updates | Check for updates | अपडेट तपासा
+checking | Checking | तपासत आहे
+version_ready | Version {1s} is ready | आवृत्ती {1s} तयार आहे
+update_now | Update now | आत्ता अपडेट करा
+downloading | Downloading, {1d}% | डाउनलोड होत आहे, {1d}%
+installing | Installing | इन्स्टॉल होत आहे
+allow_installs | Let Avartan update itself | आवर्तनला अपडेट करू द्या
+allow_installs_sub | Turn on “Allow from this source”, then come back. | “Allow from this source” चालू करा आणि परत या.
+open_settings | Open settings | सेटिंग्ज उघडा
+update_failed | Could not update | अपडेट झालं नाही
+problem_offline | No internet. Connect and try again. | इंटरनेट नाही. जोडून पुन्हा प्रयत्न करा.
+problem_not_published | No update has been published yet. | अजून अपडेट आलेलं नाही.
+problem_busy | GitHub did not answer properly. Try again in a few minutes. | GitHub कडून नीट उत्तर आलं नाही. थोड्या वेळाने प्रयत्न करा.
+problem_download | The download stopped. Try again. | डाउनलोड थांबलं. पुन्हा प्रयत्न करा.
+problem_rejected | The file did not match this app, so it was thrown away. | फाईल या ॲपशी जुळली नाही, म्हणून काढून टाकली.
+problem_install | Android did not install it. Try again. | Android ने इन्स्टॉल केलं नाही. पुन्हा प्रयत्न करा.
+class_details | Class details | क्लासची माहिती
+class_details_sub | Name, phone, location, due date | नाव, फोन, पत्ता, फीची तारीख
+credentials | Qualifications (optional) | पात्रता (ऐच्छिक)
+credentials_hint | Such as Nritya Visharad in Kathak | उदा. कथक नृत्य विशारद
+class_phone | Phone students can call (optional) | विद्यार्थ्यांसाठी फोन (ऐच्छिक)
+class_phone_hint | “I have paid” messages come here | “फी भरली” हे मेसेज इथे येतात
+address | Address (optional) | पत्ता (ऐच्छिक)
+maps_link | Google Maps link (optional) | Google Maps लिंक (ऐच्छिक)
+maps_link_hint | In Maps, open your class, tap Share, then copy | Maps मध्ये क्लास उघडा, Share वर टॅप करा आणि कॉपी करा
+maps_link_wrong | Paste the link that starts with https | https ने सुरू होणारी लिंक पेस्ट करा
+due_day | Fees are due by this day of the month | महिन्याच्या या तारखेपर्यंत फी
+due_day_hint | Daily reminders begin on this day | या तारखेपासून रोज आठवण जाते
+due_day_wrong | Pick a day from 1 to 28 | 1 ते 28 मधली तारीख द्या
+getting_paid | Getting paid | फी कशी मिळते
+no_upi_yet | Add a UPI ID so students can pay from the app | विद्यार्थ्यांना ॲपमधून फी भरता यावी म्हणून UPI ID द्या
+paid_direct | Straight to your bank | थेट तुमच्या बँकेत
+paid_direct_body | Students pay your UPI ID from their own UPI app. There is no company in between and no charge. | विद्यार्थी त्यांच्या UPI ॲपमधून तुमच्या UPI ID वर पैसे देतात. मध्ये कंपनी नाही आणि शुल्क नाही.
+upi_test | Scan this from another phone and pay ₹1 to make sure it reaches the right account. | दुसऱ्या फोनवरून हे स्कॅन करा आणि ₹1 पाठवून योग्य खातं आहे का ते पाहा.
+upi_test_note | Test | चाचणी
+gateway_title | Cards, netbanking and wallets | कार्ड, नेटबँकिंग आणि वॉलेट
+gateway_name | Payment gateway | पेमेंट गेटवे
+not_connected | Not connected | जोडलेलं नाही
+connected | Connected | जोडलेलं
+gateway_body | Taking cards needs a payment company such as Razorpay. They keep a small part of each payment. The screens are ready; these steps are left. | कार्डसाठी Razorpay सारखी कंपनी लागते. त्या प्रत्येक पेमेंटमधला थोडा भाग घेतात. स्क्रीन तयार आहेत; एवढं बाकी आहे.
+gateway_step1 | Open an account with the company, in the name on your bank account | बँक खात्यावरच्या नावाने कंपनीत खातं उघडा
+gateway_step2 | Finish their ID and bank check | त्यांची ओळख आणि बँक तपासणी पूर्ण करा
+gateway_step3 | Ask whoever looks after this app to connect it | हे ॲप सांभाळणाऱ्यांना ते जोडायला सांगा
+backup | Backup | बॅकअप
+backup_sub | Save a copy, or move to a new phone | प्रत ठेवा किंवा नव्या फोनवर न्या
+backup_body | Your class lives on this phone. Save a copy to Google Drive now and then, so a lost phone does not take it along. | तुमचा क्लास याच फोनवर आहे. अधूनमधून Google Drive वर प्रत ठेवा, म्हणजे फोन हरवला तरी माहिती राहील.
+save_backup | Save a backup | बॅकअप घ्या
+save_backup_sub | Students, fees, attendance and notices in one file | विद्यार्थी, फी, हजेरी आणि सूचना एका फाईलमध्ये
+open_backup | Bring back a backup | बॅकअप परत आणा
+open_backup_sub | Replaces what is on this phone | या फोनवरची माहिती बदलते
+fee_sheet | Save the fee register | फीचं रजिस्टर घ्या
+fee_sheet_sub | Opens in Excel or Google Sheets | Excel किंवा Google Sheets मध्ये उघडतं
+couldnt_save | Could not save there. Try another folder. | तिथे सेव्ह झालं नाही. दुसरं फोल्डर निवडा.
+not_a_backup | That file is not an Avartan backup. | ही आवर्तनची बॅकअप फाईल नाही.
+restore_q | Replace this phone’s class? | या फोनवरचा क्लास बदलायचा?
+restore_body | {1s}: {2d} students, {3d} payments. | {1s}: {2d} विद्यार्थी, {3d} पेमेंट.
+restore_last | Last class in it: {1s} | त्यातला शेवटचा क्लास: {1s}
+replace | Replace | बदला
+reminders | Reminders | आठवणी
+notifications_off | Notifications are off, so reminders cannot reach you. | नोटिफिकेशन बंद आहेत, त्यामुळे आठवणी पोहोचत नाहीत.
+turn_on | Turn on | चालू करा
+fee_reminders | Fee reminders | फीची आठवण
+fee_reminders_student | Every day from the due date until it is paid | शेवटच्या तारखेपासून फी भरेपर्यंत रोज
+fee_reminders_teacher | A weekly list of who is late | कोणाची फी राहिली याची साप्ताहिक यादी
+attendance_nudge | Attendance reminder | हजेरीची आठवण
+attendance_nudge_sub | When a class starts, and again if you forget | क्लास सुरू झाल्यावर, आणि विसरल्यास पुन्हा
+class_reminders | Class reminder | क्लासची आठवण
+class_reminders_sub | An hour before class | क्लासच्या एक तास आधी
+reminder_time | Time for fee reminders | फीच्या आठवणीची वेळ
+look_language | Look and language | रूप आणि भाषा
+theme_system | Phone | फोनप्रमाणे
+theme_light | Light | उजेड
+theme_dark | Dark | गडद
+wallpaper_colours | Colours from my wallpaper | माझ्या वॉलपेपरचे रंग
+wallpaper_colours_sub | Off keeps Avartan’s own colours | बंद असेल तर आवर्तनचे रंग
+lock_app | Lock with fingerprint or PIN | फिंगरप्रिंट किंवा PIN ने लॉक
+lock_app_sub | Keeps fees private if someone borrows your phone | फोन कोणाला दिला तरी फीची माहिती खासगी राहते
+lock_title | Unlock Avartan | आवर्तन उघडा
+lock_body | Use your fingerprint, face or phone PIN. | फिंगरप्रिंट, चेहरा किंवा फोनचा PIN वापरा.
+unlock | Unlock | उघडा
+share_app | Share this app | हे ॲप शेअर करा
+share_app_text | Avartan keeps fees, attendance and notices for small classes in one place: {1s} | आवर्तन: छोट्या क्लासची फी, हजेरी आणि सूचना एकाच ठिकाणी: {1s}
+feedback | Send feedback | अभिप्राय द्या
+feedback_sub | Opens this app’s GitHub page | या ॲपचं GitHub पान उघडतं
+switch_portal | Switch portal | पोर्टल बदला
+switch_portal_sub | Go back to choosing teacher or student | शिक्षक की विद्यार्थी ते पुन्हा निवडा
+leave_class | Leave this class | हा क्लास सोडा
+leave_class_sub | Removes the class from this phone | या फोनवरून क्लास काढतो
+switch_explain | You go back to the first screen. Your register stays on this phone until you join or start another class, so save a backup first. | तुम्ही पहिल्या स्क्रीनवर जाल. दुसरा क्लास सुरू करेपर्यंत किंवा जोडेपर्यंत रजिस्टर याच फोनवर राहील, म्हणून आधी बॅकअप घ्या.
+leave_explain | Fees, receipts and notices come off this phone. Your teacher still has everything and can invite you again. | फी, पावत्या आणि सूचना या फोनवरून निघतील. शिक्षकांकडे सगळं राहील आणि ते पुन्हा आमंत्रण देऊ शकतात.
+leave_sample_explain | You go back to the first screen, and anything you tried here is forgotten. | तुम्ही पहिल्या स्क्रीनवर जाल आणि इथे केलेलं सगळं पुसलं जाईल.
+about_line | Avartan {1s}. An avartan is one full cycle of a taal. | आवर्तन {1s}. आवर्तन म्हणजे तालाचं एक पूर्ण चक्र.
+
+# Notifications
+channel_notices | Notices | सूचना
+channel_notices_about | News from the class, such as cancelled classes | क्लासच्या सूचना, जसे क्लास रद्द
+channel_fees | Fees | फी
+channel_fees_about | Reminders until the month is paid | फी भरेपर्यंतच्या आठवणी
+channel_classes | Classes | क्लास
+channel_classes_about | Before class, and when attendance is not taken | क्लासच्या आधी आणि हजेरी राहिल्यास
+channel_live | Class in progress | सुरू असलेला क्लास
+channel_live_about | A countdown while the class is on | क्लास सुरू असताना उरलेला वेळ
+n_fee_tomorrow | {1s} is due tomorrow | उद्या {1s} फी भरायची आहे
+n_fee_in_days#one | {1s} is due in {2d} day | {2d} दिवसात {1s} फी भरायची आहे
+n_fee_in_days#other | {1s} is due in {2d} days | {2d} दिवसांत {1s} फी भरायची आहे
+n_fee_today | {1s} is due today | आज {1s} फी भरायची आहे
+n_fee_late | {1s} is still due | {1s} फी अजून बाकी आहे
+n_fee_coming_body | Class fee for {1s} | {1s} महिन्याची क्लासची फी
+n_fee_late_days#one | {1s} fees are {2d} day late. | {1s}ची फी {2d} दिवस उशिरा आहे.
+n_fee_late_days#other | {1s} fees are {2d} days late. | {1s}ची फी {2d} दिवस उशिरा आहे.
+n_fee_late_months#one | {1d} month is unpaid, since {2s}. | {2s}पासून {1d} महिना बाकी आहे.
+n_fee_late_months#other | {1d} months are unpaid, since {2s}. | {2s}पासून {1d} महिने बाकी आहेत.
+n_class_soon | {1s} at {2s} | {1s}, {2s}
+n_attendance_start | {1s} has started | {1s} सुरू झाली
+n_attendance_missing | {1s}: attendance not taken | {1s}: हजेरी राहिली
+n_attendance_body | Mark who is here, or tap if nobody is missing. | कोण आलंय ते नोंदवा, किंवा सगळे असतील तर टॅप करा.
+n_everyone_here | Everyone is here | सगळे हजर
+n_digest#one | {1d} student is late with fees: {2s} | {1d} विद्यार्थ्याची फी राहिली: {2s}
+n_digest#other | {1d} students are late with fees: {2s} | {1d} विद्यार्थ्यांची फी राहिली: {2s}
+n_digest_body | Tap to remind them on WhatsApp. | WhatsApp वर आठवण करायला टॅप करा.
+n_live_body | {1d} of {2d} here, ends {3s} | {2d} पैकी {1d} हजर, {3s} ला संपेल

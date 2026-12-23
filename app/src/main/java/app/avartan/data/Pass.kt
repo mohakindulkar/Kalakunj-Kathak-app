@@ -1,0 +1,149 @@
+package app.avartan.data
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.ByteArrayOutputStream
+import java.util.Base64
+import java.util.zip.DataFormatException
+import java.util.zip.Deflater
+import java.util.zip.Inflater
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+
+val AppJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = false
+}
+
+/**
+ * One student's slice of the class, handed from the teacher's phone to the student's as a QR code
+ * or a pasted message. It is how the two portals talk until there is a server between them.
+ */
+@Serializable
+data class ClassPass(val v: Int = 1, val sentAt: Long, val data: ClassData)
+
+object Passes {
+    private const val PREFIX = "AVARTAN1."
+
+    /** [compact] keeps only what fits a QR code that a phone camera can still read. */
+    fun build(data: ClassData, studentId: String, now: Long, compact: Boolean): ClassPass? {
+        val s = data.student(studentId) ?: return null
+        val pays = data.payments.filter { it.studentId == s.id && it.status == PayStatus.Confirmed }
+        val slice = ClassData(
+            institute = data.institute?.let { if (compact) it.copy(about = "") else it },
+            batches = listOfNotNull(data.batchOf(s)),
+            students = listOf(s.copy(notes = "")),
+            payments = if (compact) squash(pays) else pays,
+            sessions = if (compact) emptyList() else data.sessions
+                .filter { it.batchId == s.batchId && (it.cancelled || s.id in it.marks) }
+                .sortedByDescending { it.date }.take(40)
+                .map { it.copy(marks = it.marks.filterKeys { k -> k == s.id }) },
+            notices = data.noticesFor(s).take(if (compact) 1 else 12).map { it.copy(readBy = emptySet()) },
+            // Files live on the teacher's phone; only links can travel.
+            materials = if (compact) emptyList() else data.materialsFor(s).filter { it.isLink }.take(20),
+            exams = if (compact) emptyList() else data.examsFor(s).map {
+                it.copy(marks = it.marks.filterKeys { k -> k == s.id }, remarks = it.remarks.filterKeys { k -> k == s.id })
+            },
+        )
+        return ClassPass(sentAt = now, data = slice)
+    }
+
+    /** Keeps the last three receipts whole and folds older money into one line, so totals still add up. */
+    private fun squash(pays: List<Payment>): List<Payment> {
+        val sorted = pays.sortedBy { it.date }
+        if (sorted.size <= 4) return sorted
+        val old = sorted.dropLast(3)
+        return listOf(old.last().copy(amount = old.sumOf { it.amount }, reference = "")) + sorted.takeLast(3)
+    }
+
+    fun encode(pass: ClassPass): String {
+        val raw = AppJson.encodeToString(ClassPass.serializer(), pass).toByteArray()
+        val deflater = Deflater(Deflater.BEST_COMPRESSION, true).apply { setInput(raw); finish() }
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(4096)
+        while (!deflater.finished()) out.write(buf, 0, deflater.deflate(buf))
+        deflater.end()
+        return PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(out.toByteArray())
+    }
+
+    /** Finds a pass anywhere in [text], so a whole WhatsApp message can be pasted as it is. */
+    fun decode(text: String): ClassPass? {
+        val at = text.indexOf(PREFIX)
+        if (at < 0) return null
+        val body = text.substring(at + PREFIX.length).takeWhile { it.isLetterOrDigit() || it == '-' || it == '_' }
+        return try {
+            val inflater = Inflater(true).apply { setInput(Base64.getUrlDecoder().decode(body)) }
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(8192)
+            while (!inflater.finished()) {
+                val n = inflater.inflate(buf)
+                if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) break
+                out.write(buf, 0, n)
+                if (out.size() > 2_000_000) return null
+            }
+            inflater.end()
+            AppJson.decodeFromString(ClassPass.serializer(), out.toString("UTF-8"))
+                .takeIf { it.data.students.size == 1 && it.data.institute != null }
+        } catch (_: IllegalArgumentException) {
+            null
+        } catch (_: DataFormatException) {
+            null
+        }
+    }
+
+    /**
+     * Folds a newer pass into what the student's phone already has. The teacher's copy wins for
+     * everything except what only this phone knows: payments still waiting for confirmation, and
+     * which notices were read.
+     */
+    fun merge(mine: ClassData, pass: ClassPass): ClassData {
+        val incoming = pass.data
+        val student = incoming.students.first()
+        if (mine.students.none { it.id == student.id }) return incoming
+        val waiting = mine.payments.filter { c ->
+            c.status == PayStatus.Claimed && incoming.payments.none { it.amount == c.amount && it.date >= c.date }
+        }
+        val read = mine.notices.associate { it.id to it.readBy }
+        fun <T, K> union(new: List<T>, old: List<T>, key: (T) -> K) = (new + old).distinctBy(key)
+        return incoming.copy(
+            payments = incoming.payments + waiting,
+            sessions = union(incoming.sessions, mine.sessions) { it.batchId to it.date },
+            notices = union(incoming.notices.map { it.copy(readBy = read[it.id].orEmpty()) }, mine.notices) { it.id },
+            materials = union(incoming.materials, mine.materials) { it.id },
+            exams = union(incoming.exams, mine.exams) { it.id },
+        )
+    }
+}
+
+/**
+ * The attendance pass on a student's phone. The code changes every 30 seconds and is worked out from
+ * a secret only the two phones share, so it needs no internet and a forwarded screenshot goes stale.
+ */
+object Checkin {
+    const val STEP_MS = 30_000L
+    private const val PREFIX = "AVH1"
+    private const val ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+    fun code(student: Student, now: Long): String = "$PREFIX:${student.id}:${sign(student, now / STEP_MS)}"
+
+    sealed interface Result {
+        data class Ok(val student: Student) : Result
+        data class Stale(val student: Student) : Result
+        data object Unknown : Result
+    }
+
+    /** Accepts two steps either side, because two phones' clocks rarely agree to the second. */
+    fun verify(text: String, students: List<Student>, now: Long): Result {
+        val parts = text.split(':')
+        if (parts.size != 3 || parts[0] != PREFIX) return Result.Unknown
+        val s = students.firstOrNull { it.id == parts[1] } ?: return Result.Unknown
+        val step = now / STEP_MS
+        return if ((-2L..2L).any { sign(s, step + it) == parts[2] }) Result.Ok(s) else Result.Stale(s)
+    }
+
+    private fun sign(s: Student, step: Long): String {
+        val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(s.secret.ifEmpty { s.id }.toByteArray(), "HmacSHA256")) }
+        val h = mac.doFinal("${s.id}|$step".toByteArray())
+        return buildString { for (i in 0 until 10) append(ALPHABET[(h[i].toInt() and 0xFF) % ALPHABET.length]) }
+    }
+}

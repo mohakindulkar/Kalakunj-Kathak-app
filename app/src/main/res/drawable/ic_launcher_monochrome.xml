@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by ci/icons.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FF000000" android:strokeWidth="1.1" android:pathData="M32.50,54.00a21.50,21.50 0 1,0 43.00,0a21.50,21.50 0 1,0 -43.00,0" />
+    <path android:fillColor="#FF000000" android:pathData="M47.60,32.50a6.40,6.40 0 1,0 12.80,0a6.40,6.40 0 1,0 -12.80,0" />
+    <path android:fillColor="#FF000000" android:pathData="M62.54,36.61a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+    <path android:fillColor="#FF000000" android:pathData="M70.35,47.36a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+    <path android:fillColor="#FF000000" android:pathData="M70.35,60.64a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+    <path android:fillColor="#FF000000" android:pathData="M62.54,71.39a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+    <path android:fillColor="#FF000000" android:pathData="M49.90,75.50a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+    <path android:fillColor="#FF000000" android:pathData="M37.26,71.39a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+    <path android:fillColor="#FF000000" android:pathData="M29.45,60.64a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+    <path android:fillColor="#FF000000" android:pathData="M29.45,47.36a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+    <path android:fillColor="#FF000000" android:pathData="M37.26,36.61a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />
+</vector>
