@@ -63,14 +63,19 @@ student's phone up to date. To make updates instant, put a server (Firebase, for
 
 - Text lives in `ci/strings.txt` (key, English, Marathi). `python3 ci/strings.py` writes the resources.
 - `python3 ci/icons.py` draws the launcher icon and the splash.
-- `[screens]`, `[device]` or `[apk]` in a commit message asks CI for more. See `.github/workflows/build.yml`.
+- `[screens]`, `[device]`, `[update]` or `[apk]` in a commit message asks CI for more. See `.github/workflows/build.yml`.
 
 ### Releasing
 
-The updater reads `dist/version.json` and `dist/Avartan.apk` from the default branch. Raise
-`versionCode` in `app/build.gradle.kts`, build, sign with the same key as every release before, and
-commit both files. Android refuses an update signed with a different key. The key is not in this
-repository.
+The updater reads `dist/version.json` and `dist/Avartan.apk` from the default branch.
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts` and push with `[apk]` in the
+   commit message. CI leaves the unsigned build in `dist/unsigned`.
+2. `ci/release.sh dist/unsigned/app-release-unsigned.apk avartan-release.jks password.txt "What changed"`
+3. Delete `dist/unsigned`, commit `dist`, push. Phones find the update the next time the app opens.
+
+Sign with the same key as every release before: Android refuses an update signed with a different
+one. The key is not in this repository. Lose it and everyone has to uninstall and start again.
 
 ## Licences
 

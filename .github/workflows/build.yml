@@ -67,26 +67,28 @@ jobs:
         run: ci/keep.sh dist/unsigned app/build/outputs/apk/release
 
   device:
-    name: Walkthrough on Android ${{ matrix.api }}
+    name: ${{ matrix.part }} on Android ${{ matrix.api }}
+    needs: apk
     if: contains(github.event.head_commit.message, '[device]')
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 20
     permissions:
       contents: write
     strategy:
       fail-fast: false
       matrix:
         api: [26, 36]
+        part: [teacher, student, reminders]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Assemble with a throwaway key
+      - uses: actions/download-artifact@v4
+        with: { name: avartan-apk, path: apk }
+      - name: Sign with a throwaway key
         run: |
-          export AVARTAN_KEYSTORE=$RUNNER_TEMP/throwaway.jks AVARTAN_KEYSTORE_PASSWORD=throwaway
-          keytool -genkeypair -keystore $AVARTAN_KEYSTORE -storepass throwaway -alias avartan -keyalg RSA -validity 2 -dname CN=throwaway
-          ./gradlew :app:assembleRelease 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+          keytool -genkeypair -keystore k.jks -storepass throwaway -alias k -keyalg RSA -validity 2 -dname CN=throwaway
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/zipalign" -p 4 apk/*.apk walk.apk
+          "$tools/apksigner" sign --ks k.jks --ks-pass pass:throwaway walk.apk
       - name: Allow KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -98,13 +100,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          script: python3 ci/walk.py app/build/outputs/apk/release/app-release.apk ${{ matrix.api }}
-      - name: Explain the failure
-        if: failure()
-        run: test -f build.log && python3 ci/annotate.py build.log || true
+          script: python3 ci/walk.py walk.apk ${{ matrix.api }} ${{ matrix.part }}
       - name: Keep the pictures
         if: always()
-        run: ci/keep.sh docs/device/android-${{ matrix.api }} shots
+        run: ci/keep.sh docs/device/${{ matrix.part }}-${{ matrix.api }} shots
 
   update:
     name: Update button on Android ${{ matrix.api }}
