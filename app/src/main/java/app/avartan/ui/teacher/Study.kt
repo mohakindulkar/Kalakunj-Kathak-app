@@ -25,7 +25,9 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +50,7 @@ import app.avartan.ui.Send
 import app.avartan.ui.classData
 import app.avartan.ui.label
 import app.avartan.ui.mediumDate
+import app.avartan.ui.parts.DeleteButton
 import app.avartan.ui.parts.Avatar
 import app.avartan.ui.parts.Chips
 import app.avartan.ui.parts.EmptyNote
@@ -127,7 +130,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.shelf(data: ClassData, list: 
             GroupRow(
                 i, here.size, m.title, Modifier.animateItem(), sub = listOfNotNull(m.note.takeIf { it.isNotBlank() }, to).joinToString("\n"),
                 leading = { SymTile(m.type.sym, bg = MaterialTheme.colorScheme.primaryContainer, fg = MaterialTheme.colorScheme.onPrimaryContainer) },
-                trailing = { if (teacher) IconButton({ onDelete(m) }) { Symbol(Sym.Delete, label = stringResource(R.string.delete)) } else Symbol(Sym.OpenInNew, size = 20.dp) },
+                trailing = { if (teacher) DeleteButton(m.title) { onDelete(m) } else Symbol(Sym.OpenInNew, size = 20.dp) },
                 onClick = { if (!Shelves.open(ctx, m)) scope.launch { snack.showSnackbar(lost) } },
             )
         }
@@ -253,17 +256,22 @@ fun EditExamPage(nav: Nav, id: String?) {
     }
 }
 
+private val TypedSaver = listSaver<SnapshotStateMap<String, String>, String>(
+    save = { m -> m.flatMap { listOf(it.key, it.value) } },
+    restore = { l -> mutableStateMapOf(*l.chunked(2).map { (k, v) -> k to v }.toTypedArray()) },
+)
+
 @Composable
 fun ExamPage(nav: Nav, id: String) {
     val repo = LocalRepo.current
     val data = classData()
     val e = data.exams.firstOrNull { it.id == id } ?: return Gone(nav)
     val students = data.active.filter { e.batchIds.isEmpty() || it.batchId in e.batchIds }
-    val typed = remember(id) { mutableStateMapOf<String, String>().apply { e.marks.forEach { (k, v) -> put(k, v.toString()) } } }
+    val typed = rememberSaveable(id, saver = TypedSaver) { mutableStateMapOf<String, String>().apply { e.marks.forEach { (k, v) -> put(k, v.toString()) } } }
     val over = typed.values.any { (it.toIntOrNull() ?: 0) > e.outOf }
     Page(e.title, nav::back, actions = {
         IconButton({ nav.go(Route.EditExam(id)) }) { Symbol(Sym.Edit, label = stringResource(R.string.edit)) }
-        IconButton({ repo.deleteExam(id) }) { Symbol(Sym.Delete, label = stringResource(R.string.delete)) }
+        DeleteButton(e.title) { repo.deleteExam(id) }
     }, bottom = {
         MainButton(stringResource(R.string.save_marks), {
             repo.saveExam(e.copy(marks = typed.mapNotNull { (k, v) -> v.toIntOrNull()?.let { k to it } }.toMap()))

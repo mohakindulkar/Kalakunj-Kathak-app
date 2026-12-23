@@ -83,6 +83,8 @@
     <string name="open_my_class">माझा क्लास उघडा</string>
     <string name="add_batch">बॅच जोडा</string>
     <string name="edit_batch">बॅचमध्ये बदल</string>
+    <string name="delete_q">“%1$s” काढून टाकायचं?</string>
+    <string name="delete_body">नंतर ते परत आणता येणार नाही.</string>
     <string name="delete_batch">ही बॅच काढून टाका</string>
     <string name="new_fee_from">नवी फी कधीपासून</string>
     <string name="room_optional">खोली किंवा जागा (ऐच्छिक)</string>

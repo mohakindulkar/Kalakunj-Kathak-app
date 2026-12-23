@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
@@ -55,7 +56,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -208,6 +211,20 @@ fun SwitchRow(index: Int, count: Int, sym: Sym, title: String, sub: String?, on:
 @Composable
 fun SymTile(sym: Sym, bg: Color = MaterialTheme.colorScheme.surfaceContainerHighest, fg: Color = MaterialTheme.colorScheme.onSurfaceVariant, size: Dp = 42.dp, fill: Float = 1f) =
     Box(Modifier.size(size).clip(RoundedCornerShape(14.dp)).background(bg), contentAlignment = Alignment.Center) { Symbol(sym, size = size * 0.54f, tint = fg, fill = fill) }
+
+/** A bin that asks first. */
+@Composable
+fun DeleteButton(what: String, onDelete: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    IconButton({ asking = true }) { Symbol(Sym.Delete, label = stringResource(R.string.delete)) }
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(R.string.delete_q, what)) },
+        text = { Text(stringResource(R.string.delete_body)) },
+        confirmButton = { TextButton({ asking = false; onDelete() }) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
 
 /** The one thing this screen is for. */
 @Composable

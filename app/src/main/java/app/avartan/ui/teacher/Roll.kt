@@ -25,7 +25,9 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,7 +80,8 @@ fun RollPage(nav: Nav, batchId: String, date: LocalDate) {
     val session = data.session(batchId, date)
     val haptic = LocalHapticFeedback.current
     val students = remember(data, batchId, date) { data.inBatch(batchId).filter { it.joined <= date || session?.marks?.containsKey(it.id) == true } }
-    val marks = remember(session, students) {
+    // Survives a turned phone or a call in the middle of the roll.
+    val marks = rememberSaveable(session, students.map { it.id }, saver = MarksSaver) {
         mutableStateMapOf<String, Mark>().apply { students.forEach { put(it.id, session?.marks?.get(it.id) ?: Mark.Present) } }
     }
     var topic by rememberSaveable(session?.topic) { mutableStateOf(session?.topic.orEmpty()) }
@@ -169,6 +172,11 @@ fun RollPage(nav: Nav, batchId: String, date: LocalDate) {
         }
     }
 }
+
+private val MarksSaver = listSaver<SnapshotStateMap<String, Mark>, String>(
+    save = { m -> m.map { "${it.value.name} ${it.key}" } },
+    restore = { l -> mutableStateMapOf(*l.map { it.substringAfter(' ') to Mark.valueOf(it.substringBefore(' ')) }.toTypedArray()) },
+)
 
 /**
  * The hands-free way: prop the phone by the door and students hold up their passes as they walk

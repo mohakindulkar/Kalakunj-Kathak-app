@@ -33,6 +33,7 @@ import app.avartan.ui.classData
 import app.avartan.ui.clockTime
 import app.avartan.ui.dayLabel
 import app.avartan.ui.label
+import app.avartan.ui.parts.DeleteButton
 import app.avartan.ui.parts.Chips
 import app.avartan.ui.parts.EmptyNote
 import app.avartan.ui.parts.Field
@@ -70,7 +71,7 @@ fun NoticesTab(nav: Nav, pad: PaddingValues) {
                 NoticeCard(n, repo.today(), Modifier.animateItem(), to = stringResource(R.string.to_x, to)) {
                     val ctx = LocalContext.current
                     IconButton({ Send.share(ctx, "${n.title}\n${n.body}\n${data.institute?.name.orEmpty()}") }) { Symbol(Sym.Share, label = stringResource(R.string.share)) }
-                    IconButton({ repo.deleteNotice(n.id) }) { Symbol(Sym.Delete, label = stringResource(R.string.delete)) }
+                    DeleteButton(n.title) { repo.deleteNotice(n.id) }
                 }
             }
         }

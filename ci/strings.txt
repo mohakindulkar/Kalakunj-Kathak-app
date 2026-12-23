@@ -85,6 +85,8 @@ n_min | {1d} min | {1d} मि.
 open_my_class | Open my class | माझा क्लास उघडा
 add_batch | Add a batch | बॅच जोडा
 edit_batch | Edit batch | बॅचमध्ये बदल
+delete_q | Delete “{1s}”? | “{1s}” काढून टाकायचं?
+delete_body | You can’t bring it back afterwards. | नंतर ते परत आणता येणार नाही.
 delete_batch | Delete this batch | ही बॅच काढून टाका
 new_fee_from | New fee starts from | नवी फी कधीपासून
 room_optional | Room or place (optional) | खोली किंवा जागा (ऐच्छिक)

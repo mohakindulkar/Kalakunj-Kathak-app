@@ -83,6 +83,8 @@
     <string name="open_my_class">Open my class</string>
     <string name="add_batch">Add a batch</string>
     <string name="edit_batch">Edit batch</string>
+    <string name="delete_q">Delete “%1$s”?</string>
+    <string name="delete_body">You can’t bring it back afterwards.</string>
     <string name="delete_batch">Delete this batch</string>
     <string name="new_fee_from">New fee starts from</string>
     <string name="room_optional">Room or place (optional)</string>
