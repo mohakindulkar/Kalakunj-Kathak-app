@@ -1,5 +1,7 @@
 package app.avartan.ui.teacher
 
+import app.avartan.ui.theme.onHero
+import app.avartan.ui.theme.hero
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -206,7 +208,7 @@ private fun NextClass(nav: Nav, slot: Slot, now: LocalDateTime, onCancel: () -> 
     val ctx = LocalContext.current
     val total = data.inBatch(slot.batch.id).size
     val on = now >= slot.startsAt
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = c.primary, contentColor = c.onPrimary, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = c.hero, contentColor = c.onHero, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(24.dp)) {
             Text(whenText(slot, now), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))

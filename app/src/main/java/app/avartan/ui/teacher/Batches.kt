@@ -73,7 +73,7 @@ fun BatchesPage(nav: Nav) {
                 val n = data.inBatch(b.id).size
                 GroupRow(
                     i, list.size, b.name,
-                    sub = "${daysList(b.weekdays())}\n${stringResource(R.string.class_line, clockTime(b.start), clockTime(b.end))}, ${pluralStringResource(R.plurals.students, n, n)}",
+                    sub = "${daysList(b.weekdays())}\n${stringResource(R.string.class_line, clockTime(b.start), clockTime(b.end))}\n${pluralStringResource(R.plurals.students, n, n)}",
                     leading = { SymTile(Sym.Groups2) },
                     trailing = { Text(stringResource(R.string.per_month, money(Ledger.rateIn(b.rates, month) ?: 0)), style = MaterialTheme.typography.labelLarge) },
                     onClick = { nav.go(Route.EditBatch(b.id)) },

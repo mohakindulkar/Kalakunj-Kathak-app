@@ -1,5 +1,7 @@
 package app.avartan.ui.student
 
+import app.avartan.ui.theme.onHero
+import app.avartan.ui.theme.hero
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -129,7 +131,7 @@ fun PayPage(nav: Nav, claim: Boolean) {
 
     Page(stringResource(R.string.pay_fees), nav::back) {
         item(key = "amount") {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.hero, contentColor = MaterialTheme.colorScheme.onHero, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(24.dp)) {
                     AnimatedContent(amount, label = "amount") { Text(money(it), style = MaterialTheme.typography.displayMedium) }
                     Text(stringResource(R.string.covers, monthList(months)), style = MaterialTheme.typography.bodyLarge)

@@ -70,6 +70,11 @@ object Classes {
         }
     }
 
+    /** The last [n] classes with this student's name in the register, oldest first. */
+    fun recent(data: ClassData, student: Student, n: Int = 12): List<Pair<LocalDate, Beat>> = history(data, student).takeLast(n).map { (s, m) ->
+        s.date to when (m) { Mark.Present -> Beat.Present; Mark.Late -> Beat.Late; Mark.Absent -> Beat.Absent }
+    }
+
     /** Students who have missed their last [n] classes or more: worth a phone call. */
     fun slipping(data: ClassData, n: Int = 3): List<Pair<Student, Int>> = data.active
         .map { it to attendance(data, it).missedInARow }

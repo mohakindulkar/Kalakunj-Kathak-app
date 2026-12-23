@@ -37,6 +37,7 @@ fun longDay(d: LocalDate): String = d.format(fmt("EEEE, d MMMM"))
 fun monthName(m: YearMonth): String = m.format(fmt("LLLL"))
 fun monthYear(m: YearMonth): String = m.format(fmt("LLLL yyyy"))
 fun monthShort(m: YearMonth): String = m.format(fmt("LLL"))
+fun dayFull(d: DayOfWeek): String = d.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
 fun dayShort(d: DayOfWeek): String = d.getDisplayName(TextStyle.SHORT_STANDALONE, Locale.getDefault())
 fun dayNarrow(d: DayOfWeek): String = d.getDisplayName(TextStyle.NARROW_STANDALONE, Locale.getDefault())
 fun daysList(days: List<DayOfWeek>): String = days.joinToString(", ") { dayShort(it) }
@@ -58,7 +59,7 @@ fun Context.dayLabel(d: LocalDate, today: LocalDate): String = when (ChronoUnit.
     0L -> getString(R.string.today)
     1L -> getString(R.string.tomorrow)
     -1L -> getString(R.string.yesterday)
-    in 2L..6L -> d.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
+    in 2L..6L -> dayFull(d.dayOfWeek)
     else -> if (d.year == today.year) shortDate(d) else mediumDate(d)
 }
 

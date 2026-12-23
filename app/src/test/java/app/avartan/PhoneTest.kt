@@ -3,6 +3,7 @@ package app.avartan
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import app.avartan.data.AppJson
 import app.avartan.data.FileStorage
@@ -14,6 +15,7 @@ import app.avartan.data.Prefs
 import app.avartan.data.Role
 import app.avartan.data.Sample
 import app.avartan.data.Slot
+import app.avartan.notify.ActionReceiver
 import app.avartan.notify.Notifier
 import app.avartan.update.Release
 import org.junit.Assert.assertEquals
@@ -75,6 +77,21 @@ class PhoneTest {
     @Test fun `without permission nothing is shown and nothing breaks`() {
         Notifier.show(ctx, sampleRepo(Role.Student), Nudge.FeeUnpaid(WEDNESDAY, 1500, ym("2026-12"), 4, 1))
         assertTrue(titles().isEmpty())
+    }
+
+    @Test fun `everyone is here can be answered from the notification, once`() {
+        allow()
+        val repo = (ctx as AvartanApp).repo
+        repo.loadSample(Role.Teacher)
+        val date = repo.today().plusDays(1)
+        val tap = Intent(ctx, ActionReceiver::class.java).setAction(ActionReceiver.ALL_HERE).putExtra(ActionReceiver.BATCH, "b2").putExtra(ActionReceiver.DATE, "$date")
+        ActionReceiver().onReceive(ctx, tap)
+        assertEquals(repo.data.value.inBatch("b2").map { it.id }.toSet(), repo.data.value.session("b2", date)!!.marks.filterValues { it == Mark.Present }.keys)
+
+        val someone = repo.data.value.inBatch("b2").first().id
+        repo.saveSession("b2", date, repo.data.value.session("b2", date)!!.marks + (someone to Mark.Absent), "")
+        ActionReceiver().onReceive(ctx, tap)
+        assertEquals("a late tap must not undo what was marked by hand", Mark.Absent, repo.data.value.session("b2", date)!!.marks[someone])
     }
 
     @Test fun `the register survives a restart, and a damaged file falls back to the spare`() {

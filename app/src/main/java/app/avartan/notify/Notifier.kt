@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import app.avartan.AvartanApp
 import app.avartan.MainActivity
 import app.avartan.R
+import app.avartan.data.Classes
 import app.avartan.data.Mark
 import app.avartan.data.Notice
 import app.avartan.data.NoticeKind
@@ -206,8 +207,9 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val repo = (context.applicationContext as AvartanApp).repo
         Notifier.channels(context)
-        if (intent.action == TICK) Alarms.catchUp(context, repo)
-        // After a restart, an update or a clock change, alarms are gone and need laying out again.
+        // Also after a restart, an update or a clock change: alarms are gone by then, and the one that
+        // should have rung while the phone was off still gets said.
+        Alarms.catchUp(context, repo)
         Alarms.schedule(context, repo)
     }
 
@@ -225,6 +227,8 @@ class ActionReceiver : BroadcastReceiver() {
             repo.saveSession(batch, date, d.inBatch(batch).associate { it.id to Mark.Present }, d.session(batch, date)?.topic.orEmpty())
         }
         context.getSystemService(NotificationManager::class.java).cancel("attendance", 3)
+        Classes.on(repo.data.value, date).firstOrNull { it.batch.id == batch }
+            ?.let { Notifier.live(context, it, repo.data.value.inBatch(batch).size, repo.now()) }
     }
 
     companion object {

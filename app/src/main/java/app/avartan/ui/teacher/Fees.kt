@@ -1,5 +1,6 @@
 package app.avartan.ui.teacher
 
+import app.avartan.ui.parts.FactRow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
@@ -305,7 +306,7 @@ fun ReceiptPage(nav: Nav, paymentId: String) {
                 stringResource(R.string.receipt_mode) to stringResource(p.mode.label),
                 p.reference.takeIf { it.isNotBlank() }?.let { stringResource(R.string.receipt_ref) to it },
             )
-            rows.forEachIndexed { k, (name, value) -> GroupRow(k, rows.size, value, sub = name) }
+            rows.forEachIndexed { k, (name, value) -> FactRow(k, rows.size, name, value) }
             Spacer(Modifier.height(12.dp))
             TextButton({ Receipts.view(ctx, i, s, p, a) }, Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.open_pdf)) }
         }

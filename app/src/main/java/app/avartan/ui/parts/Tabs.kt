@@ -1,5 +1,10 @@
 package app.avartan.ui.parts
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -55,6 +60,9 @@ fun TabShell(
             onPick(tabs.firstOrNull { it.key == to }?.key ?: tabs.first().key)
         }
     }
+    // Five labels share one line, so they stop growing before they would be cut off.
+    val density = LocalDensity.current
+    val labels = remember(density) { Density(density.density, density.fontScale.coerceAtMost(1.15f)) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         bottomBar = {
@@ -63,9 +71,9 @@ fun TabShell(
                     ShortNavigationBarItem(
                         selected = t.key == picked, onClick = { onPick(t.key) },
                         icon = {
-                            BadgedBox(badge = { if (t.badge > 0) Badge { Text("${t.badge}") } }) { FillingSymbol(t.sym, t.key == picked) }
+                            BadgedBox(badge = { if (t.badge > 0) Badge(Modifier.offset(x = 7.dp, y = (-3).dp)) { Text("${t.badge}") } }) { FillingSymbol(t.sym, t.key == picked) }
                         },
-                        label = { Text(t.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                        label = { CompositionLocalProvider(LocalDensity provides labels) { Text(t.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) } },
                     )
                 }
             }

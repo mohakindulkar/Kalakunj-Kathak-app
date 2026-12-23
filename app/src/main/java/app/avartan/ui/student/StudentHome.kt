@@ -1,5 +1,7 @@
 package app.avartan.ui.student
 
+import app.avartan.ui.theme.onHero
+import app.avartan.ui.theme.hero
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -47,6 +49,7 @@ import app.avartan.ui.Route
 import app.avartan.ui.Send
 import app.avartan.ui.classData
 import app.avartan.ui.clockTime
+import app.avartan.ui.dayFull
 import app.avartan.ui.dayLabel
 import app.avartan.ui.label
 import app.avartan.ui.mediumDate
@@ -160,7 +163,7 @@ private fun FeeCard(nav: Nav, a: Account, i: Institute) {
                 }
             }
         }
-        a.outstanding > 0 -> Surface(shape = MaterialTheme.shapes.extraLarge, color = c.primary, contentColor = c.onPrimary, modifier = Modifier.fillMaxWidth()) {
+        a.outstanding > 0 -> Surface(shape = MaterialTheme.shapes.extraLarge, color = c.hero, contentColor = c.onHero, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(24.dp)) {
                 Text(stringResource(R.string.fees_for, monthList(a.open.map { it.month })), style = MaterialTheme.typography.titleMedium)
                 Text(money(a.outstanding), style = MaterialTheme.typography.displayMedium)
@@ -238,7 +241,7 @@ private fun ClassesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student
         coming.forEachIndexed { i, slot ->
             item(key = "c-${slot.date}") {
                 GroupRow(
-                    i, coming.size, ctx.dayLabel(slot.date, today), sub = stringResource(R.string.class_line, clockTime(slot.batch.start), clockTime(slot.batch.end)),
+                    i, coming.size, if (slot.date <= today.plusDays(1)) ctx.dayLabel(slot.date, today) else dayFull(slot.date.dayOfWeek), sub = stringResource(R.string.class_line, clockTime(slot.batch.start), clockTime(slot.batch.end)),
                     leading = { DateTile(slot.date, slot.cancelled) },
                     trailing = { if (slot.cancelled) Pill(stringResource(R.string.cancelled), st.late, st.lateBg) },
                 )

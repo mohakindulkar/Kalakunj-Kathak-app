@@ -1,7 +1,6 @@
 package app.avartan.ui.parts
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -182,6 +181,22 @@ fun GroupRow(
     else Surface(modifier = outer, shape = shape, color = container, content = inner)
 }
 
+/** A line of a receipt or a profile: what it is on the left, what it says on the right. */
+@Composable
+fun FactRow(index: Int, count: Int, name: String, value: String, onClick: (() -> Unit)? = null) {
+    val body: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(16.dp))
+            Text(value, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End)
+        }
+    }
+    val outer = Modifier.fillMaxWidth().padding(bottom = if (index == count - 1) 0.dp else 3.dp)
+    val color = MaterialTheme.colorScheme.surfaceContainer
+    if (onClick != null) Surface(onClick = onClick, modifier = outer, shape = groupShape(index, count), color = color, content = body)
+    else Surface(modifier = outer, shape = groupShape(index, count), color = color, content = body)
+}
+
 @Composable
 fun SwitchRow(index: Int, count: Int, sym: Sym, title: String, sub: String?, on: Boolean, onChange: (Boolean) -> Unit) = GroupRow(
     index, count, title, sub = sub, leading = { SymTile(sym) },
@@ -309,10 +324,7 @@ fun Chip(text: String, on: Boolean, modifier: Modifier = Modifier, onTap: () -> 
         shape = if (on) CircleShape else RoundedCornerShape(14.dp),
         color = if (on) c.primary else c.surfaceContainerHigh, contentColor = if (on) c.onPrimary else c.onSurface,
     ) {
-        Row(Modifier.animateContentSize().padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (on) { Symbol(Sym.Check, size = 18.dp); Spacer(Modifier.width(6.dp)) }
-            Text(text, style = MaterialTheme.typography.labelLarge)
-        }
+        Box(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), contentAlignment = Alignment.Center) { Text(text, style = MaterialTheme.typography.labelLarge) }
     }
 }
 

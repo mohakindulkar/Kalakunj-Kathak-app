@@ -73,6 +73,7 @@ import app.avartan.ui.parts.BeadRing
 import app.avartan.ui.parts.Chip
 import app.avartan.ui.parts.Chips
 import app.avartan.ui.parts.EmptyNote
+import app.avartan.ui.parts.FactRow
 import app.avartan.ui.parts.Field
 import app.avartan.ui.parts.FormLabel
 import app.avartan.ui.parts.GroupRow
@@ -205,7 +206,7 @@ fun StudentPage(nav: Nav, id: String) {
                 s.phone.takeIf { it.isNotBlank() }?.let { stringResource(R.string.phone) to it },
                 s.notes.takeIf { it.isNotBlank() }?.let { stringResource(R.string.notes) to it },
             )
-            rows.forEachIndexed { i, (k, v) -> GroupRow(i, rows.size, v, sub = k) }
+            rows.forEachIndexed { i, (k, v) -> FactRow(i, rows.size, k, v) }
             Spacer(Modifier.height(16.dp))
             TextButton({ if (s.active) leaving = true else repo.setActive(id, true) }) { Text(stringResource(if (s.active) R.string.left_class else R.string.back_in_class)) }
         }
@@ -221,7 +222,7 @@ fun StudentPage(nav: Nav, id: String) {
     )
 }
 
-/** The reminder a teacher would type herself, or null when nothing is owed. */
+/** The reminder a teacher would type by hand, or null when nothing is owed. */
 @Composable
 fun feeMessage(s: Student, a: Account): String? {
     if (a.outstanding <= 0) return null
@@ -324,9 +325,8 @@ fun beatBeads(beats: List<Pair<LocalDate, Classes.Beat>>): List<Bead> {
 @Composable
 fun AttendanceSummary(s: Student, att: Attendance) {
     val data = classData()
-    val today = LocalRepo.current.today()
     val c = MaterialTheme.colorScheme
-    val beats = remember(data, s.id, today) { Classes.beats(data, s, YearMonth.from(today), today) }
+    val beats = remember(data, s.id) { Classes.recent(data, s) }
     Surface(shape = MaterialTheme.shapes.extraLarge, color = c.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             BeadRing(beatBeads(beats), stringResource(R.string.attendance), Modifier.size(116.dp), backing = c.surfaceContainer) {
