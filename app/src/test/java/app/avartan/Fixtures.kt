@@ -1,0 +1,52 @@
+package app.avartan
+
+import app.avartan.data.Batch
+import app.avartan.data.ClassData
+import app.avartan.data.Institute
+import app.avartan.data.PayMode
+import app.avartan.data.PayStatus
+import app.avartan.data.Payment
+import app.avartan.data.Prefs
+import app.avartan.data.Rate
+import app.avartan.data.Repo
+import app.avartan.data.Role
+import app.avartan.data.Sample
+import app.avartan.data.Storage
+import app.avartan.data.Student
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.YearMonth
+import java.time.ZoneId
+
+class MemoryStorage(var data: ClassData = ClassData(), var prefs: Prefs = Prefs()) : Storage {
+    override fun loadData() = data
+    override fun loadPrefs() = prefs
+    override fun saveData(data: ClassData) { this.data = data }
+    override fun savePrefs(prefs: Prefs) { this.prefs = prefs }
+}
+
+class TestClock(var at: LocalDateTime) : Clock() {
+    override fun getZone(): ZoneId = ZoneId.systemDefault()
+    override fun withZone(zone: ZoneId): Clock = this
+    override fun instant(): Instant = at.atZone(zone).toInstant()
+}
+
+/** Wednesday 9 December 2026, twenty minutes before the evening batch. */
+val WEDNESDAY: LocalDateTime = LocalDateTime.of(2026, 12, 9, 18, 10)
+
+fun ym(t: String): YearMonth = YearMonth.parse(t)
+fun day(t: String): LocalDate = LocalDate.parse(t)
+
+val evening = Batch("b", "Evening", setOf(1, 3, 5), LocalTime.of(18, 30), 60, listOf(Rate(ym("2026-01"), 1000)))
+fun student(id: String = "s1", joined: String = "2026-10-01", from: String = joined.take(7)) =
+    Student(id, "A-1", "Asha Rao", "b", joined = day(joined), feesFrom = ym(from), secret = "k-$id")
+fun paid(amount: Int, on: String, student: String = "s1", receipt: Int = 1, status: PayStatus = PayStatus.Confirmed) =
+    Payment("p-$on-$receipt", student, amount, PayMode.Upi, day(on), status, receipt)
+fun classOf(vararg s: Student, payments: List<Payment> = emptyList()) =
+    ClassData(Institute("Test Class", "Meera Rao", dueDay = 5), listOf(evening), s.toList(), payments)
+
+fun sampleRepo(role: Role, at: LocalDateTime = WEDNESDAY) =
+    Repo(MemoryStorage(Sample.build(at), Prefs(role = role, studentId = Sample.STUDENT, askedNotifications = true)), TestClock(at))

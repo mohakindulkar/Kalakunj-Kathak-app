@@ -1,0 +1,110 @@
+package app.avartan
+
+import android.app.Application
+import android.app.NotificationManager
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import app.avartan.data.AppJson
+import app.avartan.data.FileStorage
+import app.avartan.data.Ledger
+import app.avartan.data.Mark
+import app.avartan.data.Nudge
+import app.avartan.data.PayStatus
+import app.avartan.data.Prefs
+import app.avartan.data.Role
+import app.avartan.data.Sample
+import app.avartan.data.Slot
+import app.avartan.notify.Notifier
+import app.avartan.update.Release
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+class PhoneTest {
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+    private val nm = ctx.getSystemService(NotificationManager::class.java)
+    private fun allow() = shadowOf(ctx as Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+    private fun titles() = shadowOf(nm).allNotifications.map { it.extras.getCharSequence("android.title").toString() }
+
+    @Test fun `every kind of nudge becomes a notification`() {
+        allow()
+        val repo = sampleRepo(Role.Student)
+        val at = WEDNESDAY
+        val date = at.toLocalDate()
+        listOf(
+            Nudge.FeeComing(at, 1500, ym("2026-12"), 1) to "₹1,500 is due tomorrow",
+            Nudge.FeeComing(at, 1500, ym("2026-12"), 3) to "₹1,500 is due in 3 days",
+            Nudge.FeeUnpaid(at, 1500, ym("2026-12"), 0, 1) to "₹1,500 is due today",
+            Nudge.FeeUnpaid(at, 1500, ym("2026-12"), 4, 1) to "₹1,500 is still due",
+            Nudge.ClassSoon(at, "b2", at) to "Praveshika at 6:30 pm",
+            Nudge.TakeAttendance(at, "b2", date, true) to "Praveshika has started",
+            Nudge.TakeAttendance(at, "b2", date, false) to "Praveshika: attendance not taken",
+            Nudge.FeesDigest(at, 4, 7200) to "4 students are late with fees: ₹7,200",
+        ).forEach { (nudge, title) ->
+            nm.cancelAll()
+            Notifier.show(ctx, repo, nudge)
+            assertEquals(listOf(title), titles())
+        }
+    }
+
+    @Test @Config(qualifiers = "mr") fun `Marathi notifications keep the same digits as the amounts`() {
+        allow()
+        Notifier.show(ctx, sampleRepo(Role.Student), Nudge.FeesDigest(WEDNESDAY, 4, 7200))
+        assertEquals(listOf("4 विद्यार्थ्यांची फी राहिली: ₹7,200"), titles())
+    }
+
+    @Test fun `the class in progress shows as a live update`() {
+        allow()
+        val repo = sampleRepo(Role.Teacher)
+        val date = WEDNESDAY.toLocalDate()
+        val batch = repo.data.value.batch("b2")!!
+        val all = repo.data.value.inBatch("b2")
+        repo.saveSession("b2", date, all.associate { it.id to Mark.Present } + (all[0].id to Mark.Absent), "")
+        Notifier.live(ctx, Slot(batch, date, repo.data.value.session("b2", date)), all.size, WEDNESDAY.plusMinutes(25))
+        assertEquals(listOf("Praveshika"), titles())
+        assertTrue(shadowOf(nm).allNotifications.single().extras.getCharSequence("android.text").toString().startsWith("${all.size - 1} of ${all.size} here"))
+    }
+
+    @Test fun `without permission nothing is shown and nothing breaks`() {
+        Notifier.show(ctx, sampleRepo(Role.Student), Nudge.FeeUnpaid(WEDNESDAY, 1500, ym("2026-12"), 4, 1))
+        assertTrue(titles().isEmpty())
+    }
+
+    @Test fun `the register survives a restart, and a damaged file falls back to the spare`() {
+        val dir = File(ctx.filesDir, "class").apply { deleteRecursively() }
+        val data = Sample.build(WEDNESDAY)
+        FileStorage(ctx).apply { saveData(data); savePrefs(Prefs(role = Role.Teacher)) }.also { waitFor(File(dir, "prefs.json")) }
+        assertEquals(data, FileStorage(ctx).loadData())
+        assertEquals(Role.Teacher, FileStorage(ctx).loadPrefs().role)
+
+        File(dir, "class.json").copyTo(File(dir, "class.json.yesterday"), overwrite = true)
+        File(dir, "class.json").writeText("{ broken")
+        assertEquals(data, FileStorage(ctx).loadData())
+        assertEquals("{ broken", File(dir, "class.json.damaged").readText())
+    }
+
+    private fun waitFor(f: File) { val end = System.currentTimeMillis() + 5000; while (!f.exists() && System.currentTimeMillis() < end) Thread.sleep(20); Thread.sleep(100) }
+
+    @Test fun `a receipt PDF is written`() {
+        val data = Sample.build(WEDNESDAY)
+        val s = data.student(Sample.STUDENT)!!
+        val p = data.payments.first { it.studentId == s.id && it.status == PayStatus.Confirmed }
+        val f = app.avartan.pay.Receipts.write(ctx, data.institute!!, s, p, Ledger.account(data, s, WEDNESDAY.toLocalDate()).coverage[p.id].orEmpty())
+        assertTrue(f.name.endsWith("Aarohi-Kulkarni.pdf"))
+        assertTrue(f.exists())
+    }
+
+    @Test fun `the published version file is one the updater can read`() {
+        val f = File("../dist/version.json")
+        if (!f.exists()) return
+        val r = AppJson.decodeFromString(Release.serializer(), f.readText())
+        assertTrue(r.versionCode >= 1)
+        assertEquals("the APK beside it must be the one described", r.sizeBytes, File("../dist/Avartan.apk").length())
+    }
+}

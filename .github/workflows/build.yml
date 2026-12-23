@@ -1,5 +1,10 @@
 name: Build
 
+# Words in the commit message ask for more than the usual checks:
+#   [screens]  redraw docs/screens from the sample class
+#   [device]   walk through the app on real Android (8 and 16) and keep the pictures in docs/device
+#   [apk]      hand back the unsigned release APK in dist/unsigned, ready to be signed off this machine
+
 on:
   push:
     paths-ignore: ["**.md", "docs/**", "dist/**"]
@@ -18,13 +23,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
-      contents: write # commits refreshed screenshots when the commit message asks for them
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { cache-read-only: false }
+      - name: Strings match the code
+        run: python3 ci/strings.py && git diff --exit-code -- app/src/main/res
       - name: Compile
         run: ./gradlew :app:compileDebugUnitTestKotlin 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Test
@@ -34,20 +41,14 @@ jobs:
         run: python3 ci/annotate.py build.log
       - name: Refresh screenshots
         if: always() && contains(github.event.head_commit.message, '[screens]')
-        run: |
-          shopt -s globstar nullglob
-          sudo apt-get install -y -q webp >/dev/null
-          rm -rf docs/screens && mkdir -p docs/screens
-          for f in app/build/outputs/roborazzi/**/*.png; do cwebp -quiet -q 78 "$f" -o "docs/screens/$(basename "${f%.png}").webp"; done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A docs/screens
-          git diff --cached --quiet || { git commit -qm "Refresh screenshots"; git pull -q --rebase; git push -q; }
+        run: ci/keep.sh docs/screens app/build/outputs/roborazzi
 
   apk:
     name: Release APK
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -60,3 +61,46 @@ jobs:
         run: python3 ci/annotate.py build.log
       - uses: actions/upload-artifact@v4
         with: { name: avartan-apk, path: "app/build/outputs/apk/release/*.apk" }
+      - name: Hand back the unsigned APK
+        if: contains(github.event.head_commit.message, '[apk]')
+        run: ci/keep.sh dist/unsigned app/build/outputs/apk/release
+
+  device:
+    name: Walkthrough on Android ${{ matrix.api }}
+    if: contains(github.event.head_commit.message, '[device]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Assemble with a throwaway key
+        run: |
+          export AVARTAN_KEYSTORE=$RUNNER_TEMP/throwaway.jks AVARTAN_KEYSTORE_PASSWORD=throwaway
+          keytool -genkeypair -keystore $AVARTAN_KEYSTORE -storepass throwaway -alias avartan -keyalg RSA -validity 2 -dname CN=throwaway
+          ./gradlew :app:assembleRelease 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: python3 ci/walk.py app/build/outputs/apk/release/app-release.apk ${{ matrix.api }}
+      - name: Explain the failure
+        if: failure()
+        run: test -f build.log && python3 ci/annotate.py build.log || true
+      - name: Keep the pictures
+        if: always()
+        run: ci/keep.sh docs/device/android-${{ matrix.api }} shots
