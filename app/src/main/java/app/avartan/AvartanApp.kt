@@ -18,6 +18,8 @@ class AvartanApp : Application() {
         Notifier.channels(this)
         val alarms = Executors.newSingleThreadExecutor()
         repo.onChange = {
+            // Nobody should be reminded of a class they have left, least of all the made-up one.
+            if (repo.prefs.value.role == null) Notifier.clearAll(this)
             try { alarms.execute { Alarms.schedule(this, repo) } } catch (_: RejectedExecutionException) { }
         }
         repo.onChange()

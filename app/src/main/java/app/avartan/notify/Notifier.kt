@@ -171,6 +171,7 @@ object Notifier {
     }
 
     fun clear(context: Context, tag: String, id: Int) = NotificationManagerCompat.from(context).cancel(tag, id)
+    fun clearAll(context: Context) = NotificationManagerCompat.from(context).cancelAll()
 }
 
 /** Lays out one alarm at a time: whatever should be said next. */

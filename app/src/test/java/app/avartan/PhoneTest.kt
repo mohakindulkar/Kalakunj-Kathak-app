@@ -75,6 +75,16 @@ class PhoneTest {
         assertTrue(shadowOf(nm).allNotifications.single().extras.getCharSequence("android.text").toString().startsWith("${all.size - 1} of ${all.size} here"))
     }
 
+    @Test fun `leaving a class takes its notifications along`() {
+        allow()
+        val repo = (ctx as AvartanApp).repo
+        repo.loadSample(Role.Student)
+        Notifier.show(ctx, repo, Nudge.FeeUnpaid(WEDNESDAY, 1500, ym("2026-12"), 4, 1))
+        assertEquals(1, titles().size)
+        repo.leave()
+        assertTrue(titles().isEmpty())
+    }
+
     @Test fun `without permission nothing is shown and nothing breaks`() {
         Notifier.show(ctx, sampleRepo(Role.Student), Nudge.FeeUnpaid(WEDNESDAY, 1500, ym("2026-12"), 4, 1))
         assertTrue(titles().isEmpty())
