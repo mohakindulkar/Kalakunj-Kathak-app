@@ -118,7 +118,6 @@
     <string name="take_attendance">हजेरी घ्या</string>
     <string name="change_attendance">हजेरी बदला</string>
     <string name="cancel_class">क्लास रद्द करा</string>
-    <string name="nothing_until">%1$sपर्यंत क्लास नाही</string>
     <string name="also_today">आज आणखी</string>
     <string name="not_marked">हजेरी राहिली आहे</string>
     <string name="mark">घ्या</string>

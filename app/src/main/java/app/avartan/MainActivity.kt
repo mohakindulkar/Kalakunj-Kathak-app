@@ -38,8 +38,15 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        var bars = {}
+        splash.setOnExitAnimationListener { leaving ->
+            leaving.view.animate().alpha(0f).setDuration(260).withEndAction {
+                leaving.remove()
+                bars() // Removing it puts the bar icons back to the splash's own colour.
+            }
+        }
         if (savedInstanceState == null) dest.value = intent.getStringExtra(DEST)
         setContent {
             val prefs by repo.prefs.collectAsStateWithLifecycle()
@@ -47,7 +54,8 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(dark) {
                 val clear = android.graphics.Color.TRANSPARENT
                 val style = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
-                enableEdgeToEdge(style, style)
+                bars = { enableEdgeToEdge(style, style) }
+                bars()
             }
             LaunchedEffect(Unit) { Updater.check(quiet = true) }
             val still = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f

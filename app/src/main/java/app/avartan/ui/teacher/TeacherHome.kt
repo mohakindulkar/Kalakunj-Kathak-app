@@ -17,7 +17,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumExtendedFloatingActionButton
+import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -109,8 +109,8 @@ fun TeacherHome(nav: Nav, jump: MutableStateFlow<String?>) {
 
 @Composable
 private fun Fab(text: String, sym: Sym, onClick: () -> Unit) =
-    MediumExtendedFloatingActionButton(onClick, containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
-        Symbol(sym, size = 26.dp, fill = 1f); Spacer(Modifier.width(12.dp)); Text(text, style = MaterialTheme.typography.titleMedium)
+    SmallExtendedFloatingActionButton(onClick, containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
+        Symbol(sym, size = 24.dp, fill = 1f); Spacer(Modifier.width(10.dp)); Text(text, style = MaterialTheme.typography.labelLarge)
     }
 
 /** The time, kept fresh while a screen that shows it is open. */
@@ -205,7 +205,6 @@ private fun Strip(sym: Sym, text: String, color: androidx.compose.ui.graphics.Co
 private fun NextClass(nav: Nav, slot: Slot, now: LocalDateTime, onCancel: () -> Unit) {
     val data = classData()
     val c = MaterialTheme.colorScheme
-    val ctx = LocalContext.current
     val total = data.inBatch(slot.batch.id).size
     val on = now >= slot.startsAt
     Surface(shape = MaterialTheme.shapes.extraLarge, color = c.hero, contentColor = c.onHero, modifier = Modifier.fillMaxWidth()) {
@@ -224,9 +223,8 @@ private fun NextClass(nav: Nav, slot: Slot, now: LocalDateTime, onCancel: () -> 
                     { nav.go(Route.Roll(slot.batch.id, slot.date.toString())) }, modifier = Modifier.height(54.dp), shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.buttonColors(containerColor = c.tertiaryContainer, contentColor = c.onTertiaryContainer),
                 ) { Symbol(Sym.HowToReg, size = 22.dp, fill = 1f); Spacer(Modifier.width(8.dp)); Text(stringResource(if (slot.taken) R.string.change_attendance else R.string.take_attendance)) }
-                if (!on && !slot.taken) TextButton(onCancel, Modifier.height(54.dp), colors = ButtonDefaults.textButtonColors(contentColor = c.onPrimary)) { Text(stringResource(R.string.cancel_class)) }
+                if (!on && !slot.taken) TextButton(onCancel, Modifier.height(54.dp), colors = ButtonDefaults.textButtonColors(contentColor = c.onHero)) { Text(stringResource(R.string.cancel_class)) }
             }
-            if (!today) Text(ctx.getString(R.string.nothing_until, ctx.dayLabel(slot.date, now.toLocalDate())), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

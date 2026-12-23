@@ -130,7 +130,6 @@ n_slash_m | {1d}/{2d} | {1d}/{2d}
 take_attendance | Take attendance | हजेरी घ्या
 change_attendance | Change attendance | हजेरी बदला
 cancel_class | Cancel class | क्लास रद्द करा
-nothing_until | Nothing until {1s} | {1s}पर्यंत क्लास नाही
 also_today | Also today | आज आणखी
 not_marked | Attendance not taken | हजेरी राहिली आहे
 mark | Mark | घ्या

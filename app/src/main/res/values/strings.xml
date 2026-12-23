@@ -118,7 +118,6 @@
     <string name="take_attendance">Take attendance</string>
     <string name="change_attendance">Change attendance</string>
     <string name="cancel_class">Cancel class</string>
-    <string name="nothing_until">Nothing until %1$s</string>
     <string name="also_today">Also today</string>
     <string name="not_marked">Attendance not taken</string>
     <string name="mark">Mark</string>

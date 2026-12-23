@@ -35,19 +35,17 @@ import app.avartan.data.ThemeMode
 /**
  * Anek, drawn in Mumbai by Ek Type for Indian scripts and Latin together, so Marathi and English
  * sit on the same line without one looking borrowed. Its width axis does the work of a second
- * typeface: headings and money run wide, everything you read runs normal.
+ * typeface: headings and money run wide, everything you read runs normal. The two widths are separate
+ * files because Android 8 spaces letters wrongly in a font that varies in more than one way.
  */
 @OptIn(ExperimentalTextApi::class)
-private fun anek(weight: Int, width: Float) = Font(
-    R.font.anek, FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight), FontVariation.width(width)),
-)
+private fun anek(file: Int, weight: Int) = Font(file, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 
-val Reading = FontFamily(anek(400, 100f), anek(500, 100f), anek(600, 100f), anek(700, 100f))
-val Wide = FontFamily(anek(500, 120f), anek(600, 120f), anek(700, 120f), anek(800, 120f))
+val Reading = FontFamily(listOf(400, 500, 600, 700).map { anek(R.font.anek, it) })
+val Wide = FontFamily(listOf(500, 600, 700, 800).map { anek(R.font.anek_wide, it) })
 
 private fun type(family: FontFamily, weight: Int, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) = TextStyle(
-    fontFamily = family, fontWeight = FontWeight(weight), fontSize = size, lineHeight = line, letterSpacing = spacing,
+    fontFamily = family, fontWeight = FontWeight(weight), fontSize = size, lineHeight = line, letterSpacing = if (Build.VERSION.SDK_INT < 28) 0.sp else spacing,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
