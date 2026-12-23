@@ -69,7 +69,8 @@ def reminded(day):
     """Whether today's reminder is up: yesterday's may still be in the shade, so its own time is what counts."""
     for note in notes().split("NotificationRecord(")[1:]:
         if PKG in note[:200] and "is still due" in note:
-            at = re.search(r"m(?:Update|Creation)TimeMs=(\d+)", note)
+            # A replaced notification keeps its creation time; the update time is when it last spoke up.
+            at = re.search(r"mUpdateTimeMs=(\d+)", note)
             if at and datetime.datetime.fromtimestamp(int(at[1]) / 1000, datetime.timezone.utc).date() == day.date(): return True
     return False
 
@@ -91,7 +92,7 @@ def reminders():
             if i == 5: sh(f"date {day:%m%d}1018{day:%Y}.00")
         print(day.date(), "fee reminder:", seen, sh("date").strip())
         if not seen: problems.append(f"no fee reminder on {day.date()}: " + sh(f"dumpsys alarm | grep -A6 {PKG} | head -30"))
-        if d == 0: sh("cmd statusbar expand-notifications"); time.sleep(1.5); shot("reminder"); sh("cmd statusbar collapse")
+        sh("cmd statusbar expand-notifications"); time.sleep(1.5); shot(f"reminder-day-{d + 1}"); sh("cmd statusbar collapse")
         sh(f"am start -n {PKG}/.MainActivity --es dest home >/dev/null"); time.sleep(1.5)
 
 {"teacher": teacher, "student": student, "reminders": reminders}[part]()

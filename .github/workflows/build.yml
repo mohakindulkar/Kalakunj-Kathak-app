@@ -3,6 +3,7 @@ name: Build
 # Words in the commit message ask for more than the usual checks:
 #   [screens]  redraw docs/screens from the sample class
 #   [device]   walk through the app on real Android (8 and 16) and keep the pictures in docs/device
+#   [reminders]  only the part of that walk that waits for fee reminders
 #   [update]   install the previous release from dist on both, and let it update itself to the newest
 #   [apk]      hand back the unsigned release APK in dist/unsigned, ready to be signed off this machine
 
@@ -69,7 +70,7 @@ jobs:
   device:
     name: ${{ matrix.part }} on Android ${{ matrix.api }}
     needs: apk
-    if: contains(github.event.head_commit.message, '[device]')
+    if: contains(github.event.head_commit.message, '[device]') || contains(github.event.head_commit.message, '[reminders]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -78,7 +79,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [26, 36]
-        part: [teacher, student, reminders]
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[device]') && '["teacher", "student", "reminders"]' || '["reminders"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
