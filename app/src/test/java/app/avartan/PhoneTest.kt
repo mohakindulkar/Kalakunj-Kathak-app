@@ -23,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -91,13 +92,17 @@ class PhoneTest {
 
     private fun waitFor(f: File) { val end = System.currentTimeMillis() + 5000; while (!f.exists() && System.currentTimeMillis() < end) Thread.sleep(20); Thread.sleep(100) }
 
-    @Test fun `a receipt PDF is written`() {
+    /** Robolectric can't write PDFs, so this checks the drawing; the walkthrough in ci/walk.py checks the file. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) fun `a receipt is drawn`() {
         val data = Sample.build(WEDNESDAY)
         val s = data.student(Sample.STUDENT)!!
         val p = data.payments.first { it.studentId == s.id && it.status == PayStatus.Confirmed }
-        val f = app.avartan.pay.Receipts.write(ctx, data.institute!!, s, p, Ledger.account(data, s, WEDNESDAY.toLocalDate()).coverage[p.id].orEmpty())
-        assertTrue(f.name.endsWith("Aarohi-Kulkarni.pdf"))
-        assertTrue(f.exists())
+        val sheet = android.graphics.Bitmap.createBitmap(840, 1190, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(sheet).apply { scale(2f, 2f) }
+        app.avartan.pay.Receipts.draw(ctx, c, data.institute!!, s, p, Ledger.account(data, s, WEDNESDAY.toLocalDate()).coverage[p.id].orEmpty())
+        File("build/outputs/roborazzi").mkdirs()
+        File("build/outputs/roborazzi/receipt_pdf.png").outputStream().use { sheet.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        assertEquals(0xFF00574C.toInt(), sheet.getPixel(4, 4))
     }
 
     @Test fun `the published version file is one the updater can read`() {

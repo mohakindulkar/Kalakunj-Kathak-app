@@ -64,6 +64,9 @@ import app.avartan.ui.parts.TabShell
 import app.avartan.ui.parts.TabSpec
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
+import app.avartan.update.UpdateState
+import app.avartan.update.Updater
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Duration
@@ -135,6 +138,7 @@ private fun TodayTab(nav: Nav, pad: PaddingValues, onTab: (String) -> Unit) {
     var cancelling by remember { mutableStateOf<Slot?>(null) }
 
     TabPage(pad, data.institute?.name.orEmpty(), longDay(today), { nav.go(Route.Settings) }) {
+        item(key = "update") { UpdateNote(nav) }
         if (data.institute?.sample == true) item(key = "sample") { SampleNote(nav) }
         item(key = "next") {
             when {
@@ -175,12 +179,22 @@ private fun TodayTab(nav: Nav, pad: PaddingValues, onTab: (String) -> Unit) {
 }
 
 @Composable
-fun SampleNote(nav: Nav) {
-    Surface(onClick = { nav.go(Route.Settings) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+fun SampleNote(nav: Nav) = Strip(Sym.TouchApp, stringResource(R.string.sample_note), MaterialTheme.colorScheme.secondaryContainer) { nav.go(Route.Settings) }
+
+/** Only there when a newer version has been found. */
+@Composable
+fun UpdateNote(nav: Nav) {
+    val s by Updater.state.collectAsStateWithLifecycle()
+    (s as? UpdateState.Available)?.let { Strip(Sym.SystemUpdate, stringResource(R.string.version_ready, it.release.versionName), MaterialTheme.colorScheme.tertiaryContainer) { nav.go(Route.Settings) } }
+}
+
+@Composable
+private fun Strip(sym: Sym, text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = color, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Symbol(Sym.TouchApp, fill = 1f)
+            Symbol(sym, fill = 1f)
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.sample_note), style = MaterialTheme.typography.bodySmall)
+            Text(text, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -71,6 +71,7 @@ import app.avartan.ui.teacher.FeeSummary
 import app.avartan.ui.teacher.MonthGrid
 import app.avartan.ui.teacher.NoticeCard
 import app.avartan.ui.teacher.SampleNote
+import app.avartan.ui.teacher.UpdateNote
 import app.avartan.ui.teacher.nowTicking
 import app.avartan.ui.teacher.shelf
 import app.avartan.ui.teacher.whenText
@@ -126,6 +127,7 @@ private fun HomeTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a
     val next = remember(data, now) { Classes.next(data, now, s.batchId) }
     val fresh = data.noticesFor(s).filter { it.pinned || s.id !in it.readBy }.take(2)
     TabPage(pad, stringResource(R.string.hello_x, s.first), i.name, { nav.go(Route.Settings) }) {
+        item(key = "update") { UpdateNote(nav) }
         if (i.sample) item(key = "sample") { SampleNote(nav) }
         item(key = "fee") { FeeCard(nav, a, i) }
         if (next != null) item(key = "next") { Spacer(Modifier.height(12.dp)); NextClassCard(nav, next, now) }
