@@ -205,7 +205,7 @@ private fun NextClass(nav: Nav, slot: Slot, now: LocalDateTime, onCancel: () -> 
             val today = slot.date == now.toLocalDate()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (today) Button(
-                    { nav.go(Route.Roll(slot.batch.id, slot.date.toString())) }, Modifier.height(54.dp), shapes = ButtonDefaults.shapes(),
+                    { nav.go(Route.Roll(slot.batch.id, slot.date.toString())) }, modifier = Modifier.height(54.dp), shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.buttonColors(containerColor = c.tertiaryContainer, contentColor = c.onTertiaryContainer),
                 ) { Symbol(Sym.HowToReg, size = 22.dp, fill = 1f); Spacer(Modifier.width(8.dp)); Text(stringResource(if (slot.taken) R.string.change_attendance else R.string.take_attendance)) }
                 if (!on && !slot.taken) TextButton(onCancel, Modifier.height(54.dp), colors = ButtonDefaults.textButtonColors(contentColor = c.onPrimary)) { Text(stringResource(R.string.cancel_class)) }

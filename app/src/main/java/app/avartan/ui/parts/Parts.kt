@@ -51,7 +51,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -68,6 +68,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -212,7 +213,7 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 
 @Composable
 fun SoftButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, sym: Sym? = null, enabled: Boolean = true) {
-    FilledTonalButton(onClick, modifier.heightIn(min = 48.dp), enabled = enabled, shapes = ButtonDefaults.shapes(), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)) {
+    FilledTonalButton(onClick, modifier = modifier.heightIn(min = 48.dp), enabled = enabled, shapes = ButtonDefaults.shapes(), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)) {
         if (sym != null) { Symbol(sym, size = 20.dp, fill = 1f); Spacer(Modifier.width(8.dp)) }
         Text(text, textAlign = TextAlign.Center)
     }
@@ -274,6 +275,8 @@ fun Field(
 /** Two to four choices side by side; the picked one rounds off. */
 @Composable
 fun <T> Segments(options: List<Pair<T, String>>, picked: T, onPick: (T) -> Unit, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    val colors = ToggleButtonColors(c.surfaceContainerHigh, c.onSurface, c.surfaceContainer, c.onSurfaceVariant, c.primary, c.onPrimary)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
         options.forEachIndexed { i, (value, text) ->
             ToggleButton(
@@ -284,7 +287,7 @@ fun <T> Segments(options: List<Pair<T, String>>, picked: T, onPick: (T) -> Unit,
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-                colors = ToggleButtonDefaults.toggleButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                colors = colors,
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
             ) { Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }

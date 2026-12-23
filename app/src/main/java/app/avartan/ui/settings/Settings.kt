@@ -98,7 +98,7 @@ fun SettingsPage(nav: Nav) {
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(R.string.in_sample_body), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(16.dp))
-                    Button({ repo.leave() }, Modifier.height(52.dp), shapes = ButtonDefaults.shapes()) { Text(stringResource(if (teacher) R.string.start_real_class else R.string.join_my_class)) }
+                    Button({ repo.leave() }, modifier = Modifier.height(52.dp), shapes = ButtonDefaults.shapes()) { Text(stringResource(if (teacher) R.string.start_real_class else R.string.join_my_class)) }
                     TextButton({ repo.switchTo(if (teacher) Role.Student else Role.Teacher, app.avartan.data.Sample.STUDENT) }, Modifier.height(48.dp)) {
                         Text(stringResource(if (teacher) R.string.see_student_side else R.string.see_teacher_side))
                     }
@@ -231,8 +231,8 @@ fun UpdateCard() {
                 }
                 val onAccent = ButtonDefaults.buttonColors(containerColor = c.onTertiaryContainer, contentColor = c.tertiaryContainer)
                 when (s) {
-                    is UpdateState.Available -> { Spacer(Modifier.height(16.dp)); Button({ scope.launch { Updater.install(ctx, s.release) } }, Modifier.height(52.dp), shapes = ButtonDefaults.shapes(), colors = onAccent) { Text(stringResource(R.string.update_now)) } }
-                    is UpdateState.NeedsPermission -> { Spacer(Modifier.height(16.dp)); Button({ Updater.openPermission(ctx) }, Modifier.height(52.dp), shapes = ButtonDefaults.shapes(), colors = onAccent) { Text(stringResource(R.string.open_settings)) } }
+                    is UpdateState.Available -> { Spacer(Modifier.height(16.dp)); Button({ scope.launch { Updater.install(ctx, s.release) } }, modifier = Modifier.height(52.dp), shapes = ButtonDefaults.shapes(), colors = onAccent) { Text(stringResource(R.string.update_now)) } }
+                    is UpdateState.NeedsPermission -> { Spacer(Modifier.height(16.dp)); Button({ Updater.openPermission(ctx) }, modifier = Modifier.height(52.dp), shapes = ButtonDefaults.shapes(), colors = onAccent) { Text(stringResource(R.string.open_settings)) } }
                     is UpdateState.Idle, is UpdateState.UpToDate, is UpdateState.Failed -> { Spacer(Modifier.height(16.dp)); SoftButton(stringResource(R.string.check_updates), { scope.launch { Updater.check() } }, sym = Sym.Refresh) }
                     else -> Unit
                 }

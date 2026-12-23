@@ -178,7 +178,7 @@ private fun ClaimCard(p: Payment) {
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ repo.confirm(p.id); haptic.performHapticFeedback(HapticFeedbackType.Confirm) }, Modifier.weight(1f).height(50.dp), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = c.onTertiaryContainer, contentColor = c.tertiaryContainer)) {
+                Button({ repo.confirm(p.id); haptic.performHapticFeedback(HapticFeedbackType.Confirm) }, modifier = Modifier.weight(1f).height(50.dp), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = c.onTertiaryContainer, contentColor = c.tertiaryContainer)) {
                     Symbol(Sym.Check, size = 20.dp); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.got_it))
                 }
                 TextButton({ repo.reject(p.id) }, Modifier.height(50.dp), colors = ButtonDefaults.textButtonColors(contentColor = c.onTertiaryContainer)) { Text(stringResource(R.string.not_received)) }

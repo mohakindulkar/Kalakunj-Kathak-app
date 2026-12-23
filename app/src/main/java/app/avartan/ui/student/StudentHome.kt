@@ -169,7 +169,7 @@ private fun FeeCard(nav: Nav, a: Account, i: Institute) {
                 )
                 Spacer(Modifier.height(18.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Button({ nav.go(Route.Pay()) }, Modifier.height(54.dp), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = c.tertiaryContainer, contentColor = c.onTertiaryContainer)) {
+                    Button({ nav.go(Route.Pay()) }, modifier = Modifier.height(54.dp), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = c.tertiaryContainer, contentColor = c.onTertiaryContainer)) {
                         Symbol(Sym.CurrencyRupee, size = 22.dp, fill = 1f); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.pay_now))
                     }
                     TextButton({ nav.go(Route.Pay(claim = true)) }, Modifier.height(54.dp), colors = ButtonDefaults.textButtonColors(contentColor = c.onPrimary)) { Text(stringResource(R.string.already_paid)) }
