@@ -309,6 +309,7 @@ fun ReceiptPage(nav: Nav, paymentId: String) {
             rows.forEachIndexed { k, (name, value) -> FactRow(k, rows.size, name, value) }
             Spacer(Modifier.height(12.dp))
             TextButton({ Receipts.view(ctx, i, s, p, a) }, Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.open_pdf)) }
+            if (teacher) { Spacer(Modifier.height(4.dp)); UpdateButton(s) }
         }
     }
     if (removing) AlertDialog(

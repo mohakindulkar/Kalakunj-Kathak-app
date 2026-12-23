@@ -96,6 +96,43 @@ class PassTest {
         assertEquals(0, app.avartan.data.Ledger.account(phone.data.value, me, WEDNESDAY.toLocalDate()).outstanding)
     }
 
+    @Test fun `an old message cannot undo a newer one, nor another class sneak in`() {
+        val phone = Repo(MemoryStorage(), TestClock(WEDNESDAY))
+        assertEquals(Repo.Took.Joined, phone.accept(Passes.build(sample, Sample.STUDENT, 5L, compact = false)!!))
+        val now = phone.data.value
+        assertEquals(Repo.Took.Older, phone.accept(Passes.build(sample.copy(payments = emptyList()), Sample.STUDENT, 4L, compact = false)!!))
+        assertEquals(Repo.Took.OtherClass, phone.accept(Passes.build(classOf(student("zz")), "zz", 9L, compact = false)!!))
+        assertEquals(now, phone.data.value)
+        assertEquals(Repo.Took.Updated, phone.accept(Passes.build(sample, Sample.STUDENT, 6L, compact = true)!!))
+    }
+
+    @Test fun `brothers and sisters can share a phone`() {
+        val phone = Repo(MemoryStorage(), TestClock(WEDNESDAY))
+        val (one, two) = sample.inBatch("b2")
+        val three = sample.inBatch("b1").first()
+        val today = WEDNESDAY.toLocalDate()
+        listOf(one, two, three).forEach { phone.accept(Passes.build(sample, it.id, 1L, compact = false)!!) }
+        phone.claim(two.id, 700, PayMode.Cash, "")
+        phone.accept(Passes.build(sample, one.id, 2L, compact = false)!!)
+
+        val d = phone.data.value
+        assertEquals(one.id, phone.prefs.value.studentId)
+        assertEquals(setOf(one.id, two.id, three.id), d.students.map { it.id }.toSet())
+        assertEquals("a claim for one child survives news about the other", two.id, d.claims.single().studentId)
+        for (s in listOf(one, two, three)) {
+            val here = d.student(s.id)!!
+            assertEquals(app.avartan.data.Ledger.account(sample, s, today).outstanding, app.avartan.data.Ledger.account(d, here, today).outstanding)
+            assertEquals(
+                Passes.build(sample, s.id, 1L, compact = false)!!.data.sessions.filter { s.id in it.marks }.associate { it.date to it.marks[s.id] },
+                d.sessions.filter { s.id in it.marks }.associate { it.date to it.marks[s.id] },
+            )
+        }
+        phone.lookAt(two.id)
+        assertEquals(two.id, phone.prefs.value.studentId)
+        phone.lookAt("nobody")
+        assertEquals(two.id, phone.prefs.value.studentId)
+    }
+
     @Test fun `an attendance pass works now, forgives slow clocks, and goes stale`() {
         val s = sample.active.first()
         val now = 1_800_000_000_000L

@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import app.avartan.data.ClassData
 import app.avartan.data.Institute
+import app.avartan.data.Passes
 import app.avartan.data.PayMode
 import app.avartan.data.Prefs
 import app.avartan.data.Repo
@@ -103,6 +104,13 @@ class ScreensTest {
     @Test @Config(qualifiers = TALL) fun setUp() = shoot("set_up", Repo(MemoryStorage())) { SetUpClassPage(nav) }
     @Test fun welcomeBack() = shoot("welcome_back", Repo(MemoryStorage(ClassData(Institute("Test Class", "Meera Rao"))))) { WelcomePage(nav) }
     @Test fun backupFind() = shoot("backup_find", Repo(MemoryStorage())) { BackupPage(nav) }
+    /** A parent's phone with two children from the class on it. */
+    private fun family() = Repo(MemoryStorage(), TestClock(WEDNESDAY)).apply {
+        val real = Sample.build(WEDNESDAY).let { it.copy(institute = it.institute!!.copy(sample = false)) }
+        listOf(real.inBatch("b1").first().id, Sample.STUDENT).forEach { accept(Passes.build(real, it, millis(), compact = false)!!) }
+    }
+    @Test fun studentFamily() = home("student_family", "home", family())
+    @Test fun studentUpdate() = shoot("student_update", family()) { JoinPage(nav) }
     @Test fun join() = shoot("join", Repo(MemoryStorage())) { JoinPage(nav) }
 
     @Test @Config(qualifiers = TALL) fun today() = home("teacher_today", "home")

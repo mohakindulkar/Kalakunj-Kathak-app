@@ -10,12 +10,20 @@ sealed interface Nudge {
     /** Nudges with the same tag replace each other in the notification shade. */
     val tag: String
 
-    data class FeeComing(override val at: LocalDateTime, val amount: Int, val month: YearMonth, val inDays: Int) : Nudge { override val tag = "fee" }
-    data class FeeUnpaid(override val at: LocalDateTime, val amount: Int, val month: YearMonth, val lateBy: Int, val months: Int) : Nudge { override val tag = "fee" }
+    sealed interface FeeNudge : Nudge {
+        /** Whose fee it is, when brothers and sisters share this phone. */
+        val whose: Student?
+        override val tag get() = feeTag(whose?.id)
+    }
+
+    data class FeeComing(override val at: LocalDateTime, val amount: Int, val month: YearMonth, val inDays: Int, override val whose: Student? = null) : FeeNudge
+    data class FeeUnpaid(override val at: LocalDateTime, val amount: Int, val month: YearMonth, val lateBy: Int, val months: Int, override val whose: Student? = null) : FeeNudge
     data class ClassSoon(override val at: LocalDateTime, val batchId: String, val startsAt: LocalDateTime) : Nudge { override val tag = "class" }
     data class TakeAttendance(override val at: LocalDateTime, val batchId: String, val date: LocalDate, val started: Boolean) : Nudge { override val tag = "attendance" }
     data class FeesDigest(override val at: LocalDateTime, val students: Int, val amount: Int) : Nudge { override val tag = "digest" }
 }
+
+fun feeTag(studentId: String?) = if (studentId == null) "fee" else "fee-$studentId"
 
 object Reminders {
     private const val COMING_FROM = 3L
@@ -24,15 +32,18 @@ object Reminders {
     fun plan(data: ClassData, prefs: Prefs, from: LocalDateTime, until: LocalDateTime): List<Nudge> {
         val days = generateSequence(from.toLocalDate()) { it.plusDays(1) }.takeWhile { it <= until.toLocalDate() }
         val all = when (prefs.role) {
-            Role.Student -> days.flatMap { forStudent(data, prefs, it) }
+            Role.Student -> {
+                // A teacher trying the student side sees one student; a parent's phone may have two.
+                val here = if (prefs.book == Book.Joined) data.students else listOfNotNull(data.student(prefs.studentId))
+                days.flatMap { day -> here.flatMap { s -> forStudent(data, prefs, s, s.takeIf { here.size > 1 }, day) }.distinct() }
+            }
             Role.Teacher -> days.flatMap { forTeacher(data, prefs, it) }
             null -> emptySequence()
         }
         return all.filter { it.at > from && it.at <= until }.sortedBy { it.at }.toList()
     }
 
-    private fun forStudent(data: ClassData, prefs: Prefs, day: LocalDate): List<Nudge> = buildList {
-        val s = data.student(prefs.studentId) ?: return@buildList
+    private fun forStudent(data: ClassData, prefs: Prefs, s: Student, whose: Student?, day: LocalDate): List<Nudge> = buildList {
         if (prefs.feeReminders) {
             val a = Ledger.account(data, s, day)
             val at = day.atTime(prefs.reminderTime)
@@ -43,8 +54,8 @@ object Reminders {
                 val lateBy = (day.toEpochDay() - oldest.dueOn.toEpochDay()).toInt()
                 when {
                     // From the due date on: every single day until it's paid.
-                    lateBy >= 0 -> add(Nudge.FeeUnpaid(at, a.outstanding - a.claimed, oldest.month, lateBy, a.open.size))
-                    -lateBy <= COMING_FROM -> add(Nudge.FeeComing(at, a.outstanding - a.claimed, oldest.month, -lateBy))
+                    lateBy >= 0 -> add(Nudge.FeeUnpaid(at, a.outstanding - a.claimed, oldest.month, lateBy, a.open.size, whose))
+                    -lateBy <= COMING_FROM -> add(Nudge.FeeComing(at, a.outstanding - a.claimed, oldest.month, -lateBy, whose))
                 }
             }
         }

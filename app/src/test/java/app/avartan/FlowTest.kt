@@ -15,7 +15,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import android.content.ClipData
+import android.content.ClipboardManager
 import app.avartan.data.Institute
+import app.avartan.data.Passes
+import app.avartan.data.PayMode
 import app.avartan.data.PayStatus
 import app.avartan.data.Prefs
 import app.avartan.data.Repo
@@ -139,5 +143,28 @@ class FlowTest {
         compose.waitForIdle()
         assertEquals(Role.Teacher, repo.prefs.value.role)
         assertEquals(register, repo.data.value)
+    }
+
+    @Test fun `a joined student pastes the teacher's update and their claim is settled`() {
+        val teacher = sampleRepo(Role.Teacher)
+        val phone = fresh()
+        phone.accept(Passes.build(teacher.data.value, Sample.STUDENT, 1L, compact = false)!!)
+        phone.claim(Sample.STUDENT, 1500, PayMode.Upi, "")
+        teacher.recordPayment(Sample.STUDENT, 1500, PayMode.Upi, WEDNESDAY.toLocalDate(), "")
+        val message = "Namaste Aarohi\n\n" + Passes.encode(Passes.build(teacher.data.value, Sample.STUDENT, 2L, compact = false)!!)
+        val clips = compose.activity.getSystemService(ClipboardManager::class.java)
+
+        open(phone)
+        compose.onNodeWithText("Last update", substring = true).performClick()
+        clips.setPrimaryClip(ClipData.newPlainText("", "Good morning"))
+        tap("Paste the copied message")
+        compose.onNodeWithText("That message has no code", substring = true).assertIsDisplayed()
+        clips.setPrimaryClip(ClipData.newPlainText("", message))
+        tap("Paste the copied message")
+        compose.onNodeWithText("You’re up to date").assertIsDisplayed()
+        tap("Done")
+        compose.waitForIdle()
+        assertTrue(phone.data.value.claims.isEmpty())
+        compose.onNodeWithText("Paid till", substring = true).assertIsDisplayed()
     }
 }

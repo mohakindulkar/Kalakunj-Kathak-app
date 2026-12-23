@@ -77,11 +77,19 @@ class Repo(private val storage: Storage, private val clock: Clock = Clock.system
     /** Back to the teacher's own class after a look at the first screen. */
     fun resume() = open(Book.Mine, Role.Teacher)
 
-    /** Takes a pass from the teacher. Returns the student it belongs to. */
-    fun accept(pass: ClassPass): Student {
+    enum class Took { Joined, Updated, Older, OtherClass }
+
+    /** Takes a pass from the teacher: the first one joins the class, later ones bring it up to date. */
+    @Synchronized
+    fun accept(pass: ClassPass): Took {
         val s = pass.data.students.first()
+        val mine = if (_prefs.value.book == Book.Joined) _data.value else storage.loadData(Book.Joined)
+        val first = mine.institute == null
+        if (!first && !Passes.sameClass(mine, pass)) return Took.OtherClass
+        // An old message found further up the chat must not undo what came after it.
+        if (pass.sentAt < (mine.passes[s.id] ?: 0)) return Took.Older
         open(Book.Joined, Role.Student, s.id) { Passes.merge(it, pass) }
-        return s
+        return if (first) Took.Joined else Took.Updated
     }
 
     /** Back to the first screen. A joined class or the sample is forgotten; a teacher's own stays put. */
@@ -92,6 +100,9 @@ class Repo(private val storage: Storage, private val clock: Clock = Clock.system
 
     /** The other side of the class that is open now. Only the sample offers it. */
     fun switchTo(role: Role, studentId: String? = null) = setPrefs { it.copy(role = role, studentId = studentId ?: it.studentId, remindedUntil = millis()) }
+
+    /** Which of the students on this phone to show, when brothers and sisters share it. */
+    fun lookAt(studentId: String?) { if (_data.value.student(studentId) != null) setPrefs { it.copy(studentId = studentId) } }
 
     /** The one thing that does replace a teacher's register, after asking. */
     fun restore(data: ClassData) = open(Book.Mine, Role.Teacher) { data.copy(institute = data.institute?.copy(sample = false)) }

@@ -51,7 +51,7 @@ one takes. The secret key must live on a server and never in this app.
 
 There is no server yet. A student joins by scanning a QR code or pasting a WhatsApp message from the
 teacher. It holds only that student's fees, attendance and notices, and sending it again brings the
-student's phone up to date. To make updates instant, put a server (Firebase, for example) behind
+student's phone up to date. Brothers and sisters can share a phone. To make updates instant, put a server (Firebase, for example) behind
 `Repo`. `ClassPass` is already the shape of what a student may see.
 
 ## Building

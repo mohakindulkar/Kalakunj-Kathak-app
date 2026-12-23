@@ -147,9 +147,11 @@ fun SettingsPage(nav: Nav) {
             val n = if (canLock) 4 else 3
             if (canLock) SwitchRow(0, n, Sym.Lock, stringResource(R.string.lock_app), stringResource(R.string.lock_app_sub), prefs.lockTeacher) { on -> repo.setPrefs { it.copy(lockTeacher = on) } }
             val invite = stringResource(R.string.share_app_text, DOWNLOAD)
+            val about = stringResource(R.string.feedback_text, BuildConfig.VERSION_NAME)
             GroupRow(n - 3, n, stringResource(R.string.share_app), leading = { SymTile(Sym.Share) }, onClick = { Send.share(ctx, invite) })
-            GroupRow(n - 2, n, stringResource(R.string.feedback), sub = stringResource(R.string.feedback_sub), leading = { SymTile(Sym.Feedback) }, onClick = {
-                Send.open(ctx, "https://github.com/${Updater.REPO}/issues/new")
+            GroupRow(n - 2, n, stringResource(R.string.feedback), sub = stringResource(if (teacher) R.string.feedback_sub else R.string.feedback_sub_student), leading = { SymTile(Sym.Feedback) }, onClick = {
+                // A student's thoughts go to the teacher; a teacher picks whoever looks after the app.
+                if (teacher) Send.share(ctx, about) else Send.message(ctx, data.institute?.phone.orEmpty(), about)
             })
             GroupRow(n - 1, n, stringResource(if (teacher) R.string.switch_portal else R.string.leave_class), sub = stringResource(if (teacher) R.string.switch_portal_sub else R.string.leave_class_sub), leading = { SymTile(if (teacher) Sym.SwapHoriz else Sym.Logout) }, onClick = { leaving = true })
             Spacer(Modifier.height(24.dp))

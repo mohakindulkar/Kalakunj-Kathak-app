@@ -1,5 +1,6 @@
 package app.avartan
 
+import app.avartan.data.Book
 import app.avartan.data.ClassData
 import app.avartan.data.Mark
 import app.avartan.data.Nudge
@@ -42,6 +43,16 @@ class RemindersTest {
         val jan = plan(d, prefs, "2026-12-07", "2027-01-08").filterIsInstance<Nudge.FeeUnpaid>()
         assertEquals(listOf(5, 6, 7), jan.map { it.at.dayOfMonth })
         assertEquals(ym("2027-01"), jan.first().month)
+    }
+
+    @Test fun `each child on a shared phone is reminded about, by name`() {
+        val sister = student("s2", joined = "2026-12-01").copy(name = "Isha Rao")
+        val d = classOf(student, sister, payments = listOf(paid(1000, "2026-12-07")))
+        val shared = prefs.copy(book = Book.Joined)
+        val both = plan(classOf(student, sister), shared, "2026-12-08", "2026-12-09").filterIsInstance<Nudge.FeeUnpaid>()
+        assertEquals(setOf("fee-s1", "fee-s2"), both.map { it.tag }.toSet())
+        assertEquals("Isha", plan(d, shared, "2026-12-08", "2026-12-09").filterIsInstance<Nudge.FeeUnpaid>().single().whose?.first)
+        assertEquals("one class, one reminder", 1, plan(d, shared.copy(classReminders = true, feeReminders = false), "2026-12-09", "2026-12-10").size)
     }
 
     @Test fun `switching fee reminders off is respected`() =

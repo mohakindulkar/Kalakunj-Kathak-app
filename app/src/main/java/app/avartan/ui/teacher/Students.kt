@@ -439,6 +439,19 @@ fun DateField(label: String, date: LocalDate, latest: LocalDate? = null, onPick:
 }
 
 /** Hands a student their slice of the class: scan it here, or send it as a message. */
+/** Sends a student who has already joined everything that changed, as one WhatsApp message. */
+@Composable
+fun UpdateButton(s: Student) {
+    val repo = LocalRepo.current
+    val ctx = LocalContext.current
+    val data = classData()
+    val hello = stringResource(R.string.update_message, s.first, data.institute?.name.orEmpty())
+    SoftButton(stringResource(R.string.send_update, s.first), {
+        val pass = Passes.build(data, s.id, repo.millis(), compact = false)?.let(Passes::encode).orEmpty()
+        Send.message(ctx, s.phone, hello + "\n\n" + pass)
+    }, Modifier.fillMaxWidth().height(54.dp), Sym.Refresh)
+}
+
 @Composable
 fun InvitePage(nav: Nav, id: String) {
     val repo = LocalRepo.current
@@ -459,6 +472,8 @@ fun InvitePage(nav: Nav, id: String) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { QrImage(qr, Modifier.size(320.dp).clip(MaterialTheme.shapes.large)) }
             Spacer(Modifier.height(20.dp))
             Text(stringResource(R.string.invite_refresh), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(12.dp))
+            UpdateButton(s)
         }
     }
 }

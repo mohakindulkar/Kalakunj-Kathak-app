@@ -24,6 +24,7 @@ import app.avartan.data.Nudge
 import app.avartan.data.Reminders
 import app.avartan.data.Repo
 import app.avartan.data.Slot
+import app.avartan.data.feeTag
 import app.avartan.ui.clockTime
 import app.avartan.ui.money
 import app.avartan.ui.monthName
@@ -83,7 +84,7 @@ object Notifier {
             is Nudge.FeeComing -> {
                 val title = if (nudge.inDays == 1) context.getString(R.string.n_fee_tomorrow, money(nudge.amount))
                 else r.getQuantityString(R.plurals.n_fee_in_days, nudge.inDays, money(nudge.amount), nudge.inDays)
-                feeNotice(context, title, context.getString(R.string.n_fee_coming_body, monthName(nudge.month)))
+                feeNotice(context, nudge, title, context.getString(R.string.n_fee_coming_body, monthName(nudge.month)))
             }
             is Nudge.FeeUnpaid -> {
                 val title = if (nudge.lateBy == 0) context.getString(R.string.n_fee_today, money(nudge.amount))
@@ -93,7 +94,7 @@ object Notifier {
                     nudge.months > 1 -> r.getQuantityString(R.plurals.n_fee_late_months, nudge.months, nudge.months, monthName(nudge.month))
                     else -> r.getQuantityString(R.plurals.n_fee_late_days, nudge.lateBy, monthName(nudge.month), nudge.lateBy)
                 }
-                feeNotice(context, title, body)
+                feeNotice(context, nudge, title, body)
             }
             is Nudge.ClassSoon -> {
                 val b = data.batch(nudge.batchId) ?: return
@@ -127,15 +128,20 @@ object Notifier {
         }
     }
 
-    private fun feeNotice(context: Context, title: String, body: String) = post(
-        context, "fee", 1, base(context, FEES)
+    private fun feeNotice(context: Context, nudge: Nudge.FeeNudge, title: String, body: String) {
+        val whose = nudge.whose?.let { "/${it.id}" }.orEmpty()
+        post(context, nudge.tag, 1, base(context, FEES)
+            .setSubText(nudge.whose?.first)
             .setContentTitle(title).setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setContentIntent(open(context, "pay", 10))
-            .addAction(0, context.getString(R.string.pay_now), open(context, "pay", 10))
-            .addAction(0, context.getString(R.string.already_paid), open(context, "claim", 11))
-    )
+            .setContentIntent(open(context, "pay$whose", 10))
+            .addAction(0, context.getString(R.string.pay_now), open(context, "pay$whose", 10))
+            .addAction(0, context.getString(R.string.already_paid), open(context, "claim$whose", 11)))
+    }
+
+    /** Money has been sent, so today's reminder can go. */
+    fun feeSent(context: Context, studentId: String) = listOf(null, studentId).forEach { clear(context, feeTag(it), 1) }
 
     fun notice(context: Context, n: Notice) = post(
         context, "notice-${n.id}", 5, base(context, NOTICES)

@@ -191,7 +191,7 @@ fun UpdateNote(nav: Nav) {
 }
 
 @Composable
-private fun Strip(sym: Sym, text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+fun Strip(sym: Sym, text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = color, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
             Symbol(sym, fill = 1f)

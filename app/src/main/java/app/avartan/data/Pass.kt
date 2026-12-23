@@ -91,26 +91,47 @@ object Passes {
         }
     }
 
+    /** Whether [pass] comes from the class this phone already follows, for this student or a sibling. */
+    fun sameClass(mine: ClassData, pass: ClassPass): Boolean {
+        val theirs = pass.data
+        return mine.institute != null && (mine.students.any { it.id == theirs.students.first().id } ||
+            mine.batches.any { b -> theirs.batches.any { it.id == b.id } } ||
+            (mine.institute.name == theirs.institute?.name && mine.institute.teacher == theirs.institute?.teacher))
+    }
+
     /**
      * Folds a newer pass into what the student's phone already has. The teacher's copy wins for
-     * everything except what only this phone knows: payments still waiting for confirmation, and
-     * which notices were read.
+     * everything except what only this phone knows: payments still waiting for confirmation,
+     * which notices were read, and brothers and sisters whose passes came separately.
      */
     fun merge(mine: ClassData, pass: ClassPass): ClassData {
         val incoming = pass.data
         val student = incoming.students.first()
-        if (mine.students.none { it.id == student.id }) return incoming
-        val waiting = mine.payments.filter { c ->
-            c.status == PayStatus.Claimed && incoming.payments.none { it.amount == c.amount && it.date >= c.date }
+        val passes = mine.passes + (student.id to pass.sentAt)
+        if (!sameClass(mine, pass)) return incoming.copy(passes = mapOf(student.id to pass.sentAt))
+
+        val others = mine.students.filter { it.id != student.id }
+        val theirs = others.map { it.id }.toSet()
+        val keep = mine.payments.filter { p ->
+            p.studentId in theirs || (p.studentId == student.id && p.status == PayStatus.Claimed && incoming.payments.none { it.amount == p.amount && it.date >= p.date })
         }
         val read = mine.notices.associate { it.id to it.readBy }
+        val sessions = mine.sessions.associateBy { it.batchId to it.date }
+        val exams = mine.exams.associateBy { it.id }
         fun <T, K> union(new: List<T>, old: List<T>, key: (T) -> K) = (new + old).distinctBy(key)
         return incoming.copy(
-            payments = incoming.payments + waiting,
-            sessions = union(incoming.sessions, mine.sessions) { it.batchId to it.date },
+            institute = incoming.institute?.let { i -> i.copy(about = i.about.ifBlank { mine.institute?.about.orEmpty() }) },
+            batches = union(incoming.batches, mine.batches.filter { b -> others.any { it.batchId == b.id } }) { it.id },
+            students = incoming.students + others,
+            payments = incoming.payments + keep,
+            sessions = union(incoming.sessions.map { n -> n.copy(marks = sessions[n.batchId to n.date]?.marks.orEmpty().filterKeys { it in theirs } + n.marks) }, mine.sessions) { it.batchId to it.date },
             notices = union(incoming.notices.map { it.copy(readBy = read[it.id].orEmpty()) }, mine.notices) { it.id },
             materials = union(incoming.materials, mine.materials) { it.id },
-            exams = union(incoming.exams, mine.exams) { it.id },
+            exams = union(incoming.exams.map { n ->
+                val old = exams[n.id]
+                n.copy(marks = old?.marks.orEmpty().filterKeys { it in theirs } + n.marks, remarks = old?.remarks.orEmpty().filterKeys { it in theirs } + n.remarks)
+            }, mine.exams) { it.id },
+            passes = passes,
         )
     }
 }

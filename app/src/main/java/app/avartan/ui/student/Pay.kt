@@ -52,6 +52,7 @@ import app.avartan.data.Institute
 import app.avartan.data.Ledger
 import app.avartan.data.PayMode
 import app.avartan.data.Student
+import app.avartan.notify.Notifier
 import app.avartan.pay.GatewayResult
 import app.avartan.pay.Gateways
 import app.avartan.pay.Order
@@ -108,20 +109,24 @@ fun PayPage(nav: Nav, claim: Boolean) {
     val (amount, months) = a.quote(count)
     val teacher = i.teacher.substringBefore(' ')
     val note = "${s.code} ${monthList(months)}"
+    fun tell(mode: PayMode, reference: String) {
+        sent = repo.claim(s.id, amount, mode, reference).id
+        Notifier.feeSent(ctx, s.id)
+    }
 
     sent?.let { id ->
         val p = data.payments.firstOrNull { it.id == id }
         return Told(nav, i, s, p?.amount ?: amount, p?.reference.orEmpty())
     }
     if (claiming) return ClaimForm(teacher, amount, monthList(months), count, a.open.size, { count = it }, { if (claim) nav.back() else claiming = false }) { mode, ref ->
-        sent = repo.claim(s.id, amount, mode, ref).id
+        tell(mode, ref)
     }
 
     val failed = stringResource(R.string.upi_failed)
     val none = stringResource(R.string.upi_wouldnt_open)
     val upi = rememberLauncherForActivityResult(Upi.Contract) { r ->
         when (r.status) {
-            UpiStatus.Success -> sent = repo.claim(s.id, amount, PayMode.Upi, r.reference).id
+            UpiStatus.Success -> tell(PayMode.Upi, r.reference)
             UpiStatus.Failed -> scope.launch { snack.showSnackbar(failed) }
             else -> asking = true
         }

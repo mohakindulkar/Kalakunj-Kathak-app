@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,12 +35,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.avartan.R
 import app.avartan.data.Account
+import app.avartan.data.Book
 import app.avartan.data.ClassData
 import app.avartan.data.Classes
 import app.avartan.data.DueState
 import app.avartan.data.Institute
 import app.avartan.data.Ledger
 import app.avartan.data.PayStatus
+import app.avartan.data.Role
 import app.avartan.data.Shelf
 import app.avartan.data.Slot
 import app.avartan.data.Student
@@ -57,6 +60,7 @@ import app.avartan.ui.money
 import app.avartan.ui.monthList
 import app.avartan.ui.monthYear
 import app.avartan.ui.parts.Chips
+import app.avartan.ui.parts.DeleteButton
 import app.avartan.ui.parts.EmptyNote
 import app.avartan.ui.parts.GroupRow
 import app.avartan.ui.parts.Heading
@@ -74,6 +78,7 @@ import app.avartan.ui.teacher.FeeSummary
 import app.avartan.ui.teacher.MonthGrid
 import app.avartan.ui.teacher.NoticeCard
 import app.avartan.ui.teacher.SampleNote
+import app.avartan.ui.teacher.Strip
 import app.avartan.ui.teacher.UpdateNote
 import app.avartan.ui.teacher.nowTicking
 import app.avartan.ui.teacher.shelf
@@ -81,12 +86,14 @@ import app.avartan.ui.teacher.whenText
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 /** Whoever this phone belongs to. */
 @Composable
-fun me(): Student? = classData().student(LocalRepo.current.prefs.value.studentId)
+fun me(): Student? = classData().student(LocalRepo.current.prefs.collectAsState().value.studentId)
 
 @Composable
 fun StudentHome(nav: Nav, jump: MutableStateFlow<String?>) {
@@ -124,6 +131,7 @@ fun StudentHome(nav: Nav, jump: MutableStateFlow<String?>) {
 
 @Composable
 private fun HomeTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a: Account, onTab: (String) -> Unit) {
+    val repo = LocalRepo.current
     val now = nowTicking()
     val today = now.toLocalDate()
     val i = data.institute ?: return
@@ -132,6 +140,13 @@ private fun HomeTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a
     TabPage(pad, stringResource(R.string.hello_x, s.first), i.name, { nav.go(Route.Settings) }) {
         item(key = "update") { UpdateNote(nav) }
         if (i.sample) item(key = "sample") { SampleNote(nav) }
+        if (repo.prefs.value.book == Book.Joined) {
+            if (data.students.size > 1) item(key = "who") {
+                Chips(data.students.sortedBy { it.name }.map { it.id to it.first }, { it == s.id }, repo::lookAt)
+                Spacer(Modifier.height(14.dp))
+            }
+            item(key = "sync") { SyncNote(nav, data, s, today) }
+        }
         item(key = "fee") { FeeCard(nav, a, i) }
         if (next != null) item(key = "next") { Spacer(Modifier.height(12.dp)); NextClassCard(nav, next, now) }
         if (fresh.isNotEmpty()) {
@@ -144,6 +159,14 @@ private fun HomeTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a
         }
         item(key = "where") { ClassInfo(i) }
     }
+}
+
+/** This phone knows what the teacher last sent it, so it says when that was and how to get more. */
+@Composable
+private fun SyncNote(nav: Nav, data: ClassData, s: Student, today: LocalDate) {
+    val at = Instant.ofEpochMilli(data.passes[s.id] ?: 0).atZone(ZoneId.systemDefault())
+    val said = "${LocalContext.current.dayLabel(at.toLocalDate(), today)}, ${clockTime(at.toLocalTime())}"
+    Strip(Sym.Refresh, stringResource(R.string.last_update, said), MaterialTheme.colorScheme.surfaceContainer) { nav.go(Route.Join) }
 }
 
 @Composable
@@ -284,6 +307,7 @@ private fun DateTile(d: LocalDate, off: Boolean) {
 
 @Composable
 private fun MyFeesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a: Account) {
+    val repo = LocalRepo.current
     val pays = data.payments.filter { it.studentId == s.id && it.status == PayStatus.Confirmed }.sortedByDescending { it.receipt ?: 0 }
     val waiting = data.payments.filter { it.studentId == s.id && it.status == PayStatus.Claimed }
     TabPage(pad, stringResource(R.string.tab_fees), stringResource(R.string.fee_a_month, money(a.monthlyFee)), { nav.go(Route.Settings) }) {
@@ -295,7 +319,7 @@ private fun MyFeesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student,
         if (waiting.isNotEmpty()) {
             item(key = "wait") { Heading(stringResource(R.string.waiting_for_ok)) }
             waiting.forEachIndexed { i, p ->
-                item(key = p.id) { GroupRow(i, waiting.size, money(p.amount), sub = "${mediumDate(p.date)}, ${stringResource(p.mode.label)}", leading = { SymTile(Sym.HourglassTop) }) }
+                item(key = p.id) { GroupRow(i, waiting.size, money(p.amount), sub = "${mediumDate(p.date)}, ${stringResource(p.mode.label)}", leading = { SymTile(Sym.HourglassTop) }, trailing = { DeleteButton(money(p.amount)) { repo.deletePayment(p.id) } }) }
             }
         }
         item(key = "year") {

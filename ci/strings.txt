@@ -99,7 +99,16 @@ fee_a_month | {1s} a month | महिना {1s}
 join_body | Your teacher has an invite for you. Scan it from their phone, or copy the whole WhatsApp message they sent. | तुमच्या शिक्षकांकडे तुमच्यासाठी आमंत्रण आहे. त्यांच्या फोनवरून ते स्कॅन करा, किंवा त्यांनी पाठवलेला पूर्ण WhatsApp मेसेज कॉपी करा.
 scan_invite | Scan the invite | आमंत्रण स्कॅन करा
 paste_invite | Paste the copied message | कॉपी केलेला मेसेज पेस्ट करा
-join_wrong | That is not an invite. Copy the whole message, including the long code at the end, and try again. | हे आमंत्रण नाही. शेवटच्या मोठ्या कोडसह पूर्ण मेसेज कॉपी करून पुन्हा प्रयत्न करा.
+join_wrong | That message has no code in it. Copy the whole message, including the long code at the end, and try again. | त्या मेसेजमध्ये कोड नाही. शेवटच्या मोठ्या कोडसह पूर्ण मेसेज कॉपी करून पुन्हा प्रयत्न करा.
+join_older | This phone already has something newer than that message. | या फोनवर त्या मेसेजपेक्षा नवीन माहिती आधीच आहे.
+join_other | That message is from another class. To join it, first leave this class in Settings. | तो मेसेज दुसऱ्या क्लासचा आहे. त्यात सामील होण्यासाठी आधी सेटिंग्जमधून हा क्लास सोडा.
+last_update | Last update: {1s}. Tap here when your teacher sends a new one. | शेवटचं अपडेट: {1s}. शिक्षकांनी नवीन पाठवलं की इथे टॅप करा.
+get_latest | Update from your teacher | शिक्षकांकडून अपडेट
+get_latest_body | Copy the whole WhatsApp message your teacher sent and paste it here, or scan the code on their phone. | शिक्षकांनी पाठवलेला पूर्ण WhatsApp मेसेज कॉपी करून इथे पेस्ट करा, किंवा त्यांच्या फोनवरचा कोड स्कॅन करा.
+get_latest_how | Two children in the same class? Add the second one here with their own message. | दोन मुलं एकाच क्लासमध्ये? दुसऱ्या मुलाच्या मेसेजने त्यालाही इथे जोडा.
+scan_teacher | Scan the code | कोड स्कॅन करा
+up_to_date_now | You’re up to date | सगळं अपडेट झालं
+up_to_date_body | Fees, receipts, attendance and notices are as your teacher has them. | फी, पावत्या, हजेरी आणि सूचना आता शिक्षकांकडे आहेत तशाच आहेत.
 join_how | No invite yet? Ask your teacher to open your name in Avartan and tap Connect app. | आमंत्रण मिळालं नाही? शिक्षकांना आवर्तनमध्ये तुमचं नाव उघडून ‘ॲप जोडा’ वर टॅप करायला सांगा.
 camera_needed | The camera is only used to read the QR code. | कॅमेरा फक्त QR कोड वाचण्यासाठी वापरला जातो.
 allow_camera | Allow camera | कॅमेऱ्याला परवानगी द्या
@@ -233,7 +242,9 @@ charge_month | Charge this month again | या महिन्याची फ�
 # Invite
 invite_title | Bring {1s} in | {1s}ला ॲपमध्ये आणा
 invite_body | On the student’s phone, open Avartan, choose I learn, and scan this. | विद्यार्थ्याच्या फोनवर आवर्तन उघडा, ‘मी शिकते’ निवडा आणि हे स्कॅन करा.
-invite_refresh | Send it again any time to update their phone with new payments, attendance and notices. | नवीन पेमेंट, हजेरी आणि सूचना त्यांच्या फोनवर पोहोचवायला हे पुन्हा कधीही पाठवा.
+invite_refresh | Already joined? Send an update to bring new payments, attendance and notices to their phone. | आधीच सामील झाले आहेत? नवीन पेमेंट, हजेरी आणि सूचना त्यांच्या फोनवर पोहोचवायला अपडेट पाठवा.
+send_update | Update {1s}’s app | {1s}चं ॲप अपडेट करा
+update_message | Namaste {1s}, here is the latest from {2s}.\n\nCopy this whole message, open Avartan and tap Last update. | नमस्कार {1s}, {2s} कडून नवीन माहिती.\n\nहा पूर्ण मेसेज कॉपी करा, आवर्तन उघडा आणि ‘शेवटचं अपडेट’ वर टॅप करा.
 send_invite | Send on WhatsApp instead | त्याऐवजी WhatsApp वर पाठवा
 invite_message | Namaste {1s}, {2s} is on Avartan. It shows fees, attendance and notices.\n\n1. Install: {3s}\n2. Copy this whole message\n3. Open Avartan, choose I learn, and tap Paste the copied message | नमस्कार {1s}, {2s} आता आवर्तन ॲपवर आहे. फी, हजेरी आणि सूचना इथे दिसतात.\n\n1. इन्स्टॉल करा: {3s}\n2. हा पूर्ण मेसेज कॉपी करा\n3. आवर्तन उघडा, ‘मी शिकते’ निवडा आणि ‘कॉपी केलेला मेसेज पेस्ट करा’ वर टॅप करा
 
@@ -525,7 +536,9 @@ unlock | Unlock | उघडा
 share_app | Share this app | हे ॲप शेअर करा
 share_app_text | Avartan keeps fees, attendance and notices for small classes in one place: {1s} | आवर्तन: छोट्या क्लासची फी, हजेरी आणि सूचना एकाच ठिकाणी: {1s}
 feedback | Send feedback | अभिप्राय द्या
-feedback_sub | Opens this app’s GitHub page | या ॲपचं GitHub पान उघडतं
+feedback_sub | Write on WhatsApp or any other app | WhatsApp किंवा दुसऱ्या ॲपवर लिहा
+feedback_sub_student | Write to your teacher on WhatsApp | शिक्षकांना WhatsApp वर लिहा
+feedback_text | About Avartan {1s}: | आवर्तन {1s} बद्दल:
 switch_portal | Switch portal | पोर्टल बदला
 switch_portal_sub | Go back to choosing teacher or student | शिक्षक की विद्यार्थी ते पुन्हा निवडा
 leave_class | Leave this class | हा क्लास सोडा

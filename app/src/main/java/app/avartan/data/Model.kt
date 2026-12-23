@@ -27,6 +27,8 @@ data class ClassData(
     val exams: List<Exam> = emptyList(),
     val nextReceipt: Int = 1,
     val nextCode: Int = 1,
+    /** On a student's phone: when the teacher made the newest pass it has, for each student on it. */
+    val passes: Map<String, Long> = emptyMap(),
 ) {
     fun batch(id: String) = batches.firstOrNull { it.id == id }
     fun student(id: String?) = students.firstOrNull { it.id == id }

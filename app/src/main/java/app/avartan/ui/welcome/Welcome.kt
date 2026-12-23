@@ -50,6 +50,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import app.avartan.R
 import app.avartan.data.Batch
@@ -77,6 +79,7 @@ import app.avartan.ui.parts.SoftButton
 import app.avartan.ui.parts.SpringCard
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.teacher.DaysAndTime
+import app.avartan.ui.teacher.SettledMark
 import app.avartan.ui.theme.AvartanTheme
 import app.avartan.ui.theme.RaniLight
 import app.avartan.ui.theme.Sym
@@ -284,38 +287,56 @@ fun SetUpClassPage(nav: Nav) {
 
 // ---- Joining as a student
 
+/** The first message from the teacher joins the class; every one after that brings it up to date. */
 @Composable
 fun JoinPage(nav: Nav) {
     val repo = LocalRepo.current
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val prefs = repo.prefs.value
-    var wrong by remember { mutableStateOf(false) }
+    val again = remember { prefs.role == Role.Student }
+    var wrong by rememberSaveable { mutableStateOf<Int?>(null) }
     var scanning by rememberSaveable { mutableStateOf(false) }
+    var done by rememberSaveable { mutableStateOf(false) }
     fun take(text: String) {
         val pass = Passes.decode(text)
-        if (pass == null) wrong = true else repo.accept(pass)
+        wrong = if (pass == null) R.string.join_wrong else when (repo.accept(pass)) {
+            Repo.Took.Joined -> null
+            Repo.Took.Updated -> { done = true; null }
+            Repo.Took.Older -> R.string.join_older
+            Repo.Took.OtherClass -> R.string.join_other
+        }
+        haptic.performHapticFeedback(if (wrong == null) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+        if (wrong != null) scanning = false
     }
     AvartanTheme(Role.Student, prefs.theme, prefs.dynamicColor) {
-        Page(stringResource(R.string.join_my_class), nav::back) {
-            item {
-                Text(stringResource(R.string.join_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Page(stringResource(if (again) R.string.get_latest else R.string.join_my_class), nav::back, bottom = if (done) ({ MainButton(stringResource(R.string.done), nav::back, sym = Sym.Check) }) else null) {
+            if (done) item {
+                Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    SettledMark()
+                    Spacer(Modifier.height(24.dp))
+                    Text(stringResource(R.string.up_to_date_now), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.up_to_date_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                }
+            } else item {
+                Text(stringResource(if (again) R.string.get_latest_body else R.string.join_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(20.dp))
-                if (scanning) QrReader(Modifier.fillMaxWidth().height(340.dp)) { take(it) }
-                else MainButton(stringResource(R.string.scan_invite), { wrong = false; scanning = true }, sym = Sym.QrCodeScanner)
+                if (scanning) QrReader(Modifier.fillMaxWidth().height(340.dp)) { if (scanning && !done) take(it) }
+                else MainButton(stringResource(if (again) R.string.scan_teacher else R.string.scan_invite), { wrong = null; scanning = true }, sym = Sym.QrCodeScanner)
                 Spacer(Modifier.height(10.dp))
                 SoftButton(stringResource(R.string.paste_invite), {
-                    wrong = false
                     val clip = context.getSystemService(android.content.ClipboardManager::class.java).primaryClip
                     take(clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty())
                 }, Modifier.fillMaxWidth().height(56.dp), Sym.ContentCopy)
-                if (wrong) {
+                wrong?.let {
                     Spacer(Modifier.height(16.dp))
                     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.errorContainer) {
-                        Text(stringResource(R.string.join_wrong), Modifier.padding(18.dp), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(it), Modifier.padding(18.dp), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Spacer(Modifier.height(28.dp))
-                Text(stringResource(R.string.join_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (again) R.string.get_latest_how else R.string.join_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

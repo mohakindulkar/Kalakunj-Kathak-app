@@ -111,6 +111,7 @@ private fun Portal(role: Role?, dest: MutableStateFlow<String?>) {
     val tab = remember { MutableStateFlow<String?>(null) }
 
     if (role != null) {
+        val repo = LocalRepo.current
         AskToNotify()
         val ctx = LocalContext.current
         LaunchedEffect(role) {
@@ -121,8 +122,8 @@ private fun Portal(role: Role?, dest: MutableStateFlow<String?>) {
                 val parts = d.split('/')
                 when (parts[0]) {
                     "roll" -> if (role == Role.Teacher && parts.size == 3) nav.go(Route.Roll(parts[1], parts[2]))
-                    "pay" -> if (role == Role.Student) nav.go(Route.Pay())
-                    "claim" -> if (role == Role.Student) nav.go(Route.Pay(claim = true))
+                    "pay" -> if (role == Role.Student) { repo.lookAt(parts.getOrNull(1)); nav.go(Route.Pay()) }
+                    "claim" -> if (role == Role.Student) { repo.lookAt(parts.getOrNull(1)); nav.go(Route.Pay(claim = true)) }
                     "pass" -> if (role == Role.Student) nav.go(Route.MyPass)
                     "record" -> if (role == Role.Teacher) nav.go(Route.RecordPayment())
                     else -> tab.value = parts[0]
