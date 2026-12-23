@@ -71,7 +71,7 @@ fun TabShell(
                     ShortNavigationBarItem(
                         selected = t.key == picked, onClick = { onPick(t.key) },
                         icon = {
-                            BadgedBox(badge = { if (t.badge > 0) Badge(Modifier.offset(x = 7.dp, y = (-3).dp)) { Text("${t.badge}") } }) { FillingSymbol(t.sym, t.key == picked) }
+                            BadgedBox(badge = { if (t.badge > 0) CompositionLocalProvider(LocalDensity provides labels) { Badge(Modifier.offset(x = 7.dp)) { Text("${t.badge}") } } }) { FillingSymbol(t.sym, t.key == picked) }
                         },
                         label = { CompositionLocalProvider(LocalDensity provides labels) { Text(t.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) } },
                     )
