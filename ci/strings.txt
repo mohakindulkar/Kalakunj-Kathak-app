@@ -30,6 +30,7 @@ see_all | See all | सगळं पाहा
 welcome_title | Your class, all in one place | तुमचा क्लास, एकाच ठिकाणी
 welcome_body | Fees, attendance and notices for teachers and their students. | शिक्षक आणि विद्यार्थ्यांसाठी फी, हजेरी आणि सूचना.
 i_teach | I teach | मी शिकवते / शिकवतो
+open_x | Open {1s} | {1s} उघडा
 i_teach_body | See who has paid, take attendance, send notices | फी कोणी दिली ते पाहा, हजेरी घ्या, सूचना द्या
 i_learn | I learn | मी शिकते / शिकतो
 i_learn_body | Pay fees, check in to class, never miss a notice | फी भरा, हजेरी लावा, एकही सूचना चुकवू नका
@@ -489,6 +490,9 @@ open_backup_sub | Replaces what is on this phone | या फोनवरची 
 fee_sheet | Save the fee register | फीचं रजिस्टर घ्या
 fee_sheet_sub | Opens in Excel or Google Sheets | Excel किंवा Google Sheets मध्ये उघडतं
 couldnt_save | Could not save there. Try another folder. | तिथे सेव्ह झालं नाही. दुसरं फोल्डर निवडा.
+had_a_class | Had Avartan on another phone? | दुसऱ्या फोनवर आवर्तन होतं?
+backup_find | Choose the backup file you saved from the other phone. It may be in Google Drive or Downloads. | दुसऱ्या फोनवरून ठेवलेली बॅकअप फाईल निवडा. ती Google Drive किंवा Downloads मध्ये असू शकते.
+choose_backup | Choose the file | फाईल निवडा
 not_a_backup | That file is not an Avartan backup. | ही आवर्तनची बॅकअप फाईल नाही.
 restore_q | Replace this phone’s class? | या फोनवरचा क्लास बदलायचा?
 restore_body | {1s}: {2d} students, {3d} payments. | {1s}: {2d} विद्यार्थी, {3d} पेमेंट.
@@ -524,7 +528,7 @@ switch_portal | Switch portal | पोर्टल बदला
 switch_portal_sub | Go back to choosing teacher or student | शिक्षक की विद्यार्थी ते पुन्हा निवडा
 leave_class | Leave this class | हा क्लास सोडा
 leave_class_sub | Removes the class from this phone | या फोनवरून क्लास काढतो
-switch_explain | You go back to the first screen. Your register stays on this phone until you join or start another class, so save a backup first. | तुम्ही पहिल्या स्क्रीनवर जाल. दुसरा क्लास सुरू करेपर्यंत किंवा जोडेपर्यंत रजिस्टर याच फोनवर राहील, म्हणून आधी बॅकअप घ्या.
+switch_explain | You go back to the first screen. Your register stays safe on this phone. Tap I teach to open it again. | तुम्ही पहिल्या स्क्रीनवर जाल. तुमचं रजिस्टर याच फोनवर सुरक्षित राहील. ते पुन्हा उघडायला पहिल्या स्क्रीनवर शिक्षकांचं कार्ड टॅप करा.
 leave_explain | Fees, receipts and notices come off this phone. Your teacher still has everything and can invite you again. | फी, पावत्या आणि सूचना या फोनवरून निघतील. शिक्षकांकडे सगळं राहील आणि ते पुन्हा आमंत्रण देऊ शकतात.
 leave_sample_explain | You go back to the first screen, and anything you tried here is forgotten. | तुम्ही पहिल्या स्क्रीनवर जाल आणि इथे केलेलं सगळं पुसलं जाईल.
 about_line | Avartan {1s}. An avartan is one full cycle of a taal. | आवर्तन {1s}. आवर्तन म्हणजे तालाचं एक पूर्ण चक्र.

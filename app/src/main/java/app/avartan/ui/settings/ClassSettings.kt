@@ -159,6 +159,8 @@ fun BackupPage(nav: Nav) {
     val scope = rememberCoroutineScope()
     val snack = LocalSnack.current
     var found by remember { mutableStateOf<ClassData?>(null) }
+    // A new phone has nothing to save yet, only something to bring back.
+    val fresh = data.institute == null
     val saved = stringResource(R.string.saved)
     val couldnt = stringResource(R.string.couldnt_save)
     val unreadable = stringResource(R.string.not_a_backup)
@@ -185,17 +187,22 @@ fun BackupPage(nav: Nav) {
                     ctx.contentResolver.openInputStream(uri)?.use { AppJson.decodeFromString(ClassData.serializer(), it.readBytes().decodeToString()) }
                 } catch (_: IOException) { null } catch (_: IllegalArgumentException) { null } catch (_: SecurityException) { null }
             }
-            if (d?.institute == null) snack.showSnackbar(unreadable) else found = d
+            if (d?.institute == null) snack.showSnackbar(unreadable) else if (fresh) repo.restore(d) else found = d
         }
     }
     val stem = data.institute?.name.orEmpty().filter { it.isLetterOrDigit() || it == ' ' }.trim().replace(' ', '-').ifEmpty { "class" }
 
     Page(stringResource(R.string.backup), nav::back) {
         item {
-            Text(stringResource(R.string.backup_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(if (fresh) R.string.backup_find else R.string.backup_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(20.dp))
+            val find = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+            if (fresh) {
+                MainButton(stringResource(R.string.choose_backup), find, sym = Sym.Restore)
+                return@item
+            }
             GroupRow(0, 3, stringResource(R.string.save_backup), sub = stringResource(R.string.save_backup_sub), leading = { SymTile(Sym.Download) }, onClick = { save.launch("$stem-${repo.today()}.json") })
-            GroupRow(1, 3, stringResource(R.string.open_backup), sub = stringResource(R.string.open_backup_sub), leading = { SymTile(Sym.Restore) }, onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
+            GroupRow(1, 3, stringResource(R.string.open_backup), sub = stringResource(R.string.open_backup_sub), leading = { SymTile(Sym.Restore) }, onClick = find)
             GroupRow(2, 3, stringResource(R.string.fee_sheet), sub = stringResource(R.string.fee_sheet_sub), leading = { SymTile(Sym.Description) }, onClick = { sheet.launch("$stem-fees-${repo.today()}.csv") })
         }
     }

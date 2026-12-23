@@ -95,7 +95,7 @@ fun StudentHome(nav: Nav, jump: MutableStateFlow<String?>) {
     val s = me()
     if (s == null) {
         // The class on this phone was cleared underneath us; go back to choosing.
-        LaunchedEffect(Unit) { repo.leave() }
+        LaunchedEffect(Unit) { if (repo.prefs.value.role == Role.Student) repo.leave() }
         return
     }
     val today = repo.today()

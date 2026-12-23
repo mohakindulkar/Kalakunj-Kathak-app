@@ -62,6 +62,7 @@ import app.avartan.pay.Upi
 import app.avartan.ui.LocalRepo
 import app.avartan.ui.Nav
 import app.avartan.ui.Route
+import app.avartan.ui.classData
 import app.avartan.ui.parts.BackButton
 import app.avartan.ui.parts.Bead
 import app.avartan.ui.parts.BeadRing
@@ -87,6 +88,8 @@ import java.time.YearMonth
 @Composable
 fun WelcomePage(nav: Nav) {
     val c = MaterialTheme.colorScheme
+    val repo = LocalRepo.current
+    val mine = classData().institute
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 560.dp).fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
@@ -96,7 +99,10 @@ fun WelcomePage(nav: Nav) {
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.welcome_body), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
             Spacer(Modifier.height(28.dp))
-            PortalCard(stringResource(R.string.i_teach), stringResource(R.string.i_teach_body), Sym.School, c.primary, c.onPrimary) { nav.go(Route.TeacherTour) }
+            // Someone who already has a class goes straight back to it.
+            PortalCard(stringResource(R.string.i_teach), mine?.let { stringResource(R.string.open_x, it.name) } ?: stringResource(R.string.i_teach_body), Sym.School, c.primary, c.onPrimary) {
+                if (mine != null) repo.resume() else nav.go(Route.TeacherTour)
+            }
             Spacer(Modifier.height(12.dp))
             PortalCard(stringResource(R.string.i_learn), stringResource(R.string.i_learn_body), Sym.MusicNote, RaniLight.primary, RaniLight.onPrimary) { nav.go(Route.StudentTour) }
         }
@@ -269,6 +275,9 @@ fun SetUpClassPage(nav: Nav) {
             Field(batch, { batch = it }, stringResource(R.string.batch_name), hint = stringResource(R.string.batch_name_hint), error = need.takeIf { tried && batch.isBlank() })
             Field(fee, { fee = it.filter(Char::isDigit).take(6) }, stringResource(R.string.monthly_fee), prefix = "₹", type = KeyboardType.Number, error = need.takeIf { tried && (fee.toIntOrNull() ?: 0) == 0 })
             DaysAndTime(days.toSet(), { days = it.toList() }, java.time.LocalTime.parse(start), { start = it.toString() }, minutes, { minutes = it }, daysMissing = tried && days.isEmpty())
+            Spacer(Modifier.height(24.dp))
+            Text(stringResource(R.string.had_a_class), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton({ nav.go(Route.Backup) }, Modifier.height(48.dp)) { Text(stringResource(R.string.open_backup)) }
         }
     }
 }

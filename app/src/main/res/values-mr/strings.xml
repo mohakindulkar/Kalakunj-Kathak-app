@@ -30,6 +30,7 @@
     <string name="welcome_title">तुमचा क्लास, एकाच ठिकाणी</string>
     <string name="welcome_body">शिक्षक आणि विद्यार्थ्यांसाठी फी, हजेरी आणि सूचना.</string>
     <string name="i_teach">मी शिकवते / शिकवतो</string>
+    <string name="open_x">%1$s उघडा</string>
     <string name="i_teach_body">फी कोणी दिली ते पाहा, हजेरी घ्या, सूचना द्या</string>
     <string name="i_learn">मी शिकते / शिकतो</string>
     <string name="i_learn_body">फी भरा, हजेरी लावा, एकही सूचना चुकवू नका</string>
@@ -443,6 +444,9 @@
     <string name="fee_sheet">फीचं रजिस्टर घ्या</string>
     <string name="fee_sheet_sub">Excel किंवा Google Sheets मध्ये उघडतं</string>
     <string name="couldnt_save">तिथे सेव्ह झालं नाही. दुसरं फोल्डर निवडा.</string>
+    <string name="had_a_class">दुसऱ्या फोनवर आवर्तन होतं?</string>
+    <string name="backup_find">दुसऱ्या फोनवरून ठेवलेली बॅकअप फाईल निवडा. ती Google Drive किंवा Downloads मध्ये असू शकते.</string>
+    <string name="choose_backup">फाईल निवडा</string>
     <string name="not_a_backup">ही आवर्तनची बॅकअप फाईल नाही.</string>
     <string name="restore_q">या फोनवरचा क्लास बदलायचा?</string>
     <string name="restore_body">%1$s: %2$s विद्यार्थी, %3$s पेमेंट.</string>
@@ -478,7 +482,7 @@
     <string name="switch_portal_sub">शिक्षक की विद्यार्थी ते पुन्हा निवडा</string>
     <string name="leave_class">हा क्लास सोडा</string>
     <string name="leave_class_sub">या फोनवरून क्लास काढतो</string>
-    <string name="switch_explain">तुम्ही पहिल्या स्क्रीनवर जाल. दुसरा क्लास सुरू करेपर्यंत किंवा जोडेपर्यंत रजिस्टर याच फोनवर राहील, म्हणून आधी बॅकअप घ्या.</string>
+    <string name="switch_explain">तुम्ही पहिल्या स्क्रीनवर जाल. तुमचं रजिस्टर याच फोनवर सुरक्षित राहील. ते पुन्हा उघडायला पहिल्या स्क्रीनवर शिक्षकांचं कार्ड टॅप करा.</string>
     <string name="leave_explain">फी, पावत्या आणि सूचना या फोनवरून निघतील. शिक्षकांकडे सगळं राहील आणि ते पुन्हा आमंत्रण देऊ शकतात.</string>
     <string name="leave_sample_explain">तुम्ही पहिल्या स्क्रीनवर जाल आणि इथे केलेलं सगळं पुसलं जाईल.</string>
     <string name="about_line">आवर्तन %1$s. आवर्तन म्हणजे तालाचं एक पूर्ण चक्र.</string>

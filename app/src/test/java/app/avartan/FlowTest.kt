@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import app.avartan.data.Institute
 import app.avartan.data.PayStatus
 import app.avartan.data.Prefs
 import app.avartan.data.Repo
@@ -115,5 +116,28 @@ class FlowTest {
         assertNull(repo.prefs.value.role)
         assertNull(repo.data.value.institute)
         compose.onNodeWithText("I teach").assertIsDisplayed()
+    }
+
+    @Test fun `a teacher who switches portal finds the class where it was`() {
+        val repo = fresh()
+        repo.startClass(Institute("Nupur Academy", "Meera Rao"), null)
+        val register = repo.data.value
+        open(repo)
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Switch portal"))
+        tap("Switch portal")
+        compose.onAllNodesWithText("Switch portal").let { it[it.fetchSemanticsNodes().lastIndex].performClick() }
+        compose.waitForIdle()
+        tap("I learn"); tap("Look around a sample class first")
+        compose.waitForIdle()
+        assertTrue(repo.data.value.institute!!.sample)
+
+        compose.runOnIdle { repo.leave() }
+        compose.waitForIdle()
+        compose.onNodeWithText("Open Nupur Academy").assertIsDisplayed()
+        tap("I teach")
+        compose.waitForIdle()
+        assertEquals(Role.Teacher, repo.prefs.value.role)
+        assertEquals(register, repo.data.value)
     }
 }

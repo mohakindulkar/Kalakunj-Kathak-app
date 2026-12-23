@@ -175,10 +175,17 @@ data class Exam(
 enum class Role { Teacher, Student }
 enum class ThemeMode { System, Light, Dark }
 
+/**
+ * Which class is open. Each has its own file, so trying the sample or joining somewhere as a
+ * student can never touch a teacher's own register.
+ */
+enum class Book { Mine, Joined, Sample }
+
 @Serializable
 data class Prefs(
     val role: Role? = null,
     val studentId: String? = null,
+    val book: Book = Book.Mine,
     val theme: ThemeMode = ThemeMode.System,
     val dynamicColor: Boolean = false,
     /** "en", "mr", or empty to follow the phone. Android 13+ keeps this itself. */

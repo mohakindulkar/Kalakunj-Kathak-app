@@ -10,18 +10,18 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
 
-/** Where the two files live. A test keeps them in memory; the phone keeps them on disk. */
+/** Where the files live. A test keeps them in memory; the phone keeps them on disk. */
 interface Storage {
-    fun loadData(): ClassData
+    fun loadData(book: Book): ClassData
     fun loadPrefs(): Prefs
-    fun saveData(data: ClassData)
+    fun saveData(book: Book, data: ClassData)
     fun savePrefs(prefs: Prefs)
 }
 
 /** The one place class data changes. Every screen reads [data]; every action goes through here. */
 class Repo(private val storage: Storage, private val clock: Clock = Clock.systemDefaultZone()) {
-    private val _data = MutableStateFlow(storage.loadData())
     private val _prefs = MutableStateFlow(storage.loadPrefs())
+    private val _data = MutableStateFlow(storage.loadData(_prefs.value.book))
     val data: StateFlow<ClassData> = _data.asStateFlow()
     val prefs: StateFlow<Prefs> = _prefs.asStateFlow()
 
@@ -37,7 +37,7 @@ class Repo(private val storage: Storage, private val clock: Clock = Clock.system
         val next = change(_data.value)
         if (next == _data.value) return
         _data.value = next
-        storage.saveData(next)
+        storage.saveData(_prefs.value.book, next)
         onChange()
     }
 
@@ -55,38 +55,46 @@ class Repo(private val storage: Storage, private val clock: Clock = Clock.system
 
     // ---- Getting started
 
-    fun loadSample(role: Role) {
-        edit { Sample.build(now()) }
-        val first = _data.value.active.firstOrNull { it.id == Sample.STUDENT }
-        setPrefs { it.copy(role = role, studentId = first?.id, remindedUntil = millis()) }
+    /** Turns to another book, changing it on the way if asked, and takes up a role in it. */
+    @Synchronized
+    private fun open(book: Book, role: Role?, studentId: String? = null, change: (ClassData) -> ClassData = { it }) {
+        val was = if (book == _prefs.value.book) _data.value else storage.loadData(book)
+        val next = change(was)
+        if (next != was) storage.saveData(book, next)
+        _data.value = next
+        setPrefs { it.copy(book = book, role = role, studentId = studentId, remindedUntil = millis()) }
+        onChange()
     }
 
-    fun startClass(institute: Institute, batch: Batch?) {
-        edit { ClassData(institute = institute.copy(sample = false), batches = listOfNotNull(batch?.copy(id = id()))) }
-        setPrefs { it.copy(role = Role.Teacher, studentId = null, remindedUntil = millis()) }
+    fun loadSample(role: Role) = open(Book.Sample, role, Sample.STUDENT) { Sample.build(now()) }
+
+    /** A register that is already there is opened, never replaced. */
+    fun startClass(institute: Institute, batch: Batch?) = open(Book.Mine, Role.Teacher) { mine ->
+        if (mine.institute != null) mine
+        else ClassData(institute = institute.copy(sample = false), batches = listOfNotNull(batch?.copy(id = id())))
     }
+
+    /** Back to the teacher's own class after a look at the first screen. */
+    fun resume() = open(Book.Mine, Role.Teacher)
 
     /** Takes a pass from the teacher. Returns the student it belongs to. */
     fun accept(pass: ClassPass): Student {
         val s = pass.data.students.first()
-        edit { Passes.merge(it, pass) }
-        setPrefs { it.copy(role = Role.Student, studentId = s.id, remindedUntil = millis()) }
+        open(Book.Joined, Role.Student, s.id) { Passes.merge(it, pass) }
         return s
     }
 
-    /** Sign out. A student's phone forgets the class; the teacher's register stays put. */
+    /** Back to the first screen. A joined class or the sample is forgotten; a teacher's own stays put. */
     fun leave() {
-        if (_prefs.value.role == Role.Student && _data.value.institute?.sample != true) edit { ClassData() }
-        if (_data.value.institute?.sample == true) edit { ClassData() }
-        setPrefs { it.copy(role = null, studentId = null) }
+        if (_prefs.value.book != Book.Mine) edit { ClassData() }
+        open(Book.Mine, null)
     }
 
+    /** The other side of the class that is open now. Only the sample offers it. */
     fun switchTo(role: Role, studentId: String? = null) = setPrefs { it.copy(role = role, studentId = studentId ?: it.studentId, remindedUntil = millis()) }
 
-    fun restore(data: ClassData) {
-        edit { data }
-        setPrefs { it.copy(role = Role.Teacher, studentId = null, remindedUntil = millis()) }
-    }
+    /** The one thing that does replace a teacher's register, after asking. */
+    fun restore(data: ClassData) = open(Book.Mine, Role.Teacher) { data.copy(institute = data.institute?.copy(sample = false)) }
 
     // ---- Institute, batches, students
 

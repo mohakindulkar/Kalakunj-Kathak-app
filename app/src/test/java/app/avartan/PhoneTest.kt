@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import app.avartan.data.AppJson
+import app.avartan.data.Book
 import app.avartan.data.FileStorage
 import app.avartan.data.Ledger
 import app.avartan.data.Mark
@@ -97,13 +98,13 @@ class PhoneTest {
     @Test fun `the register survives a restart, and a damaged file falls back to the spare`() {
         val dir = File(ctx.filesDir, "class").apply { deleteRecursively() }
         val data = Sample.build(WEDNESDAY)
-        FileStorage(ctx).apply { saveData(data); savePrefs(Prefs(role = Role.Teacher)) }.also { waitFor(File(dir, "prefs.json")) }
-        assertEquals(data, FileStorage(ctx).loadData())
+        FileStorage(ctx).apply { saveData(Book.Mine, data); savePrefs(Prefs(role = Role.Teacher)) }.also { waitFor(File(dir, "prefs.json")) }
+        assertEquals(data, FileStorage(ctx).loadData(Book.Mine))
         assertEquals(Role.Teacher, FileStorage(ctx).loadPrefs().role)
 
         File(dir, "class.json").copyTo(File(dir, "class.json.yesterday"), overwrite = true)
         File(dir, "class.json").writeText("{ broken")
-        assertEquals(data, FileStorage(ctx).loadData())
+        assertEquals(data, FileStorage(ctx).loadData(Book.Mine))
         assertEquals("{ broken", File(dir, "class.json.damaged").readText())
     }
 

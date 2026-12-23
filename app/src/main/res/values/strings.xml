@@ -30,6 +30,7 @@
     <string name="welcome_title">Your class, all in one place</string>
     <string name="welcome_body">Fees, attendance and notices for teachers and their students.</string>
     <string name="i_teach">I teach</string>
+    <string name="open_x">Open %1$s</string>
     <string name="i_teach_body">See who has paid, take attendance, send notices</string>
     <string name="i_learn">I learn</string>
     <string name="i_learn_body">Pay fees, check in to class, never miss a notice</string>
@@ -443,6 +444,9 @@
     <string name="fee_sheet">Save the fee register</string>
     <string name="fee_sheet_sub">Opens in Excel or Google Sheets</string>
     <string name="couldnt_save">Could not save there. Try another folder.</string>
+    <string name="had_a_class">Had Avartan on another phone?</string>
+    <string name="backup_find">Choose the backup file you saved from the other phone. It may be in Google Drive or Downloads.</string>
+    <string name="choose_backup">Choose the file</string>
     <string name="not_a_backup">That file is not an Avartan backup.</string>
     <string name="restore_q">Replace this phone’s class?</string>
     <string name="restore_body">%1$s: %2$s students, %3$s payments.</string>
@@ -478,7 +482,7 @@
     <string name="switch_portal_sub">Go back to choosing teacher or student</string>
     <string name="leave_class">Leave this class</string>
     <string name="leave_class_sub">Removes the class from this phone</string>
-    <string name="switch_explain">You go back to the first screen. Your register stays on this phone until you join or start another class, so save a backup first.</string>
+    <string name="switch_explain">You go back to the first screen. Your register stays safe on this phone. Tap I teach to open it again.</string>
     <string name="leave_explain">Fees, receipts and notices come off this phone. Your teacher still has everything and can invite you again.</string>
     <string name="leave_sample_explain">You go back to the first screen, and anything you tried here is forgotten.</string>
     <string name="about_line">Avartan %1$s. An avartan is one full cycle of a taal.</string>

@@ -1,6 +1,7 @@
 package app.avartan
 
 import app.avartan.data.Batch
+import app.avartan.data.Book
 import app.avartan.data.ClassData
 import app.avartan.data.Institute
 import app.avartan.data.PayMode
@@ -21,10 +22,11 @@ import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 
-class MemoryStorage(var data: ClassData = ClassData(), var prefs: Prefs = Prefs()) : Storage {
-    override fun loadData() = data
+class MemoryStorage(data: ClassData = ClassData(), var prefs: Prefs = Prefs()) : Storage {
+    val books = mutableMapOf(prefs.book to data)
+    override fun loadData(book: Book) = books[book] ?: ClassData()
     override fun loadPrefs() = prefs
-    override fun saveData(data: ClassData) { this.data = data }
+    override fun saveData(book: Book, data: ClassData) { books[book] = data }
     override fun savePrefs(prefs: Prefs) { this.prefs = prefs }
 }
 
@@ -49,4 +51,4 @@ fun classOf(vararg s: Student, payments: List<Payment> = emptyList()) =
     ClassData(Institute("Test Class", "Meera Rao", dueDay = 5), listOf(evening), s.toList(), payments)
 
 fun sampleRepo(role: Role, at: LocalDateTime = WEDNESDAY) =
-    Repo(MemoryStorage(Sample.build(at), Prefs(role = role, studentId = Sample.STUDENT, askedNotifications = true)), TestClock(at))
+    Repo(MemoryStorage(Sample.build(at), Prefs(role = role, studentId = Sample.STUDENT, book = Book.Sample, askedNotifications = true)), TestClock(at))

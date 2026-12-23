@@ -11,13 +11,15 @@ import java.util.concurrent.Executors
 /** Keeps the register as JSON in the app's private folder, with yesterday's copy beside it. */
 class FileStorage(context: Context) : Storage {
     private val dir = File(context.filesDir, "class").apply { mkdirs() }
-    private val dataFile = File(dir, "class.json")
     private val prefsFile = File(dir, "prefs.json")
     private val writer = Executors.newSingleThreadExecutor()
 
-    override fun loadData() = read(dataFile, ClassData.serializer()) ?: ClassData()
+    private fun file(book: Book) = File(dir, when (book) { Book.Mine -> "class.json"; Book.Joined -> "joined.json"; Book.Sample -> "sample.json" })
+
+    // Reads wait their turn behind writes, so turning back to a book just left finds its last line.
+    override fun loadData(book: Book): ClassData = writer.submit<ClassData> { read(file(book), ClassData.serializer()) ?: ClassData() }.get()
     override fun loadPrefs() = read(prefsFile, Prefs.serializer()) ?: Prefs()
-    override fun saveData(data: ClassData) = write(dataFile, ClassData.serializer(), data)
+    override fun saveData(book: Book, data: ClassData) = write(file(book), ClassData.serializer(), data)
     override fun savePrefs(prefs: Prefs) = write(prefsFile, Prefs.serializer(), prefs)
 
     private fun <T> read(file: File, serializer: KSerializer<T>): T? {

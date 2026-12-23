@@ -101,6 +101,8 @@ class ScreensTest {
     @Test fun teacherTour() = shoot("tour_teacher", Repo(MemoryStorage())) { TeacherTour(nav) }
     @Test fun studentTour() = shoot("tour_student", Repo(MemoryStorage())) { StudentTour(nav) }
     @Test @Config(qualifiers = TALL) fun setUp() = shoot("set_up", Repo(MemoryStorage())) { SetUpClassPage(nav) }
+    @Test fun welcomeBack() = shoot("welcome_back", Repo(MemoryStorage(ClassData(Institute("Test Class", "Meera Rao"))))) { WelcomePage(nav) }
+    @Test fun backupFind() = shoot("backup_find", Repo(MemoryStorage())) { BackupPage(nav) }
     @Test fun join() = shoot("join", Repo(MemoryStorage())) { JoinPage(nav) }
 
     @Test @Config(qualifiers = TALL) fun today() = home("teacher_today", "home")

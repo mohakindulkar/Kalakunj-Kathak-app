@@ -134,6 +134,29 @@ class PassTest {
         assertEquals(sample.inBatch("b2").size - 2, marks.values.count { it == Mark.Absent })
     }
 
+    @Test fun `nothing on the first screen can touch a teacher's register`() {
+        val store = MemoryStorage(classOf(student()), Prefs(role = Role.Teacher))
+        val repo = Repo(store, TestClock(WEDNESDAY))
+        repo.recordPayment("s1", 1000, PayMode.Cash, day("2026-12-01"), "")
+        val register = repo.data.value
+
+        repo.leave()
+        assertNull(repo.prefs.value.role)
+        repo.loadSample(Role.Teacher)
+        repo.recordPayment(Sample.STUDENT, 500, PayMode.Cash, day("2026-12-01"), "")
+        repo.leave()
+        repo.accept(Passes.build(sample, Sample.STUDENT, 1L, compact = false)!!)
+        assertEquals(Sample.STUDENT, repo.data.value.students.single().id)
+        repo.leave()
+        repo.startClass(app.avartan.data.Institute("Another", "Someone"), null)
+        assertEquals("setting up again opens the class that is there", register, repo.data.value)
+        repo.leave()
+        repo.resume()
+        assertEquals(register, repo.data.value)
+        assertEquals("and it is what a restart would find", register, Repo(store, TestClock(WEDNESDAY)).data.value)
+        assertTrue("a class that was left is gone from the phone", store.books[app.avartan.data.Book.Joined]!!.students.isEmpty())
+    }
+
     @Test fun `UPI links and replies`() {
         assertTrue(Upi.isValid("someone@okaxis"))
         assertFalse(Upi.isValid("someone"))
