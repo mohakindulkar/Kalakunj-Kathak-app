@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,7 +70,6 @@ import app.avartan.ui.theme.Sym
 import app.avartan.update.UpdateProblem
 import app.avartan.update.UpdateState
 import app.avartan.update.Updater
-import kotlinx.coroutines.launch
 import java.time.LocalTime
 
 @Composable
@@ -79,7 +77,6 @@ fun SettingsPage(nav: Nav) {
     val repo = LocalRepo.current
     val ctx = LocalContext.current
     val activity = LocalActivity.current as? ComponentActivity
-    val scope = rememberCoroutineScope()
     val snack = LocalSnack.current
     val data = classData()
     val prefs by repo.prefs.collectAsStateWithLifecycle()
@@ -185,12 +182,11 @@ private fun Configuration.language(): String = locales[0].language
 @Composable
 fun UpdateCard() {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     val state by Updater.state.collectAsStateWithLifecycle()
     // Coming back from the "install unknown apps" screen: carry on where they left off.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         val s = Updater.state.value
-        if (s is UpdateState.NeedsPermission && ctx.packageManager.canRequestPackageInstalls()) scope.launch { Updater.install(ctx, s.release) }
+        if (s is UpdateState.NeedsPermission && ctx.packageManager.canRequestPackageInstalls()) Updater.install(ctx, s.release)
     }
     val c = MaterialTheme.colorScheme
     val loud = state is UpdateState.Available || state is UpdateState.Downloading || state is UpdateState.Installing || state is UpdateState.NeedsPermission
@@ -231,9 +227,9 @@ fun UpdateCard() {
                 }
                 val onAccent = ButtonDefaults.buttonColors(containerColor = c.onTertiaryContainer, contentColor = c.tertiaryContainer)
                 when (s) {
-                    is UpdateState.Available -> { Spacer(Modifier.height(16.dp)); Button({ scope.launch { Updater.install(ctx, s.release) } }, modifier = Modifier.height(52.dp), shapes = ButtonDefaults.shapes(), colors = onAccent) { Text(stringResource(R.string.update_now)) } }
+                    is UpdateState.Available -> { Spacer(Modifier.height(16.dp)); Button({ Updater.install(ctx, s.release) }, modifier = Modifier.height(52.dp), shapes = ButtonDefaults.shapes(), colors = onAccent) { Text(stringResource(R.string.update_now)) } }
                     is UpdateState.NeedsPermission -> { Spacer(Modifier.height(16.dp)); Button({ Updater.openPermission(ctx) }, modifier = Modifier.height(52.dp), shapes = ButtonDefaults.shapes(), colors = onAccent) { Text(stringResource(R.string.open_settings)) } }
-                    is UpdateState.Idle, is UpdateState.UpToDate, is UpdateState.Failed -> { Spacer(Modifier.height(16.dp)); SoftButton(stringResource(R.string.check_updates), { scope.launch { Updater.check() } }, sym = Sym.Refresh) }
+                    is UpdateState.Idle, is UpdateState.UpToDate, is UpdateState.Failed -> { Spacer(Modifier.height(16.dp)); SoftButton(stringResource(R.string.check_updates), { Updater.check() }, sym = Sym.Refresh) }
                     else -> Unit
                 }
             }

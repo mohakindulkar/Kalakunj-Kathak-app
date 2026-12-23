@@ -10,10 +10,13 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import app.avartan.BuildConfig
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import app.avartan.data.AppJson
@@ -58,8 +61,17 @@ object Updater {
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
+    // Outlives the settings screen: a download carries on when the person wanders off.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     /** [quiet]: a check on app start that only speaks up when there is something new. */
-    suspend fun check(quiet: Boolean = false) {
+    fun check(quiet: Boolean = false) { scope.launch { look(quiet) } }
+
+    fun install(context: Context, release: Release) {
+        if (_state.value !is UpdateState.Downloading) scope.launch { fetch(context.applicationContext, release) }
+    }
+
+    private suspend fun look(quiet: Boolean) {
         val now = _state.value
         if (now is UpdateState.Downloading || now is UpdateState.Installing) return
         if (!quiet) _state.value = UpdateState.Checking
@@ -83,7 +95,7 @@ object Updater {
         if (!quiet || result is UpdateState.Available) _state.value = result
     }
 
-    suspend fun install(context: Context, release: Release) {
+    private suspend fun fetch(context: Context, release: Release) {
         if (!context.packageManager.canRequestPackageInstalls()) {
             _state.value = UpdateState.NeedsPermission(release)
             return

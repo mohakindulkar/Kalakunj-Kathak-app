@@ -3,6 +3,7 @@ name: Build
 # Words in the commit message ask for more than the usual checks:
 #   [screens]  redraw docs/screens from the sample class
 #   [device]   walk through the app on real Android (8 and 16) and keep the pictures in docs/device
+#   [update]   install the previous release from dist on both, and let it update itself to the newest
 #   [apk]      hand back the unsigned release APK in dist/unsigned, ready to be signed off this machine
 
 on:
@@ -104,3 +105,35 @@ jobs:
       - name: Keep the pictures
         if: always()
         run: ci/keep.sh docs/device/android-${{ matrix.api }} shots
+
+  update:
+    name: Update button on Android ${{ matrix.api }}
+    if: contains(github.event.head_commit.message, '[update]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 36]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Fetch the previous release
+        run: git show "$(git log --format=%H -2 -- dist/Avartan.apk | tail -1):dist/Avartan.apk" > "$RUNNER_TEMP/previous.apk"
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: python3 ci/update.py "$RUNNER_TEMP/previous.apk" ${{ matrix.api }}
+      - name: Keep the pictures
+        if: always()
+        run: ci/keep.sh docs/device/update-${{ matrix.api }} shots
