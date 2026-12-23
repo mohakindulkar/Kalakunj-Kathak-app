@@ -3,6 +3,9 @@
 set -e
 shopt -s globstar nullglob
 to=$1 from=$2
+# A build that broke early made nothing; keep what is there.
+found=("$from"/**/*.png "$from"/**/*.apk)
+[ ${#found[@]} -gt 0 ] || exit 0
 rm -rf "$to"; mkdir -p "$to"
 for f in "$from"/**/*.png; do
   command -v cwebp >/dev/null || sudo apt-get install -y -q webp >/dev/null
