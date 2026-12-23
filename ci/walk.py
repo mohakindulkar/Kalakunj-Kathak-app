@@ -84,11 +84,11 @@ def reminders():
         time.sleep(3); sh("input keyevent HOME")
         if reminded(day): problems.append("the reminder came before its time")
         seen = False
-        for i in range(18):
-            time.sleep(10)
+        for i in range(45):
+            time.sleep(4)
             if reminded(day): seen = True; break
             # Idle emulators batch inexact alarms; a phone in use gets there on its own within minutes.
-            if i == 6: sh(f"date {day:%m%d}1018{day:%Y}.00")
+            if i == 5: sh(f"date {day:%m%d}1018{day:%Y}.00")
         print(day.date(), "fee reminder:", seen, sh("date").strip())
         if not seen: problems.append(f"no fee reminder on {day.date()}: " + sh(f"dumpsys alarm | grep -A6 {PKG} | head -30"))
         if d == 0: sh("cmd statusbar expand-notifications"); time.sleep(1.5); shot("reminder"); sh("cmd statusbar collapse")
