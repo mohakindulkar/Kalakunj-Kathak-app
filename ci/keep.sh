@@ -15,5 +15,5 @@ git add -A "$to"
 git diff --cached --quiet && exit 0
 git commit -qm "Refresh $to"
 # Several jobs may be handing things back at once.
-for i in 1 2 3 4 5; do git pull -q --rebase --autostash && git push -q && exit 0; sleep $((i * 3)); done
+for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase --autostash && git push -q && exit 0; sleep $((i * 3)); done
 exit 1
