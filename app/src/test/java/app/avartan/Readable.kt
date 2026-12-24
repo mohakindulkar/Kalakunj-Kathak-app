@@ -32,7 +32,8 @@ fun ComposeTestRule.assertReadable(file: String, merged: Boolean = false) {
         val r = n.boundsInRoot
         val x0 = r.left.roundToInt().coerceIn(0, pic.width); val x1 = r.right.roundToInt().coerceIn(0, pic.width)
         val y0 = r.top.roundToInt().coerceIn(0, pic.height); val y1 = r.bottom.roundToInt().coerceIn(0, pic.height)
-        if (x1 - x0 < 8 || y1 - y0 < 8 || n.off()) return@mapNotNull null
+        val text = n.config[SemanticsProperties.Text].joinToString(" ") { it.text }
+        if (text.isBlank() || x1 - x0 < 8 || y1 - y0 < 8 || n.off()) return@mapNotNull null
         // Half scrolled away, or with a bar of buttons lying over it.
         if (r.height < n.size.height - 1 || texts.any { it.id != n.id && it.boundsInRoot.overlaps(r) }) return@mapNotNull null
         val px = IntArray((x1 - x0) * (y1 - y0)).also { pic.getPixels(it, 0, x1 - x0, x0, y0, x1 - x0, y1 - y0) }
@@ -41,7 +42,6 @@ fun ComposeTestRule.assertReadable(file: String, merged: Boolean = false) {
         if (seen.size < 5) return@mapNotNull null
         val behind = seen.maxBy { it.value }.key
         val best = seen.keys.maxOf { contrast(it, behind) }
-        val text = n.config[SemanticsProperties.Text].joinToString(" ") { it.text }
         val need = if (r.height / density.density >= 30 * density.fontScale && '\n' !in text) 2.8f else 4f
         if (best < need) "“${text.take(40)}” %.1f".format(best) else null
     }

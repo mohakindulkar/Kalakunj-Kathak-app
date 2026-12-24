@@ -1,5 +1,7 @@
 package app.avartan
 
+import android.view.Display
+import android.hardware.display.DisplayManager
 import android.app.LocaleManager
 import android.content.Context
 import android.content.Intent
@@ -76,8 +78,7 @@ class MainActivity : ComponentActivity() {
      * fastest rate the screen has at the size it is already using. Battery saver still wins.
      */
     private fun runAtFullSpeed() {
-        @Suppress("DEPRECATION")
-        val screen = (if (Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay) ?: return
+        val screen = getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY) ?: return
         val now = screen.mode
         val fastest = screen.supportedModes
             .filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
