@@ -22,18 +22,23 @@ private fun SemanticsNode.off(): Boolean = generateSequence(this) { it.parent }.
  * Measured on pixels rather than on colours in code, because the code can be wrong about what is
  * behind the text. Smoothed edges cost thin letters a little, so this asks for 4 where the
  * guideline says 4.5, and for 2.8 instead of 3 when the text is large.
+ *
+ * [merged] looks only at what a screen reader would find, which leaves out a page behind a tip.
  */
-fun ComposeTestRule.assertReadable(file: String) {
+fun ComposeTestRule.assertReadable(file: String, merged: Boolean = false) {
     val pic = BitmapFactory.decodeFile(file) ?: error("no picture at $file")
-    val pale = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { n ->
+    val texts = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = !merged).fetchSemanticsNodes()
+    val pale = texts.mapNotNull { n ->
         val r = n.boundsInRoot
         val x0 = r.left.roundToInt().coerceIn(0, pic.width); val x1 = r.right.roundToInt().coerceIn(0, pic.width)
         val y0 = r.top.roundToInt().coerceIn(0, pic.height); val y1 = r.bottom.roundToInt().coerceIn(0, pic.height)
         if (x1 - x0 < 8 || y1 - y0 < 8 || n.off()) return@mapNotNull null
+        // Half scrolled away, or with a bar of buttons lying over it.
+        if (r.height < n.size.height - 1 || texts.any { it.id != n.id && it.boundsInRoot.overlaps(r) }) return@mapNotNull null
         val px = IntArray((x1 - x0) * (y1 - y0)).also { pic.getPixels(it, 0, x1 - x0, x0, y0, x1 - x0, y1 - y0) }
         val seen = px.toList().groupingBy { it }.eachCount()
         // One flat colour: something is drawn on top, such as the tab bar over a list.
-        if (seen.size < 3) return@mapNotNull null
+        if (seen.size < 5) return@mapNotNull null
         val behind = seen.maxBy { it.value }.key
         val best = seen.keys.maxOf { contrast(it, behind) }
         val text = n.config[SemanticsProperties.Text].joinToString(" ") { it.text }

@@ -6,7 +6,7 @@ lines = log.splitlines()
 errors = [l for l in lines if re.match(r"^(e: |.*error: |ERROR:|AAPT:)", l)]
 if not errors:
     keep = [i for i, l in enumerate(lines) if re.search(r"What went wrong|FAILED|Exception|Error:|AssertionError", l)]
-    seen = sorted({j for i in keep for j in range(i, min(i + 6, len(lines)))})
+    seen = sorted({j for i in keep for j in range(i, min(i + 9, len(lines)))})
     errors = [lines[j] for j in seen]
 errors = [e.replace("file:///home/runner/work/", "")[:400] for e in dict.fromkeys(errors)] or lines[-60:]
 chunk, size = [], 0

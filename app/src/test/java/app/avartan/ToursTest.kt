@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -84,9 +85,9 @@ class ToursTest {
         compose.onNodeWithText(ctx.getString(step.title)).assertIsDisplayed()
         compose.onNodeWithText(ctx.getString(step.body)).assertIsDisplayed()
         if (picture != null) {
-            val file = "build/outputs/roborazzi/guide_${picture}_%02d.png".format(i + 1)
+            val file = "build/outputs/roborazzi/guide_${picture}_%02d.png".format(java.util.Locale.ROOT, i + 1)
             compose.onRoot().captureRoboImage(file)
-            compose.assertReadable(file)
+            compose.assertReadable(file, merged = true)
         }
         press(if (i == tour.steps.lastIndex) R.string.done else step.next ?: R.string.next)
     }
@@ -147,7 +148,8 @@ class ToursTest {
             CompositionLocalProvider(LocalRepo provides repo, LocalStill provides true, LocalGuide provides guide) {
                 AvartanTheme(repo.prefs.value.role) {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-                        content()
+                        // Out of reach behind a tip, as in AppRoot.
+                        Box(Modifier.clearAndSetSemantics { }) { content() }
                         if (ends.isEmpty()) GuideOverlay(guide, tour, {}) { ends += it }
                     }
                 }

@@ -171,11 +171,15 @@ fun GuideOverlay(guide: Guide, tour: Tour, onTab: (String) -> Unit, onEnd: (Guid
     val top = insets.getTop(density) + px(16)
     val bottom = size.height - insets.getBottom(density) - px(16)
 
-    fun where(s: Spot?): Rect? {
+    /** Where it is, even if that is still below the bottom of the screen. */
+    fun whole(s: Spot?): Rect? {
         val mine = me.at?.takeIf { it.isAttached } ?: return null
         val its = s?.at?.takeIf { it.isAttached } ?: return null
+        return mine.localBoundingBoxOf(its, clipBounds = false).inflate(px(6))
+    }
+    fun where(s: Spot?): Rect? {
         val edge = px(4)
-        return mine.localBoundingBoxOf(its, clipBounds = false).inflate(px(6)).intersect(Rect(edge, edge, mine.size.width - edge, mine.size.height - edge)).takeIf { !it.isEmpty }
+        return whole(s)?.intersect(Rect(edge, edge, size.width - edge, size.height - edge))?.takeIf { !it.isEmpty }
     }
     fun go(by: Int) {
         if (shown != at) return
@@ -198,7 +202,7 @@ fun GuideOverlay(guide: Guide, tour: Tour, onTab: (String) -> Unit, onEnd: (Guid
             else onEnd(if (shown < 0) GuideEnd.Nothing else GuideEnd.Done)
             return@LaunchedEffect
         }
-        spot?.let { guide.reveal(it, top, bottom - px(96), still) { where(it) } }
+        spot?.let { guide.reveal(it, top, bottom - px(96), still) { whole(it) } }
         while (true) {
             // Rows load and pages settle, so keep up with it for as long as it is on show.
             if (spot != null && spot.at?.isAttached != true) spot = guide.find(step)
