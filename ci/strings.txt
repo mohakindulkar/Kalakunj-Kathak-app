@@ -638,10 +638,10 @@ g_whatsapp | Share it as you post | टाकतानाच शेअर कर
 g_whatsapp_body | Leave this on to send the notice to your class group as well. | हे चालू ठेवलं की सूचना क्लासच्या ग्रुपवरही पाठवता येते.
 g_marks | Type the marks | गुण लिहा
 g_marks_body | Each student sees only their own. | प्रत्येकाला फक्त स्वतःचे गुण दिसतात.
-g_pay_count | One month or more | एक महिना किंवा जास्त
-g_pay_count_body | The oldest unpaid month is covered first. | सगळ्यात जुना बाकी महिना आधी भरला जातो.
+g_pay_count | Choose how long | किती काळासाठी ते निवडा
+g_pay_count_body | Monthly, quarterly, 6 months or yearly. The oldest unpaid month is covered first. | दर महिना, तीन महिने, सहा महिने किंवा वर्षभर. सगळ्यात जुना बाकी महिना आधी भरला जातो.
 g_pay_upi | Pay from your phone | फोनवरून भरा
-g_pay_upi_body | Your UPI app opens with the amount filled in. The money goes straight to your teacher. | रक्कम भरलेलं UPI ॲप उघडतं. पैसे थेट शिक्षकांकडे जातात.
+g_pay_upi_body | The amount is already filled in. The money goes to your teacher’s bank account. | रक्कम आधीच भरलेली असते. पैसे शिक्षकांच्या बँक खात्यात जातात.
 g_pay_told | Paid another way? | दुसऱ्या पद्धतीने भरली?
 g_pay_told_body | Tell your teacher here, and the daily reminders stop. | इथे शिक्षकांना कळवा, म्हणजे रोजच्या आठवणी थांबतात.
 g_upi | Start here | इथून सुरुवात करा
@@ -686,10 +686,10 @@ told_sent | {1s} gets a notification now. Once they confirm, your receipt arrive
 told_later | There is no connection right now. {1s} gets a notification as soon as this phone is online. | आत्ता इंटरनेट नाही. फोन ऑनलाइन आला की {1s} यांना लगेच सूचना जाईल.
 pay_online | Pay online | ऑनलाइन भरा
 pay_x | Pay {1s} | {1s} भरा
-pay_online_body | UPI, card, netbanking or wallet. It is marked paid by itself, and your receipt comes here. | UPI, कार्ड, नेटबँकिंग किंवा वॉलेट. नोंद आपोआप होते आणि पावती इथे येते.
+pay_online_body | UPI, card, netbanking or wallet. It is marked paid by itself, so there is nothing to tick or send. | UPI, कार्ड, नेटबँकिंग किंवा वॉलेट. नोंद आपोआप होते, त्यामुळे वेगळं काही कळवायची गरज नाही.
 pay_online_test | Your teacher is trying this out. No real money moves. | शिक्षक हे तपासून पाहत आहेत. खरे पैसे जात नाहीत.
 pay_online_away | Could not open the payment page. Check your connection and try again. | पेमेंटचं पान उघडलं नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.
-pay_online_broken | Online payment is not working right now. Pay by UPI below instead. | ऑनलाइन पेमेंट आत्ता चालत नाही. त्याऐवजी खाली UPI ने भरा.
+pay_online_broken | Online payment is not working right now. Try the other ways to pay, below. | ऑनलाइन पेमेंट आत्ता चालत नाही. खाली भरण्याचे इतर मार्ग वापरा.
 pay_online_browser | This phone has no browser to open the payment page. | पेमेंटचं पान उघडायला या फोनवर ब्राउझर नाही.
 pay_upi_direct | Or straight to your teacher by UPI | किंवा UPI ने थेट शिक्षकांना
 paying_title | Finish on the payment page | पेमेंटच्या पानावर पूर्ण करा
@@ -710,3 +710,9 @@ rzp_away | Could not reach Razorpay. Check your connection and try again. | Razo
 rzp_remove | Disconnect | काढून टाका
 rzp_remove_q | Disconnect Razorpay? | Razorpay काढून टाकायचं?
 rzp_remove_body | Families go back to paying your UPI ID. Payments already made stay as they are. | पालक पुन्हा तुमच्या UPI ID वर भरतील. आधी आलेली पेमेंट तशीच राहतात.
+plan_month | Monthly | दर महिना
+plan_quarter | Quarterly | तीन महिने
+plan_half | 6 months | सहा महिने
+plan_year | Yearly | वर्षभर
+plan_owed | All due: {1s} | सर्व बाकी: {1s}
+pay_others | Other ways to pay | भरण्याचे इतर मार्ग

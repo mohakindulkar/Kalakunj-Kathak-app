@@ -119,6 +119,8 @@ data class Payment(
     val status: PayStatus = PayStatus.Confirmed,
     val receipt: Int? = null,
     val reference: String = "",
+    /** The fee of every month paid ahead, as it was on the day. Raising the fee later never reopens them. */
+    val ahead: Map<YearMonth, Int> = emptyMap(),
 )
 
 enum class Mark { Present, Late, Absent }

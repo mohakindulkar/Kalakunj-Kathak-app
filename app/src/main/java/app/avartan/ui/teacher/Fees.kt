@@ -78,6 +78,7 @@ import app.avartan.ui.parts.SoftButton
 import app.avartan.ui.parts.StatePill
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.parts.TabPage
+import app.avartan.ui.student.plans
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
 import java.time.LocalDate
@@ -254,8 +255,7 @@ fun RecordPaymentPage(nav: Nav, studentId: String?) {
             GroupRow(0, 1, s.name, sub = if (a.outstanding > 0) stringResource(R.string.owes, money(a.outstanding), monthList(a.open.map { it.month })) else a.paidThrough?.let { stringResource(R.string.paid_through, monthYear(it)) },
                 leading = { Avatar(s, 46.dp) }, trailing = { if (studentId == null) TextButton({ picked = null }) { Text(stringResource(R.string.change)) } })
             FormLabel(stringResource(R.string.how_much))
-            val options = (1..maxOf(4, a.open.size + 1).coerceAtMost(6)).toList()
-            Chips(options.map { it to pluralStringResource(R.plurals.n_months, it, it) } + (0 to stringResource(R.string.other_amount)), { if (it == 0) other else !other && it == count }, {
+            Chips(plans(a.open.size) + (0 to stringResource(R.string.other_amount)), { if (it == 0) other else !other && it == count }, {
                 if (it == 0) other = true else { other = false; count = it }
             }, Modifier.spot("amount"))
             Spacer(Modifier.height(14.dp))

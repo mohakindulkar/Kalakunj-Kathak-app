@@ -78,6 +78,32 @@ class LedgerTest {
         assertEquals(2500 to listOf(ym("2026-11"), ym("2026-12"), ym("2027-01")), a.quote(3))
     }
 
+    @Test fun `a yearly payment stays paid when the fee goes up`() {
+        val s = student(joined = "2026-12-01")
+        val before = classOf(s)
+        val (amount, months) = Ledger.account(before, s, today).quote(12)
+        assertEquals(12000, amount)
+        assertEquals(ym("2027-11"), months.last())
+        val p = Ledger.lock(before, paid(amount, "2026-12-09"), today)
+        val raised = before.copy(payments = listOf(p), batches = listOf(evening.copy(rates = evening.rates + Rate(ym("2027-03"), 1500))))
+        for (d in listOf("2027-03-20", "2027-11-20")) assertEquals(0, Ledger.account(raised, s, day(d)).outstanding)
+        val after = Ledger.account(raised, s, day("2027-12-20"))
+        assertEquals(1500, after.outstanding)
+        assertEquals(ym("2027-11"), after.paidThrough)
+    }
+
+    @Test fun `every plan costs exactly what it settles`() {
+        val s = student().copy(waived = setOf(ym("2027-02")))
+        val d = classOf(s).copy(batches = listOf(evening.copy(rates = evening.rates + Rate(ym("2027-01"), 1300))))
+        for (n in Ledger.PLANS) {
+            val (amount, months) = Ledger.account(d, s, today).quote(n)
+            assertEquals(n, months.size)
+            val p = Ledger.lock(d, paid(amount, "2026-12-09"), today)
+            assertEquals(months, Ledger.account(d.copy(payments = listOf(p)), s, today).coverage[p.id])
+        }
+        assertEquals(3 * 1000 + 3 * 1300, Ledger.account(d, s, today).quote(6).first)
+    }
+
     @Test fun `the month view adds up`() {
         val d = classOf(student("s1"), student("s2"), student("s3", joined = "2027-01-01"), payments = listOf(paid(3000, "2026-12-01", "s1")))
         val m = Ledger.month(d, ym("2026-12"), today)

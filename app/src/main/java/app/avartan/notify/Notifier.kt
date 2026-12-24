@@ -135,14 +135,18 @@ object Notifier {
 
     private fun feeNotice(context: Context, nudge: Nudge.FeeNudge, title: String, body: String) {
         val whose = nudge.whose?.let { "/${it.id}" }.orEmpty()
-        post(context, nudge.tag, 1, base(context, FEES)
+        val online = (context.applicationContext as? AvartanApp)?.online
+        // Online payments mark themselves, so there is nothing for a parent to come back and say.
+        val marksItself = online != null && online.on() && online.state.value.gateway == "live"
+        val note = base(context, FEES)
             .setSubText(nudge.whose?.first)
             .setContentTitle(title).setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open(context, "pay$whose", 10))
             .addAction(0, context.getString(R.string.pay_now), open(context, "pay$whose", 10))
-            .addAction(0, context.getString(R.string.already_paid), open(context, "claim$whose", 11)))
+        if (!marksItself) note.addAction(0, context.getString(R.string.already_paid), open(context, "claim$whose", 11))
+        post(context, nudge.tag, 1, note)
     }
 
     /** What came through the server while nobody was looking at the app. */

@@ -50,6 +50,7 @@ fun monthList(months: List<YearMonth>): String {
     val year = sorted.last().year
     return when {
         sorted.size == 1 -> monthYear(sorted[0])
+        unbroken && sorted.size > 2 && sorted.first().year != year -> "${monthShort(sorted.first())} ${sorted.first().year} – ${monthShort(sorted.last())} $year"
         unbroken && sorted.size > 2 -> "${monthShort(sorted.first())} – ${monthShort(sorted.last())} $year"
         else -> sorted.joinToString(", ") { monthShort(it) } + " $year"
     }

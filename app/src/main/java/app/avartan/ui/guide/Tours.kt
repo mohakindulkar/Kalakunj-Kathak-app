@@ -63,7 +63,7 @@ object Tours {
     private val exam = Tour("exam", listOf(Step("first", R.string.g_marks, R.string.g_marks_body)))
     private val pay = Tour("pay", listOf(
         Step("count", R.string.g_pay_count, R.string.g_pay_count_body),
-        Step("upi", R.string.g_pay_upi, R.string.g_pay_upi_body),
+        Step("upi", R.string.g_pay_upi, R.string.g_pay_upi_body, or = "online"),
         Step("told", R.string.g_pay_told, R.string.g_pay_told_body),
     ))
     private val teacherSettings = Tour("settings-teacher", listOf(

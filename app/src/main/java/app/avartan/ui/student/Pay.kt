@@ -112,6 +112,7 @@ fun PayPage(nav: Nav, claim: Boolean) {
     var claiming by rememberSaveable { mutableStateOf(claim) }
     var sent by rememberSaveable { mutableStateOf<String?>(null) }
     var showQr by rememberSaveable { mutableStateOf(false) }
+    var others by rememberSaveable { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
     var testing by remember { mutableStateOf<String?>(null) }
     val (amount, months) = a.quote(count)
@@ -171,8 +172,13 @@ fun PayPage(nav: Nav, claim: Boolean) {
             Box(Modifier.spot("count")) { MonthChips(count, a.open.size) { count = it } }
         }
         val gateway = online != null && talk?.gateway != "none"
-        if (gateway) item(key = "online") { PayOnline(online!!, s, amount, note) }
-        item(key = "upi") {
+        if (gateway) item(key = "online") { Column(Modifier.fillMaxWidth().spot("online")) { PayOnline(online!!, s, amount, note) } }
+        // Real online payments mark themselves, so the ways that need someone to check step aside.
+        val more = talk?.gateway != "live" || online == null || others
+        if (!more) item(key = "others") {
+            TextButton({ others = true }, Modifier.fillMaxWidth().padding(top = 20.dp).height(48.dp)) { Text(stringResource(R.string.pay_others)) }
+        }
+        if (more) item(key = "upi") {
             Heading(stringResource(if (gateway) R.string.pay_upi_direct else R.string.pay_upi))
             Column(Modifier.fillMaxWidth().spot("upi")) {
             if (!ready) {
@@ -225,7 +231,7 @@ fun PayPage(nav: Nav, claim: Boolean) {
                 }, onClick = if (on) ({ testing = text }) else null)
             }
         }
-        item(key = "done") {
+        if (more) item(key = "done") {
             Spacer(Modifier.height(24.dp))
             SoftButton(stringResource(R.string.already_paid), { claiming = true }, Modifier.fillMaxWidth().height(54.dp).spot("told"), Sym.TaskAlt)
         }
@@ -249,8 +255,15 @@ fun PayPage(nav: Nav, claim: Boolean) {
 
 @Composable
 private fun MonthChips(count: Int, open: Int, onPick: (Int) -> Unit) {
-    val options = (1..maxOf(3, open + 1).coerceAtMost(6)).toList()
-    Chips(options.map { it to pluralStringResource(R.plurals.n_months, it, it) }, { it == count }, onPick)
+    Chips(plans(open), { it == count }, onPick)
+}
+
+/** How long to pay for. Someone who owes, say, two months also gets exactly those. */
+@Composable
+fun plans(open: Int): List<Pair<Int, String>> {
+    val names = mapOf(1 to R.string.plan_month, 3 to R.string.plan_quarter, 6 to R.string.plan_half, 12 to R.string.plan_year)
+    val owed = if (open > 1 && open !in names) listOf(open to stringResource(R.string.plan_owed, pluralStringResource(R.plurals.n_months, open, open))) else emptyList()
+    return owed + Ledger.PLANS.map { it to stringResource(names.getValue(it)) }
 }
 
 @Composable

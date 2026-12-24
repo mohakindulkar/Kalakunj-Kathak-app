@@ -29,6 +29,8 @@ data class Account(
     /** Which months each confirmed payment went towards. */
     val coverage: Map<String, List<YearMonth>>,
     val monthlyFee: Int,
+    /** The months after those, at the fee each of them will have. */
+    val next: List<MonthDue> = emptyList(),
 ) {
     val open get() = months.filter { it.state == DueState.Due || it.state == DueState.Overdue }
     val oldestOpen get() = open.firstOrNull()
@@ -40,18 +42,25 @@ data class Account(
 
     /** What paying the next [count] unsettled months costs, starting from the oldest. */
     fun quote(count: Int): Pair<Int, List<YearMonth>> {
-        val unsettled = months.filter { it.left > 0 }.toMutableList()
-        var next = (months.lastOrNull()?.month ?: YearMonth.now()).plusMonths(1)
-        while (unsettled.size < count) {
-            unsettled += MonthDue(next, monthlyFee, 0, next.atDay(1), DueState.Upcoming)
-            next = next.plusMonths(1)
-        }
-        val picked = unsettled.take(count)
+        val picked = (months.filter { it.left > 0 } + next).take(count)
         return picked.sumOf { it.left } to picked.map { it.month }
     }
 }
 
 object Ledger {
+    /** Monthly, quarterly, half-yearly and yearly. */
+    val PLANS = listOf(1, 3, 6, 12)
+
+    /** [p] with the fees of the months it pays ahead written into it. Call it when the money is certain. */
+    fun lock(data: ClassData, p: Payment, today: LocalDate): Payment {
+        val s = data.student(p.studentId) ?: return p
+        val sure = p.copy(status = PayStatus.Confirmed, ahead = emptyMap())
+        val a = account(data.copy(payments = data.payments.filter { it.id != p.id } + sure), s, today)
+        val mine = a.coverage[p.id].orEmpty().toSet()
+        val now = YearMonth.from(today)
+        return p.copy(ahead = a.months.filter { it.month in mine && it.month > now && it.left == 0 }.associate { it.month to it.charge })
+    }
+
     fun rateIn(rates: List<Rate>, month: YearMonth): Int? =
         (rates.filter { it.from <= month }.maxByOrNull { it.from } ?: rates.minByOrNull { it.from })?.amount
 
@@ -88,6 +97,8 @@ object Ledger {
             var left = p.amount
             val covered = ArrayList<YearMonth>()
             while (left > 0 && cursor <= horizon) {
+                val agreed = p.ahead[cursor]
+                if (agreed != null && agreed < chargeOf(cursor) && left >= agreed - (paidIn[cursor] ?: 0)) charges[cursor] = agreed
                 val need = chargeOf(cursor) - (paidIn[cursor] ?: 0)
                 if (need <= 0) { cursor = cursor.plusMonths(1); continue }
                 val put = minOf(need, left)
@@ -113,6 +124,9 @@ object Ledger {
             MonthDue(m, charge, paid, dueOn, state)
         }.toList()
 
+        val later = generateSequence(last.plusMonths(1)) { it.plusMonths(1) }.take(24)
+            .map { MonthDue(it, chargeOf(it), 0, dueDate(student, it, dueDay), DueState.Upcoming) }.toList()
+
         return Account(
             months = months,
             outstanding = months.filter { it.state == DueState.Due || it.state == DueState.Overdue }.sumOf { it.left },
@@ -121,6 +135,8 @@ object Ledger {
             claimed = mine.filter { it.status == PayStatus.Claimed }.sumOf { it.amount },
             coverage = coverage,
             monthlyFee = feeFor(student, batch, now),
+            // A month that was let go costs nothing, so it is not one of the months being paid for.
+            next = later.filter { it.charge > 0 }.ifEmpty { later },
         )
     }
 

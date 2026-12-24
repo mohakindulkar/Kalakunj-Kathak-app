@@ -129,7 +129,12 @@ class Repo(private val storage: Storage, private val clock: Clock = Clock.system
         if (_prefs.value.book != Book.Mine || _data.value.room != room) return emptyList()
         val known = _data.value.payments.map { it.id }.toSet()
         var receipt = _data.value.nextReceipt
-        val new = payments.filter { it.id !in known }.distinctBy { it.id }.map { if (it.status == PayStatus.Confirmed) it.copy(receipt = receipt++) else it }
+        var so = _data.value
+        val new = payments.filter { it.id !in known }.distinctBy { it.id }.map { p ->
+            val done = if (p.status == PayStatus.Confirmed) Ledger.lock(so, p.copy(receipt = receipt++), today()) else p
+            so = so.copy(payments = so.payments + done)
+            done
+        }
         if (new.isNotEmpty()) edit { d -> d.copy(payments = d.payments + new, nextReceipt = receipt) }
         return new
     }
@@ -231,7 +236,7 @@ class Repo(private val storage: Storage, private val clock: Clock = Clock.system
     // ---- Money
 
     fun recordPayment(studentId: String, amount: Int, mode: PayMode, date: LocalDate, reference: String): Payment {
-        val p = Payment(id(), studentId, amount, mode, date, PayStatus.Confirmed, _data.value.nextReceipt, reference.trim())
+        val p = Payment(id(), studentId, amount, mode, date, PayStatus.Confirmed, _data.value.nextReceipt, reference.trim()).let { Ledger.lock(_data.value, it, today()) }
         edit { d -> d.copy(payments = d.payments + p, nextReceipt = d.nextReceipt + 1) }
         return p
     }
@@ -245,7 +250,7 @@ class Repo(private val storage: Storage, private val clock: Clock = Clock.system
 
     fun confirm(paymentId: String): Payment? {
         val p = _data.value.payments.firstOrNull { it.id == paymentId && it.status == PayStatus.Claimed } ?: return null
-        val done = p.copy(status = PayStatus.Confirmed, receipt = _data.value.nextReceipt)
+        val done = Ledger.lock(_data.value, p.copy(status = PayStatus.Confirmed, receipt = _data.value.nextReceipt), today())
         edit { d -> d.copy(payments = d.payments.map { if (it.id == paymentId) done else it }, nextReceipt = d.nextReceipt + 1) }
         return done
     }

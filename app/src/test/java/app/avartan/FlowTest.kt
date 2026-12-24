@@ -124,6 +124,16 @@ class FlowTest {
         assertEquals(before - 1, repo.data.value.claims.size)
     }
 
+    @Test fun `a year is paid in one go`() {
+        val repo = sampleRepo(Role.Student)
+        open(repo)
+        tap("Pay now"); tap("Yearly")
+        compose.onNodeWithText("₹18,000").assertIsDisplayed()
+        compose.onNodeWithText("For Dec 2026 – Nov 2027").assertIsDisplayed()
+        tap("Quarterly")
+        compose.onNodeWithText("₹4,500").assertIsDisplayed()
+    }
+
     @Test fun `the gateway rehearsal ends in a receipt marked as a test`() {
         val repo = sampleRepo(Role.Student)
         open(repo)
