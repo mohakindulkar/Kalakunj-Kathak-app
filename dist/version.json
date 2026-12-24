@@ -1,10 +1,9 @@
 {
-  "versionCode": 3,
-  "versionName": "0.1.2",
-  "sizeBytes": 3656261,
+  "versionCode": 4,
+  "versionName": "0.2.0",
+  "sizeBytes": 4014863,
   "changes": [
-    "A short tour that points at every button, with Skip",
-    "Text is readable everywhere in dark mode",
-    "Runs at your screen’s full speed, such as 120 Hz"
+    "The keyboard no longer hides the box you are typing in",
+    "Ready for online payments, which are switched on later"
   ]
 }

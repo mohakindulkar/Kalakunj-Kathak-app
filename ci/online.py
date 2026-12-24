@@ -124,7 +124,10 @@ def student():
     tap("Pay now", scroll=2); time.sleep(1); shot("pay-online")
     # Chrome's own welcome pages are not what is being tested.
     sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
-    tap("Pay ₹", exact=False); time.sleep(8); shot("payment-page")
+    tap("Pay ₹", exact=False); time.sleep(5)
+    # This emulator has two browsers and no favourite, so Android asks.
+    if first("Open with", tries=1): tap("Chrome"); tap("JUST ONCE", must=False)
+    time.sleep(4); shot("payment-page")
     if tap("Pay now", must=False):
         time.sleep(4); shot("paid-page")
         if not tap("Back to Avartan", must=False): sh("input keyevent BACK"); time.sleep(1); start()
