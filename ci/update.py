@@ -1,11 +1,13 @@
 """The update button, for real: installs the previous signed release, lets it find the newest one in
 the repository and install it, and checks the class is still there afterwards."""
-import json, sys, time
+import json, re, sys, time
 from phone import *
 
 old, api = sys.argv[1], int(sys.argv[2])
 want = json.load(open("dist/version.json"))["versionName"]
-def installed(): return sh(f"dumpsys package {PKG} | grep -m1 versionName").strip().split("=")[-1]
+def installed():
+    # Android 8 adds a complaint of its own when the reader stops early.
+    m = re.search(r"versionName=(\S+)", sh(f"dumpsys package {PKG}")); return m[1] if m else None
 
 ready()
 print(adb("install", "-r", old, timeout=180))
