@@ -134,7 +134,7 @@ open class ScreensTest {
     @Test fun invite() = shoot("invite") { InvitePage(nav, "s-8") }
     @Test fun batches() = shoot("batches") { BatchesPage(nav) }
     @Test fun editBatch() = shoot("edit_batch") { EditBatchPage(nav, "b2") }
-    @Test fun newNotice() = shoot("new_notice") { NewNoticePage(nav, "Event") }
+    @Test @Config(qualifiers = TALL) fun newNotice() = shoot("new_notice") { NewNoticePage(nav, "Event") }
     @Test fun newMaterial() = shoot("new_material") { NewMaterialPage(nav) }
     @Test fun exam() = shoot("exam") { ExamPage(nav, "e2") }
     @Test fun scan() = shoot("scan") { ScanPage(nav, "b2", WEDNESDAY.toLocalDate()) }
