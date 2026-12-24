@@ -1,10 +1,9 @@
 {
-  "versionCode": 5,
-  "versionName": "0.3.0",
+  "versionCode": 6,
+  "versionName": "0.3.1",
   "sizeBytes": 4018959,
   "changes": [
-    "Pay monthly, quarterly, for 6 months or for a year",
-    "Months paid in advance stay paid, even if the fee goes up",
-    "Payment notifications are harder to lose"
+    "Say how many students a batch has and see what it brings in each month",
+    "Pay monthly, quarterly, for 6 months or for a year"
   ]
 }

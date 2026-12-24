@@ -13,6 +13,7 @@ Kendra. An avartan is one full cycle of a taal.
 ## What it does
 
 **Teacher portal** (green)
+- Batches: days, time, fee and number of students, with the monthly total worked out
 - Today: the next class, attendance not taken yet, this month's fees, students who have stopped coming
 - Fees: who has paid and who hasn't, reminders over WhatsApp, receipts as PDF
 - Attendance: tap only who is missing, or scan passes at the door
