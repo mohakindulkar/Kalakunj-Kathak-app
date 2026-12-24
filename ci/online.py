@@ -10,6 +10,7 @@ from phone import *
 apk, api, part = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 FILES = f"/data/data/{PKG}/files/class"
 SYNC_JOB = 71
+SOAK = 15  # How often to repeat the claim first, when hunting something that rarely happens.
 
 def partner(*a):
     r = subprocess.run(["node", "server/test/partner.js", *a], capture_output=True, text=True, timeout=40)
@@ -54,6 +55,16 @@ def unfold(words):
     if n is None or not arrows: return
     x, y = middle(min(arrows, key=lambda a: abs(middle(a)[1] - middle(n)[1]))); sh(f"input tap {x} {y}"); time.sleep(1.2)
 
+def evidence(reference):
+    """When a claim did not show up: how far did it get?"""
+    d, o = pull("class.json"), sh(f"ls {FILES}; cat {FILES}/online*.json")
+    print("in the register:", [p for p in d["payments"] if p.get("reference") == reference])
+    print("on the server:", partner("events", d["room"])[:1500])
+    print("the phone's notes:", o[-900:])
+    print("process:", sh(f"pidof {PKG}").strip(), "allowed:", re.findall(r"POST_NOTIFICATIONS.*", sh(f"dumpsys package {PKG}"))[:3])
+    print(sh(f"dumpsys jobscheduler {PKG}")[-2500:])
+    print(sh(f"logcat -d -v time | grep -i 'avartan\\|JobScheduler\\|NotificationService\\|lowmemory\\|lmkd' | tail -60"))
+
 def fresh(role):
     """Installs the app and takes its sample class to make a real one of."""
     sh(f"pm clear {PKG}"); time.sleep(1)
@@ -78,9 +89,13 @@ def teacher():
     got = wait("the class reaches the server", lambda: "institute" in partner("look", who))
     shot("teacher-home"); sh("input keyevent HOME"); time.sleep(1)
 
+    for n in range(SOAK):
+        start(); sh("input keyevent HOME"); time.sleep(n % 4 * .5)
+        partner("claim", who, str(100 + n), f"SOAK {n}"); background_sync()
+        if not wait(f"soak {n}", lambda: f"{s['name']} says they paid ₹{100 + n}" in notes(), 15): evidence(f"SOAK {n}")
     partner("claim", who, "1500", "UTR 42")
     background_sync()
-    wait("a notification that they say they paid", lambda: f"{s['name']} says they paid ₹1,500" in notes())
+    if not wait("a notification that they say they paid", lambda: f"{s['name']} says they paid ₹1,500" in notes()): evidence("UTR 42")
     shade("says-paid")
     if first("Money came in", "MONEY CAME IN") is None: unfold(f"{s['name']} says they paid"); shot("unfolded")
     if tap("MONEY CAME IN" if api < 28 and find("MONEY CAME IN", tries=1) is not None else "Money came in"):
