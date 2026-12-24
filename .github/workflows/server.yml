@@ -1,0 +1,45 @@
+name: Server
+
+# Puts the server online or brings it up to date. Only ever by hand: Actions, Server, Run workflow.
+# server/README.md says which keys it needs and where they go.
+
+on:
+  workflow_dispatch:
+
+concurrency: server
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Put the server online
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm ci
+        working-directory: server
+      - run: npm test
+        working-directory: server
+      - name: Put it online
+        working-directory: server
+        run: node deploy.js
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
+      - name: Remember its address
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server/address.txt
+          git diff --cached --quiet && exit 0
+          git commit -qm "The server's address"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 3)); done
+          exit 1

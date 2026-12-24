@@ -16,24 +16,35 @@ val AppJson = Json {
 }
 
 /**
- * One student's slice of the class, handed from the teacher's phone to the student's as a QR code
- * or a pasted message. It is how the two portals talk until there is a server between them.
+ * One student's slice of the class, handed from the teacher's phone to the student's: as a QR code
+ * or a pasted message, or locked in a letter through the server (see net/Online.kt).
  */
 @Serializable
-data class ClassPass(val v: Int = 1, val sentAt: Long, val data: ClassData)
+data class ClassPass(
+    val v: Int = 1,
+    val sentAt: Long,
+    val data: ClassData,
+    /** Online payments up to this moment (by the server's clock) are already in [data], or were taken out on purpose. */
+    val heard: Long = 0,
+)
 
 object Passes {
     private const val PREFIX = "AVARTAN1."
 
     /** [compact] keeps only what fits a QR code that a phone camera can still read. */
-    fun build(data: ClassData, studentId: String, now: Long, compact: Boolean): ClassPass? {
+    fun build(data: ClassData, studentId: String, now: Long, compact: Boolean): ClassPass? =
+        slice(data, studentId, compact)?.let { ClassPass(sentAt = now, data = it) }
+
+    fun slice(data: ClassData, studentId: String, compact: Boolean = false): ClassData? {
         val s = data.student(studentId) ?: return null
         val pays = data.payments.filter { it.studentId == s.id && it.status == PayStatus.Confirmed }
-        val slice = ClassData(
+        // So their phone learns that a payment they told us about was not found.
+        val not = data.payments.filter { it.studentId == s.id && it.status == PayStatus.Rejected }.takeLast(5)
+        return ClassData(
             institute = data.institute?.let { if (compact) it.copy(about = "") else it },
             batches = listOfNotNull(data.batchOf(s)),
             students = listOf(s.copy(notes = "")),
-            payments = if (compact) squash(pays) else pays,
+            payments = if (compact) squash(pays) else pays + not,
             sessions = if (compact) emptyList() else data.sessions
                 .filter { it.batchId == s.batchId && (it.cancelled || s.id in it.marks) }
                 .sortedByDescending { it.date }.take(40)
@@ -45,7 +56,6 @@ object Passes {
                 it.copy(marks = it.marks.filterKeys { k -> k == s.id }, remarks = it.remarks.filterKeys { k -> k == s.id })
             },
         )
-        return ClassPass(sentAt = now, data = slice)
     }
 
     /** Keeps the last three receipts whole and folds older money into one line, so totals still add up. */
@@ -113,7 +123,7 @@ object Passes {
         val others = mine.students.filter { it.id != student.id }
         val theirs = others.map { it.id }.toSet()
         val keep = mine.payments.filter { p ->
-            p.studentId in theirs || (p.studentId == student.id && p.status == PayStatus.Claimed && incoming.payments.none { it.amount == p.amount && it.date >= p.date })
+            p.studentId in theirs || (p.studentId == student.id && p.status == PayStatus.Claimed && incoming.payments.none { it.id == p.id || (it.status == PayStatus.Confirmed && it.amount == p.amount && it.date >= p.date) })
         }
         val read = mine.notices.associate { it.id to it.readBy }
         val sessions = mine.sessions.associateBy { it.batchId to it.date }

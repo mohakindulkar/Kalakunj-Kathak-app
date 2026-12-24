@@ -25,9 +25,12 @@ import app.avartan.data.Reminders
 import app.avartan.data.Repo
 import app.avartan.data.Slot
 import app.avartan.data.feeTag
+import app.avartan.net.News
 import app.avartan.ui.clockTime
+import app.avartan.ui.label
 import app.avartan.ui.money
 import app.avartan.ui.monthName
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -37,6 +40,7 @@ object Notifier {
     const val NOTICES = "notices"
     const val CLASSES = "classes"
     const val LIVE = "live"
+    const val MONEY = "money"
     private const val LIVE_ID = 77
 
     fun channels(context: Context) {
@@ -46,6 +50,7 @@ object Notifier {
         nm.createNotificationChannelsCompat(
             listOf(
                 channel(NOTICES, NotificationManagerCompat.IMPORTANCE_HIGH, R.string.channel_notices, R.string.channel_notices_about),
+                channel(MONEY, NotificationManagerCompat.IMPORTANCE_HIGH, R.string.channel_money, R.string.channel_money_about),
                 channel(FEES, NotificationManagerCompat.IMPORTANCE_DEFAULT, R.string.channel_fees, R.string.channel_fees_about),
                 channel(CLASSES, NotificationManagerCompat.IMPORTANCE_DEFAULT, R.string.channel_classes, R.string.channel_classes_about),
                 channel(LIVE, NotificationManagerCompat.IMPORTANCE_LOW, R.string.channel_live, R.string.channel_live_about),
@@ -140,6 +145,48 @@ object Notifier {
             .addAction(0, context.getString(R.string.already_paid), open(context, "claim$whose", 11)))
     }
 
+    /** What came through the server while nobody was looking at the app. */
+    fun news(context: Context, news: News) {
+        val s = news.student
+        when (news) {
+            is News.Claim -> {
+                val p = news.payment
+                val body = context.getString(R.string.n_claim_body, context.getString(p.mode.label)) + if (p.reference.isBlank()) "" else "\n" + context.getString(R.string.ref_x, p.reference)
+                val yes = PendingIntent.getBroadcast(
+                    context, p.id.hashCode(),
+                    Intent(context, ActionReceiver::class.java).setAction(ActionReceiver.CONFIRM).putExtra(ActionReceiver.PAYMENT, p.id),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+                post(context, "money-${p.id}", 6, base(context, MONEY)
+                    .setContentTitle(context.getString(R.string.n_claim, s.name, money(p.amount))).setContentText(body)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                    .setContentIntent(open(context, "fees", 40))
+                    // Money is written down only by someone who can unlock the phone.
+                    .addAction(NotificationCompat.Action.Builder(0, context.getString(R.string.got_it), yes).setAuthenticationRequired(true).build())
+                    .addAction(0, context.getString(R.string.n_claim_look), open(context, "fees", 40)))
+            }
+            is News.Paid -> post(context, "money-${news.payment.id}", 6, base(context, MONEY)
+                .setContentTitle(context.getString(R.string.n_paid, s.name, money(news.payment.amount)))
+                .setContentText(if (news.test) context.getString(R.string.n_paid_test) else context.getString(R.string.n_paid_body, news.payment.receipt ?: 0))
+                .setContentIntent(open(context, "fees", 40)))
+            is News.Received -> {
+                feeSent(context, s.id)
+                post(context, "money-${news.payment.id}", 6, base(context, FEES)
+                    .setContentTitle(context.getString(R.string.n_received, money(news.payment.amount)))
+                    .setContentText(context.getString(R.string.n_received_body, s.first))
+                    .setContentIntent(open(context, "fees", 40)))
+            }
+            is News.NotFound -> {
+                val body = context.getString(R.string.n_not_found_body, s.first)
+                post(context, "money-${news.payment.id}", 6, base(context, FEES)
+                    .setContentTitle(context.getString(R.string.n_not_found, money(news.payment.amount))).setContentText(body)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                    .setContentIntent(open(context, "pay/${s.id}", 10)))
+            }
+            is News.Posted -> notice(context, news.notice)
+        }
+    }
+
     /** Money has been sent, so today's reminder can go. */
     fun feeSent(context: Context, studentId: String) = listOf(null, studentId).forEach { clear(context, feeTag(it), 1) }
 
@@ -212,12 +259,20 @@ object Alarms {
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val repo = (context.applicationContext as AvartanApp).repo
+        val app = context.applicationContext as AvartanApp
         Notifier.channels(context)
         // Also after a restart, an update or a clock change: alarms are gone by then, and the one that
         // should have rung while the phone was off still gets said.
-        Alarms.catchUp(context, repo)
-        Alarms.schedule(context, repo)
+        fun say() {
+            Alarms.catchUp(context, app.repo)
+            Alarms.schedule(context, app.repo)
+        }
+        if (!app.online.on()) return say()
+        // Nobody should be asked for a fee the teacher took this morning, so look first. Not for long.
+        val done = goAsync()
+        app.scope.launch {
+            try { app.online.syncWithin(6_000); say() } finally { done.finish() }
+        }
     }
 
     companion object { const val TICK = "app.avartan.TICK" }
@@ -225,8 +280,17 @@ class AlarmReceiver : BroadcastReceiver() {
 
 class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ALL_HERE) return
         val repo = (context.applicationContext as AvartanApp).repo
+        if (intent.action == CONFIRM) {
+            val id = intent.getStringExtra(PAYMENT) ?: return
+            repo.confirm(id)
+            Notifier.clear(context, "money-$id", 6)
+            val app = context.applicationContext as AvartanApp
+            // The family is waiting for this, and Android may put the app back to sleep any moment.
+            if (app.online.on()) goAsync().let { done -> app.scope.launch { try { app.online.syncWithin(8_000) } finally { done.finish() } } }
+            return
+        }
+        if (intent.action != ALL_HERE) return
         val batch = intent.getStringExtra(BATCH) ?: return
         val date = intent.getStringExtra(DATE)?.let(java.time.LocalDate::parse) ?: return
         val d = repo.data.value
@@ -240,6 +304,8 @@ class ActionReceiver : BroadcastReceiver() {
 
     companion object {
         const val ALL_HERE = "app.avartan.ALL_HERE"
+        const val CONFIRM = "app.avartan.CONFIRM"
+        const val PAYMENT = "payment"
         const val BATCH = "batch"
         const val DATE = "date"
     }

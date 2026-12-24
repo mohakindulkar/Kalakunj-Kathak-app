@@ -77,10 +77,10 @@ import androidx.compose.ui.unit.dp
 import app.avartan.R
 import app.avartan.ui.parts.LocalStill
 import app.avartan.ui.parts.PageBeads
-import kotlinx.coroutines.delay
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /** Something on screen a tip can point at. A pinned one, like a tab, never scrolls. */
 class Spot(val pinned: Boolean) { var at: LayoutCoordinates? = null }
@@ -202,7 +202,8 @@ fun GuideOverlay(guide: Guide, tour: Tour, onTab: (String) -> Unit, onEnd: (Guid
             else onEnd(if (shown < 0) GuideEnd.Nothing else GuideEnd.Done)
             return@LaunchedEffect
         }
-        spot?.let { guide.reveal(it, top, bottom - px(96), still) { whole(it) } }
+        // The home pages also have a round button floating above the tabs.
+        spot?.let { guide.reveal(it, top, bottom - px(if (step.tab != null) 180 else 96), still) { whole(it) } }
         while (true) {
             // Rows load and pages settle, so keep up with it for as long as it is on show.
             if (spot != null && spot.at?.isAttached != true) spot = guide.find(step)

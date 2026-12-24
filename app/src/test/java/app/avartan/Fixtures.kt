@@ -14,6 +14,11 @@ import app.avartan.data.Role
 import app.avartan.data.Sample
 import app.avartan.data.Storage
 import app.avartan.data.Student
+import app.avartan.net.Online
+import app.avartan.net.OnlineState
+import app.avartan.net.Server
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -52,3 +57,15 @@ fun classOf(vararg s: Student, payments: List<Payment> = emptyList()) =
 
 fun sampleRepo(role: Role, at: LocalDateTime = WEDNESDAY) =
     Repo(MemoryStorage(Sample.build(at), Prefs(role = role, studentId = Sample.STUDENT, book = Book.Sample, askedNotifications = true, tips = false)), TestClock(at))
+
+/** The sample class as if it were somebody's own, on a phone whose last talk with the server left [state]. The server itself is out of reach. */
+fun phone(role: Role, state: OnlineState, at: LocalDateTime = WEDNESDAY): Pair<Repo, Online> {
+    val book = if (role == Role.Teacher) Book.Mine else Book.Joined
+    val sample = Sample.build(at).let { it.copy(institute = it.institute!!.copy(sample = false, upiId = "example@upi")) }
+    val storage = object : Storage by MemoryStorage(sample, Prefs(role = role, studentId = Sample.STUDENT, book = book, askedNotifications = true, tips = false)) {
+        override fun loadOnline(book: Book) = state
+        override fun saveOnline(book: Book, state: OnlineState) {}
+    }
+    val repo = Repo(storage, TestClock(at))
+    return repo to Online(repo, storage, Server("http://127.0.0.1:9", "test"), CoroutineScope(Dispatchers.Default)) { }
+}

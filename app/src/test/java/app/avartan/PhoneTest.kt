@@ -3,8 +3,8 @@ package app.avartan
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
-import android.hardware.display.DisplayManager
 import android.content.Intent
+import android.hardware.display.DisplayManager
 import androidx.test.core.app.ApplicationProvider
 import app.avartan.data.AppJson
 import app.avartan.data.Book
@@ -12,11 +12,14 @@ import app.avartan.data.FileStorage
 import app.avartan.data.Ledger
 import app.avartan.data.Mark
 import app.avartan.data.Nudge
+import app.avartan.data.PayMode
 import app.avartan.data.PayStatus
+import app.avartan.data.Payment
 import app.avartan.data.Prefs
 import app.avartan.data.Role
 import app.avartan.data.Sample
 import app.avartan.data.Slot
+import app.avartan.net.News
 import app.avartan.notify.ActionReceiver
 import app.avartan.notify.Notifier
 import app.avartan.update.Release
@@ -26,10 +29,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.shadows.ShadowDisplayManager
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDisplayManager
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -76,6 +79,60 @@ class PhoneTest {
         Notifier.live(ctx, Slot(batch, date, repo.data.value.session("b2", date)), all.size, WEDNESDAY.plusMinutes(25))
         assertEquals(listOf("Praveshika"), titles())
         assertTrue(shadowOf(nm).allNotifications.single().extras.getCharSequence("android.text").toString().startsWith("${all.size - 1} of ${all.size} here"))
+    }
+
+    @Test fun `what comes through the server is told in one line`() {
+        allow()
+        val d = Sample.build(WEDNESDAY)
+        val s = d.student(Sample.STUDENT)!!
+        val p = Payment("x", s.id, 1500, PayMode.Upi, WEDNESDAY.toLocalDate(), PayStatus.Claimed, reference = "UTR 42")
+        val done = p.copy(status = PayStatus.Confirmed, receipt = 91)
+        listOf(
+            News.Claim(s, p) to ("Aarohi Kulkarni says they paid ₹1,500" to "UPI. Check your bank, then confirm.\nRef UTR 42"),
+            News.Paid(s, done.copy(mode = PayMode.Online), test = false) to ("Aarohi Kulkarni paid ₹1,500" to "Paid online, and marked for you. Receipt 91."),
+            News.Paid(s, done.copy(mode = PayMode.Online), test = true) to ("Aarohi Kulkarni paid ₹1,500" to "A test payment. No real money moved."),
+            News.Received(s, done) to ("₹1,500 received" to "Written down for Aarohi. Tap to see the receipt."),
+            News.NotFound(s, p) to ("₹1,500 not found yet" to "Aarohi’s teacher could not find this payment. Check with them, then tell them again."),
+        ).forEach { (news, said) ->
+            nm.cancelAll()
+            Notifier.news(ctx, news)
+            assertEquals(listOf(said.first), titles())
+            assertEquals(said.second, shadowOf(nm).allNotifications.single().extras.getCharSequence("android.text").toString())
+        }
+        nm.cancelAll()
+        Notifier.news(ctx, News.Posted(s, d.notices.first()))
+        assertEquals(listOf(d.notices.first().title), titles())
+    }
+
+    @Test fun `money came in can be answered from the notification`() {
+        allow()
+        val repo = (ctx as AvartanApp).repo
+        repo.restore(classOf(student(), payments = listOf(paid(1000, "2026-12-09", receipt = 0, status = PayStatus.Claimed))))
+        val p = repo.data.value.claims.single()
+        Notifier.news(ctx, News.Claim(repo.data.value.students.single(), p))
+        val button = shadowOf(nm).allNotifications.single().actions.first()
+        assertEquals("Money came in", button.title.toString())
+        assertTrue("only for someone who can unlock the phone", button.isAuthenticationRequired)
+        ActionReceiver().onReceive(ctx, shadowOf(button.actionIntent).savedIntent)
+        assertEquals(PayStatus.Confirmed, repo.data.value.payments.single().status)
+        assertEquals(1, repo.data.value.payments.single().receipt)
+        assertTrue(titles().isEmpty())
+    }
+
+    @Test fun `the payment page leads back to the app`() {
+        Robolectric.buildActivity(app.avartan.net.PaidActivity::class.java).create().get().let { a ->
+            assertEquals(MainActivity::class.java.name, shadowOf(a).nextStartedActivity.component!!.className)
+            assertTrue(a.isFinishing)
+        }
+    }
+
+    @Test fun `with no server nothing is scheduled`() {
+        assertEquals("", BuildConfig.SERVER)
+        assertEquals(emptyList<Any>(), ctx.getSystemService(android.app.job.JobScheduler::class.java).allPendingJobs)
+        app.avartan.net.SyncJob.plan(ctx, true); app.avartan.net.SyncJob.soon(ctx); app.avartan.net.SyncJob.soon(ctx)
+        assertEquals(2, ctx.getSystemService(android.app.job.JobScheduler::class.java).allPendingJobs.size)
+        app.avartan.net.SyncJob.plan(ctx, false)
+        assertEquals(0, ctx.getSystemService(android.app.job.JobScheduler::class.java).allPendingJobs.size)
     }
 
     @Test fun `leaving a class takes its notifications along`() {

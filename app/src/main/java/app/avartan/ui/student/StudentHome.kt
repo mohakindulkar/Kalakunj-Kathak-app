@@ -1,10 +1,7 @@
 package app.avartan.ui.student
 
-import androidx.compose.foundation.layout.Box
-import app.avartan.ui.guide.spot
-import app.avartan.ui.theme.onHero
-import app.avartan.ui.theme.hero
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +46,7 @@ import app.avartan.data.Role
 import app.avartan.data.Shelf
 import app.avartan.data.Slot
 import app.avartan.data.Student
+import app.avartan.net.Online
 import app.avartan.ui.LocalRepo
 import app.avartan.ui.Nav
 import app.avartan.ui.Route
@@ -56,6 +55,7 @@ import app.avartan.ui.classData
 import app.avartan.ui.clockTime
 import app.avartan.ui.dayFull
 import app.avartan.ui.dayLabel
+import app.avartan.ui.guide.spot
 import app.avartan.ui.label
 import app.avartan.ui.mediumDate
 import app.avartan.ui.money
@@ -69,12 +69,13 @@ import app.avartan.ui.parts.Heading
 import app.avartan.ui.parts.MainButton
 import app.avartan.ui.parts.Pill
 import app.avartan.ui.parts.SoftButton
-import app.avartan.ui.parts.SpringCard
 import app.avartan.ui.parts.SymTile
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.parts.TabPage
 import app.avartan.ui.parts.TabShell
 import app.avartan.ui.parts.TabSpec
+import app.avartan.ui.settings.lastTalk
+import app.avartan.ui.settings.online
 import app.avartan.ui.teacher.AttendanceSummary
 import app.avartan.ui.teacher.FeeSummary
 import app.avartan.ui.teacher.MonthGrid
@@ -87,7 +88,10 @@ import app.avartan.ui.teacher.shelf
 import app.avartan.ui.teacher.whenText
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
+import app.avartan.ui.theme.hero
+import app.avartan.ui.theme.onHero
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -168,6 +172,15 @@ private fun HomeTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a
 private fun SyncNote(nav: Nav, data: ClassData, s: Student, today: LocalDate) {
     val at = Instant.ofEpochMilli(data.passes[s.id] ?: 0).atZone(ZoneId.systemDefault())
     val said = "${LocalContext.current.dayLabel(at.toLocalDate(), today)}, ${clockTime(at.toLocalTime())}"
+    val online = online()
+    val talk = online?.state?.collectAsState()?.value
+    // The teacher's phone writes to this one by itself, so there is nothing to ask for.
+    if (online != null && talk != null && talk.topics.isNotEmpty()) {
+        val away = online.reach.collectAsState().value == Online.Reach.Away
+        val scope = rememberCoroutineScope()
+        val then = lastTalk(talk, LocalRepo.current)
+        return Strip(if (away) Sym.CloudOff else Sym.CheckCircle, stringResource(if (away) R.string.sync_away else R.string.sync_fine, then), MaterialTheme.colorScheme.surfaceContainer) { scope.launch { online.sync() } }
+    }
     Strip(Sym.Refresh, stringResource(R.string.last_update, said), MaterialTheme.colorScheme.surfaceContainer) { nav.go(Route.Join) }
 }
 

@@ -1,8 +1,5 @@
 package app.avartan.ui.student
 
-import app.avartan.ui.guide.spot
-import app.avartan.ui.theme.onHero
-import app.avartan.ui.theme.hero
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,6 +27,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +40,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -53,6 +54,7 @@ import app.avartan.data.Institute
 import app.avartan.data.Ledger
 import app.avartan.data.PayMode
 import app.avartan.data.Student
+import app.avartan.net.Online
 import app.avartan.notify.Notifier
 import app.avartan.pay.GatewayResult
 import app.avartan.pay.Gateways
@@ -67,6 +69,7 @@ import app.avartan.ui.Nav
 import app.avartan.ui.Route
 import app.avartan.ui.Send
 import app.avartan.ui.classData
+import app.avartan.ui.guide.spot
 import app.avartan.ui.label
 import app.avartan.ui.money
 import app.avartan.ui.monthList
@@ -84,7 +87,10 @@ import app.avartan.ui.parts.Segments
 import app.avartan.ui.parts.SoftButton
 import app.avartan.ui.parts.SymTile
 import app.avartan.ui.parts.Symbol
+import app.avartan.ui.settings.online
 import app.avartan.ui.theme.Sym
+import app.avartan.ui.theme.hero
+import app.avartan.ui.theme.onHero
 import kotlinx.coroutines.launch
 
 /**
@@ -98,6 +104,7 @@ fun PayPage(nav: Nav, claim: Boolean) {
     val data = classData()
     val snack = LocalSnack.current
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     val s = me() ?: return Gone(nav)
     val i = data.institute ?: return Gone(nav)
     val a = remember(data, s.id) { Ledger.account(data, s, repo.today()) }
@@ -110,6 +117,8 @@ fun PayPage(nav: Nav, claim: Boolean) {
     val (amount, months) = a.quote(count)
     val teacher = i.teacher.substringBefore(' ')
     val note = "${s.code} ${monthList(months)}"
+    val online = online()
+    val talk = online?.state?.collectAsState()?.value
     fun tell(mode: PayMode, reference: String) {
         sent = repo.claim(s.id, amount, mode, reference).id
         Notifier.feeSent(ctx, s.id)
@@ -119,6 +128,20 @@ fun PayPage(nav: Nav, claim: Boolean) {
         val p = data.payments.firstOrNull { it.id == id }
         return Told(nav, i, s, p?.amount ?: amount, p?.reference.orEmpty())
     }
+    // A payment page opened from here. It leads to its receipt whoever hears of it first: this page
+    // asking, a notification, or the regular look at the server.
+    val paying = talk?.order?.takeIf { it.studentId == s.id }
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(paying?.order) { if (paying != null) opened = paying.order }
+    val arrived = opened?.takeIf { id -> data.payments.any { it.id == id } }
+    LaunchedEffect(arrived) {
+        if (arrived == null) return@LaunchedEffect
+        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+        if (paying != null) online?.forget(paying)
+        nav.swap(Route.Receipt(arrived))
+    }
+    if (arrived != null) return
+    if (online != null && paying != null) return Paying(nav, online, paying)
     if (claiming) return ClaimForm(teacher, amount, monthList(months), count, a.open.size, { count = it }, { if (claim) nav.back() else claiming = false }) { mode, ref ->
         tell(mode, ref)
     }
@@ -147,8 +170,10 @@ fun PayPage(nav: Nav, claim: Boolean) {
             Spacer(Modifier.height(14.dp))
             Box(Modifier.spot("count")) { MonthChips(count, a.open.size) { count = it } }
         }
+        val gateway = online != null && talk?.gateway != "none"
+        if (gateway) item(key = "online") { PayOnline(online!!, s, amount, note) }
         item(key = "upi") {
-            Heading(stringResource(R.string.pay_upi))
+            Heading(stringResource(if (gateway) R.string.pay_upi_direct else R.string.pay_upi))
             Column(Modifier.fillMaxWidth().spot("upi")) {
             if (!ready) {
                 GroupRow(0, 1, stringResource(R.string.upi_missing), sub = stringResource(if (i.sample) R.string.upi_missing_sample else R.string.upi_missing_body, teacher), leading = { SymTile(Sym.AccountBalance) })
@@ -184,7 +209,7 @@ fun PayPage(nav: Nav, claim: Boolean) {
             }
             }
         }
-        item(key = "gateway") {
+        if (!gateway) item(key = "gateway") {
             Heading(stringResource(R.string.other_ways))
             val gate = remember(i) { Gateways.forInstitute(i) }
             val ways = listOf(R.string.way_card to Sym.CreditCard, R.string.way_bank to Sym.AccountBalance, R.string.way_wallet to Sym.AccountBalanceWallet)
@@ -250,15 +275,21 @@ private fun ClaimForm(teacher: String, amount: Int, months: String, count: Int, 
     }
 }
 
-/** The claim is on this phone. WhatsApp carries it to the teacher until the two phones share a server. */
+/** The claim is on this phone. The server takes it to the teacher, or else a WhatsApp message does. */
 @Composable
 private fun Told(nav: Nav, i: Institute, s: Student, amount: Int, ref: String) {
     val ctx = LocalContext.current
     val teacher = i.teacher.substringBefore(' ')
     val message = stringResource(R.string.claim_message, money(amount), s.name) + if (ref.isNotBlank()) "\n" + stringResource(R.string.ref_x, ref) else ""
+    val online = online()
+    val sent = online?.state?.collectAsState()?.value?.topics?.isNotEmpty() == true
+    val away = online?.reach?.collectAsState()?.value == Online.Reach.Away
     Page("", nav::back, bottom = {
-        MainButton(stringResource(R.string.send_whatsapp), { Send.message(ctx, i.phone, message) }, sym = Sym.Chat)
-        TextButton(nav::back, Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.done)) }
+        if (sent) MainButton(stringResource(R.string.done), nav::back, sym = Sym.Check)
+        else {
+            MainButton(stringResource(R.string.send_whatsapp), { Send.message(ctx, i.phone, message) }, sym = Sym.Chat)
+            TextButton(nav::back, Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.done)) }
+        }
     }) {
         item {
             Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -266,7 +297,7 @@ private fun Told(nav: Nav, i: Institute, s: Student, amount: Int, ref: String) {
                 Spacer(Modifier.height(24.dp))
                 Text(stringResource(R.string.told_title, money(amount)), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.told_body, teacher), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                Text(stringResource(if (!sent) R.string.told_body else if (away) R.string.told_later else R.string.told_sent, teacher), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
     }

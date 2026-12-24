@@ -38,21 +38,29 @@ English and Marathi, light and dark.
 
 ## How payments work
 
-A payment goes from the student's UPI app straight to the teacher's UPI ID. There is no company in
-between, so nothing is charged and nothing needs setting up beyond the UPI ID. It also means nobody
-tells the app that the money arrived. The student's payment waits as *to confirm* until the teacher
-has seen it in the bank.
+**Straight to the teacher by UPI.** The money goes from the family's UPI app to the teacher's UPI
+ID. There is no company in between, so nothing is charged. It also means nobody tells the app that
+the money arrived, so the payment waits as *to confirm* until the teacher has seen it in the bank.
 
-Cards, netbanking and wallets need a payment gateway such as Razorpay. The screens are there and can
-be tried in the sample class, where no money moves. `PaymentGateway.kt` lists what connecting a real
-one takes. The secret key must live on a server and never in this app.
+**Online, through the teacher's own Razorpay account.** UPI, cards, netbanking and wallets. The
+server asks Razorpay whether the money came, so the payment marks itself paid on both phones and the
+receipt is made without anybody confirming. Razorpay keeps about 2% plus GST and pays the rest into
+the teacher's bank account. This needs the server below.
+
+Either way, a family that has not paid gets a reminder every day until it has.
 
 ## How the two phones talk
 
-There is no server yet. A student joins by scanning a QR code or pasting a WhatsApp message from the
-teacher. It holds only that student's fees, attendance and notices, and sending it again brings the
-student's phone up to date. Brothers and sisters can share a phone. To make updates instant, put a server (Firebase, for example) behind
-`Repo`. `ClassPass` is already the shape of what a student may see.
+A student joins once, by scanning a QR code or pasting a WhatsApp message from the teacher. That
+invite holds only their own fees, attendance and notices, and a secret that only the two phones share.
+Brothers and sisters can share a phone.
+
+After that a small server carries the news both ways: payments, receipts, notices and cancelled
+classes. Everything personal is locked with the invite's secret before it leaves a phone, so the
+server cannot read it. `server/README.md` has the whole story and how to put it online, for free.
+
+The server is optional. While `server/address.txt` is empty the app works without one: updates are
+sent on WhatsApp, and sending the invite again brings a student's phone up to date.
 
 ## Building
 
@@ -63,7 +71,7 @@ student's phone up to date. Brothers and sisters can share a phone. To make upda
 
 - Text lives in `ci/strings.txt` (key, English, Marathi). `python3 ci/strings.py` writes the resources.
 - `python3 ci/icons.py` draws the launcher icon and the splash.
-- `[screens]`, `[device]`, `[update]` or `[apk]` in a commit message asks CI for more. See `.github/workflows/build.yml`.
+- `[screens]`, `[device]`, `[online]`, `[update]` or `[apk]` in a commit message asks CI for more. See `.github/workflows/build.yml`.
 
 ### Releasing
 

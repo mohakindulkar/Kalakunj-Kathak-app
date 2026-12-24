@@ -1,5 +1,7 @@
 package app.avartan.data
 
+import app.avartan.net.OnlineState
+import app.avartan.net.Seal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +18,8 @@ interface Storage {
     fun loadPrefs(): Prefs
     fun saveData(book: Book, data: ClassData)
     fun savePrefs(prefs: Prefs)
+    fun loadOnline(book: Book): OnlineState = OnlineState()
+    fun saveOnline(book: Book, state: OnlineState) {}
 }
 
 /** The one place class data changes. Every screen reads [data]; every action goes through here. */
@@ -106,6 +110,46 @@ class Repo(private val storage: Storage, private val clock: Clock = Clock.system
 
     /** The one thing that does replace a teacher's register, after asking. */
     fun restore(data: ClassData) = open(Book.Mine, Role.Teacher) { data.copy(institute = data.institute?.copy(sample = false)) }
+
+    // ---- What comes through the server
+
+    /** The class's own token, made the first time it is wanted. Null when the open book is not a teacher's. */
+    @Synchronized
+    fun room(): String? {
+        val d = _data.value
+        if (_prefs.value.book != Book.Mine || d.institute == null) return null
+        if (d.room.isEmpty()) edit { it.copy(room = Seal.newToken()) }
+        return _data.value.room
+    }
+
+    /** Adds payments families made or told of, giving receipts to the ones that are certain. Returns what was new. */
+    @Synchronized
+    fun take(room: String, payments: List<Payment>): List<Payment> {
+        // The teacher may have turned to another book while the answer was on its way.
+        if (_prefs.value.book != Book.Mine || _data.value.room != room) return emptyList()
+        val known = _data.value.payments.map { it.id }.toSet()
+        var receipt = _data.value.nextReceipt
+        val new = payments.filter { it.id !in known }.distinctBy { it.id }.map { if (it.status == PayStatus.Confirmed) it.copy(receipt = receipt++) else it }
+        if (new.isNotEmpty()) edit { d -> d.copy(payments = d.payments + new, nextReceipt = receipt) }
+        return new
+    }
+
+    /**
+     * Brings one student on a family's phone up to date: a newer [pass] if there is one, and online
+     * payments that went through [early], before the teacher's phone wrote them down. Returns the
+     * register as it was, or null if this phone has left the class meanwhile.
+     */
+    @Synchronized
+    fun refresh(studentId: String, pass: ClassPass?, early: List<Payment>): ClassData? {
+        val before = _data.value
+        if (_prefs.value.book != Book.Joined || before.student(studentId) == null) return null
+        edit { d ->
+            val next = if (pass != null && pass.sentAt > (d.passes[studentId] ?: 0)) Passes.merge(d, pass) else d
+            val rest = next.payments.filterNot { it.studentId == studentId && it.mode == PayMode.Online && it.receipt == null }
+            next.copy(payments = rest + early.filter { e -> rest.none { it.id == e.id } })
+        }
+        return before
+    }
 
     // ---- Institute, batches, students
 

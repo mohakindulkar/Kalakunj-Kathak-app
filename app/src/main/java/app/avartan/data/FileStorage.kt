@@ -3,6 +3,7 @@ package app.avartan.data
 import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
+import app.avartan.net.OnlineState
 import kotlinx.serialization.KSerializer
 import java.io.File
 import java.io.IOException
@@ -21,6 +22,10 @@ class FileStorage(context: Context) : Storage {
     override fun loadPrefs() = read(prefsFile, Prefs.serializer()) ?: Prefs()
     override fun saveData(book: Book, data: ClassData) = write(file(book), ClassData.serializer(), data)
     override fun savePrefs(prefs: Prefs) = write(prefsFile, Prefs.serializer(), prefs)
+
+    private fun online(book: Book) = File(dir, "online-${book.name.lowercase(java.util.Locale.ROOT)}.json")
+    override fun loadOnline(book: Book) = writer.submit<OnlineState> { read(online(book), OnlineState.serializer()) ?: OnlineState() }.get()
+    override fun saveOnline(book: Book, state: OnlineState) = write(online(book), OnlineState.serializer(), state)
 
     private fun <T> read(file: File, serializer: KSerializer<T>): T? {
         for (f in listOf(file, spare(file))) {

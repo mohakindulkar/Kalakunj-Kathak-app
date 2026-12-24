@@ -1,0 +1,15 @@
+{
+  // The whole server. It fits Cloudflare's free plan: a Worker, one D1 database, one timer.
+  "name": "avartan",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "avartan", "database_id": "set-by-deploy", "migrations_dir": "migrations" }],
+  // Finds payments whose family closed the browser before coming back to the app.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+  // Secrets, set by .github/workflows/server.yml and never kept here:
+  //   VAULT                     locks teachers' Razorpay secrets in the database
+  //   FIREBASE_SERVICE_ACCOUNT  sends notifications (optional: without it phones look every 15 minutes)
+  //   GOOGLE_SERVICES           tells phones which Firebase project to listen to (optional, same)
+}

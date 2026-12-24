@@ -1,0 +1,126 @@
+"""The whole loop on a real Android: the release build on the emulator, the real server and a pretend
+Razorpay on this computer, and server/test/partner.js playing the phone at the other end.
+
+    online.py <signed.apk> <android api>
+
+Needs `node server/test/local.js` running."""
+import datetime, json, re, subprocess, sys, time
+from phone import *
+
+apk, api = sys.argv[1], int(sys.argv[2])
+FILES = f"/data/data/{PKG}/files/class"
+SYNC_JOB = 71
+
+def partner(*a):
+    r = subprocess.run(["node", "server/test/partner.js", *a], capture_output=True, text=True, timeout=40)
+    if r.returncode: problems.append(f"partner {a[0]}: {r.stderr[-600:]}")
+    return r.stdout.strip()
+
+def pull(name): return json.loads(sh(f"cat {FILES}/{name}"))
+def put(name, value):
+    open(name, "w").write(json.dumps(value, ensure_ascii=False))
+    owner = sh(f"stat -c %u {FILES}").strip()
+    adb("push", name, f"/data/local/tmp/{name}")
+    sh(f"cp /data/local/tmp/{name} {FILES}/{name}; chown {owner}:{owner} {FILES}/{name}; chmod 600 {FILES}/{name}; restorecon {FILES}/{name}; rm -f {FILES}/{name}.yesterday")
+
+def start(): sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(3)
+
+def wait(what, look, seconds=25):
+    for _ in range(seconds):
+        found = look()
+        if found: return found
+        time.sleep(1)
+    problems.append(f"never happened: {what}")
+
+def background_sync():
+    """What Android does by itself every quarter of an hour while the app is closed."""
+    print(sh(f"cmd jobscheduler run -f {PKG} {SYNC_JOB}").strip())
+
+def shade(name):
+    sh("cmd statusbar expand-notifications"); time.sleep(1.5); shot(name)
+
+def fresh(role):
+    """Installs the app and takes its sample class to make a real one of."""
+    sh(f"pm clear {PKG}"); time.sleep(1)
+    if api >= 33: sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    start(); tap(role); tap("Look around a sample class first"); time.sleep(2)
+    sh(f"am force-stop {PKG}"); time.sleep(1)
+    d = pull("sample.json"); d["institute"].update(sample=False, upiId="example@upi", phone="")
+    return d
+
+def seed(role, book, data, student):
+    put({"Mine": "class.json", "Joined": "joined.json"}[book], data)
+    put("prefs.json", dict(role=role, book=book, studentId=student["id"], tips=False, askedNotifications=True))
+    start()
+
+def teacher():
+    d = fresh("I teach")
+    # Someone who has not paid this month.
+    paid = {p["studentId"] for p in d["payments"] if p["date"][:7] == f"{datetime.date.today():%Y-%m}"}
+    s = next(x for x in d["students"] if x["id"] not in paid); who = f"{s['id']}:{s['secret']}"
+    d["payments"] = [p for p in d["payments"] if p.get("status") != "Claimed"]
+    seed("Teacher", "Mine", d, s)
+    got = wait("the class reaches the server", lambda: "institute" in partner("look", who))
+    shot("teacher-home"); sh("input keyevent HOME"); time.sleep(1)
+
+    partner("claim", who, "1500", "UTR 42")
+    background_sync()
+    wait("a notification that they say they paid", lambda: f"{s['name']} says they paid ₹1,500" in notes())
+    shade("says-paid")
+    n = find("Money came in", exact=False, tries=2)
+    if n is None:  # Folded up: open it first.
+        tap(f"{s['name']} says they paid", exact=False, must=False); sh("cmd statusbar expand-notifications"); time.sleep(1)
+    if tap("MONEY CAME IN" if api < 28 and find("MONEY CAME IN", tries=1) is not None else "Money came in"):
+        done = wait("the receipt on the family's phone", lambda: [p for p in json.loads(partner("look", who))["data"]["payments"] if p.get("reference") == "UTR 42" and p.get("receipt")], 40)
+        print("receipt", done and done[0]["receipt"])
+    sh("cmd statusbar collapse")
+
+    start(); tap("Settings"); tap("Getting paid", scroll=4); shot("razorpay")
+    for label, text in (("Key ID", "rzp_live_goodkey123"), ("Key secret", "livesecret123")):
+        tap(label, scroll=4); sh(f"input text {text}"); time.sleep(0.6); sh("input keyevent 111"); time.sleep(0.5)
+    tap("Connect Razorpay", scroll=3); time.sleep(3)
+    sh("input swipe 500 500 500 1700 200"); expect("Connected", exact=True); shot("razorpay-connected")
+    sh("input keyevent HOME"); time.sleep(1)
+
+    print(partner("pay", who, "1500"))
+    background_sync()
+    wait("a notification that they paid online", lambda: f"{s['name']} paid ₹1,500" in notes())
+    shade("paid-online"); sh("cmd statusbar collapse")
+    start(); sh("input keyevent BACK"); time.sleep(1); shot("after")
+    now = pull("class.json")
+    if sum(p.get("mode") == "Online" for p in now["payments"]) != 1: problems.append("the online payment is not in the register")
+
+def student():
+    d = fresh("I learn")
+    s = next(x for x in d["students"] if x["id"] == "s-aarohi"); who = f"{s['id']}:{s['secret']}"; room = "r" * 43
+    d["students"] = [s]; d["payments"] = [p for p in d["payments"] if p["studentId"] == s["id"]]; d["notices"] = []
+    news = json.loads(json.dumps(d))
+    news["notices"] = [dict(id="fresh", title="Costume trial on Sunday", body="Bring your ghungroo.", kind="Event", postedAt=int(time.time() * 1000) + 1000)]
+    open("news.json", "w").write(json.dumps(news))
+    seed("Student", "Joined", d, s); sh("input keyevent HOME"); time.sleep(1)
+
+    if partner("teach", room, who, "news.json") != "live": problems.append("the pretend teacher could not connect Razorpay")
+    background_sync()
+    wait("the notice on the family's phone", lambda: "Costume trial on Sunday" in notes())
+    shade("notice"); sh("cmd statusbar collapse")
+
+    start(); expect("Up to date"); shot("student-home")
+    tap("Pay now", scroll=2); time.sleep(1); shot("pay-online")
+    # Chrome's own welcome pages are not what is being tested.
+    sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
+    tap("Pay ₹", exact=False); time.sleep(8); shot("payment-page")
+    if tap("Pay now", must=False):
+        time.sleep(4); shot("paid-page")
+        if not tap("Back to Avartan", must=False): sh("input keyevent BACK"); time.sleep(1); start()
+    else:
+        print("The browser's page can't be read here, so the partner presses Pay"); problems.append("could not press Pay on the page")
+        partner("pay", who, "1500"); start()
+    time.sleep(4); expect("Receipt"); shot("receipt")
+    if not [e for e in json.loads(partner("events", room) or "[]") if e["kind"] == "paid"]: problems.append("the teacher would not hear of it")
+
+ready()
+print(adb("install", "-r", apk, timeout=180))
+for port in (8787, 8788): adb("reverse", f"tcp:{port}", f"tcp:{port}")
+sh("logcat -c; settings put global animator_duration_scale 0")
+teacher(); student()
+finish(api)

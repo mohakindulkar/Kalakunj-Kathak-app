@@ -1,11 +1,8 @@
 package app.avartan.ui.settings
 
-import app.avartan.ui.guide.spot
-import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.text.format.Formatter
@@ -50,6 +47,7 @@ import app.avartan.MainActivity
 import app.avartan.R
 import app.avartan.data.Role
 import app.avartan.data.ThemeMode
+import app.avartan.net.LocalOnline
 import app.avartan.notify.Notifier
 import app.avartan.ui.LocalRepo
 import app.avartan.ui.Nav
@@ -57,6 +55,7 @@ import app.avartan.ui.Route
 import app.avartan.ui.Send
 import app.avartan.ui.classData
 import app.avartan.ui.clockTime
+import app.avartan.ui.guide.spot
 import app.avartan.ui.parts.GroupRow
 import app.avartan.ui.parts.Heading
 import app.avartan.ui.parts.LocalSnack
@@ -113,6 +112,15 @@ fun SettingsPage(nav: Nav) {
             GroupRow(1, 4, stringResource(R.string.batches), sub = data.batches.joinToString(", ") { it.name }, leading = { SymTile(Sym.Groups) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Batches) })
             GroupRow(2, 4, stringResource(R.string.getting_paid), Modifier.spot("upi"), sub = data.institute?.upiId?.ifBlank { null } ?: stringResource(R.string.no_upi_yet), leading = { SymTile(Sym.AccountBalance) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.PaymentSetup) })
             GroupRow(3, 4, stringResource(R.string.backup), Modifier.spot("backup"), sub = stringResource(R.string.backup_sub), leading = { SymTile(Sym.Backup) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Backup) })
+        }
+        val online = LocalOnline.current?.takeIf { it.exists && !sample }
+        if (teacher && online != null) item(key = "online") {
+            Heading(stringResource(R.string.online_heading))
+            OnlineSwitch(online)
+        }
+        if (!teacher && !sample) item(key = "family") {
+            Spacer(Modifier.height(12.dp))
+            GroupRow(0, 1, stringResource(R.string.add_child), sub = stringResource(R.string.add_child_sub), leading = { SymTile(Sym.PersonAdd) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Join) })
         }
         item(key = "remind") {
             Heading(stringResource(R.string.reminders))

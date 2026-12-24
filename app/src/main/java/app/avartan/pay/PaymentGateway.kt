@@ -12,17 +12,9 @@ sealed interface GatewayResult {
 }
 
 /**
- * Card, netbanking and wallet payments go through a payment company. This is the only thing the
- * rest of the app knows about one, so connecting Razorpay means writing one class and returning it
- * from [Gateways.forInstitute].
- *
- * What a real one needs, in order:
- *  1. A Razorpay account in the teacher's name, linked to the bank account fees should land in.
- *  2. A small server function that creates the order with the secret key. The secret must never be
- *     in the app: anyone can unpack an APK.
- *  3. `com.razorpay:checkout`, opened from [pay] with the order id and the public key id.
- *  4. The same server checking the payment's signature (or its webhook) before a fee is marked
- *     paid. Only then can a payment skip the teacher's confirmation.
+ * The practice checkout: card, netbanking and wallet payments in the sample class, where no money
+ * moves. Real online payments go through the server and the teacher's own Razorpay account, see
+ * net/Online.kt and server/README.md. The secret key must never be in the app: anyone can unpack an APK.
  */
 interface PaymentGateway {
     enum class Status { NotConnected, Test, Live }

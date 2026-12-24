@@ -29,6 +29,8 @@ data class ClassData(
     val nextCode: Int = 1,
     /** On a student's phone: when the teacher made the newest pass it has, for each student on it. */
     val passes: Map<String, Long> = emptyMap(),
+    /** On the teacher's phone: what proves to the server that this class is theirs. Goes into backups, never into passes. */
+    val room: String = "",
 ) {
     fun batch(id: String) = batches.firstOrNull { it.id == id }
     fun student(id: String?) = students.firstOrNull { it.id == id }
@@ -204,6 +206,8 @@ data class Prefs(
     /** Tips on or off, and the ones already seen. */
     val tips: Boolean = true,
     val toured: Set<String> = emptySet(),
+    /** Keeps families' phones up to date through the server, when the app has one. */
+    val online: Boolean = true,
 )
 
 object DateSerializer : KSerializer<LocalDate> {

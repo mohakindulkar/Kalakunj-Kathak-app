@@ -651,3 +651,61 @@ g_language | English or Marathi | इंग्रजी किंवा मर�
 g_language_body | Switch here at any time. | इथून कधीही बदला.
 g_time | When to remind you | आठवण कधी करायची
 g_time_body | Fee reminders come at this time every day until you pay. | फी भरेपर्यंत रोज याच वेळी आठवण येते.
+
+# Phones that keep each other up to date
+channel_money | Payments | पेमेंट
+channel_money_about | When a family pays, or says they have | पालकांनी फी भरली किंवा भरल्याचं कळवलं की
+n_claim | {1s} says they paid {2s} | {1s}: {2s} भरल्याचं कळवलं
+n_claim_body | {1s}. Check your bank, then confirm. | {1s}. बँकेत पाहा, मग नक्की करा.
+n_claim_look | Look first | आधी पाहा
+n_paid | {1s} paid {2s} | {1s} यांनी {2s} भरले
+n_paid_body | Paid online, and marked for you. Receipt {1d}. | ऑनलाइन भरले, नोंदही झाली. पावती {1d}.
+n_paid_test | A test payment. No real money moved. | चाचणीचं पेमेंट. खरे पैसे आले नाहीत.
+n_received | {1s} received | {1s} मिळाले
+n_received_body | Written down for {1s}. Tap to see the receipt. | {1s}च्या नावावर नोंद झाली. पावती पाहायला टॅप करा.
+n_not_found | {1s} not found yet | {1s} अजून मिळाले नाहीत
+n_not_found_body | {1s}’s teacher could not find this payment. Check with them, then tell them again. | {1s}च्या शिक्षकांना हे पेमेंट सापडलं नाही. त्यांच्याशी बोला आणि पुन्हा कळवा.
+online_heading | Families’ phones | पालकांचे फोन
+online_title | Keep them up to date | आपोआप अपडेट ठेवा
+online_on | Fees, notices and classes reach them by themselves | फी, सूचना आणि क्लास आपोआप पोहोचतात
+online_last | Everything has reached them. Last checked: {1s} | सगळं पोहोचलं आहे. शेवटची तपासणी: {1s}
+online_away | No connection. It will go as soon as there is one. | इंटरनेट नाही. आलं की लगेच जाईल.
+online_off | Off. Send updates on WhatsApp yourself. | बंद आहे. अपडेट स्वतः WhatsApp वर पाठवा.
+online_private | Names, numbers and fees are locked on this phone before they leave it. Only that family’s phone can open them. | नावं, नंबर आणि फी या फोनमधून बाहेर जाण्याआधीच लॉक होतात. फक्त त्या पालकांचा फोन ते उघडू शकतो.
+online_stop | Stop updating their phones? | त्यांचे फोन अपडेट करणं थांबवायचं?
+online_stop_body | Your class is taken off the server. Families keep what they have now. Payment notifications and online payments stop. | तुमचा क्लास सर्व्हरवरून काढला जाईल. पालकांकडे आत्ता आहे ते राहील. पेमेंटच्या सूचना आणि ऑनलाइन पेमेंट थांबतील.
+online_stop_yes | Stop | थांबवा
+online_stop_failed | No connection, so it is still on. Try again when you are online. | इंटरनेट नाही, म्हणून अजून सुरूच आहे. इंटरनेट आलं की पुन्हा प्रयत्न करा.
+add_child | Add another child | अजून एक मूल जोडा
+add_child_sub | For brothers and sisters in the same class | एकाच क्लासमधल्या भावंडांसाठी
+sync_fine | Up to date. Last checked: {1s} | सगळं अपडेट आहे. शेवटची तपासणी: {1s}
+sync_away | No connection. Last checked: {1s} | इंटरनेट नाही. शेवटची तपासणी: {1s}
+invite_online | Once is enough. After this, new fees, notices and classes reach their phone by themselves. | एकदाच पुरे. यानंतर नवीन फी, सूचना आणि क्लास त्यांच्या फोनवर आपोआप पोहोचतात.
+told_sent | {1s} gets a notification now. Once they confirm, your receipt arrives here and the daily reminders stay off. | {1s} यांना आत्ता सूचना जाते. त्यांनी नक्की केलं की पावती इथे येते आणि रोजच्या आठवणी बंद राहतात.
+told_later | There is no connection right now. {1s} gets a notification as soon as this phone is online. | आत्ता इंटरनेट नाही. फोन ऑनलाइन आला की {1s} यांना लगेच सूचना जाईल.
+pay_online | Pay online | ऑनलाइन भरा
+pay_x | Pay {1s} | {1s} भरा
+pay_online_body | UPI, card, netbanking or wallet. It is marked paid by itself, and your receipt comes here. | UPI, कार्ड, नेटबँकिंग किंवा वॉलेट. नोंद आपोआप होते आणि पावती इथे येते.
+pay_online_test | Your teacher is trying this out. No real money moves. | शिक्षक हे तपासून पाहत आहेत. खरे पैसे जात नाहीत.
+pay_online_away | Could not open the payment page. Check your connection and try again. | पेमेंटचं पान उघडलं नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.
+pay_online_broken | Online payment is not working right now. Pay by UPI below instead. | ऑनलाइन पेमेंट आत्ता चालत नाही. त्याऐवजी खाली UPI ने भरा.
+pay_online_browser | This phone has no browser to open the payment page. | पेमेंटचं पान उघडायला या फोनवर ब्राउझर नाही.
+pay_upi_direct | Or straight to your teacher by UPI | किंवा UPI ने थेट शिक्षकांना
+paying_title | Finish on the payment page | पेमेंटच्या पानावर पूर्ण करा
+paying_body | Come back here when you are done. Your receipt appears by itself. | झालं की इथे परत या. पावती आपोआप दिसेल.
+paying_open | Open the page again | पान पुन्हा उघडा
+paying_stop | I did not pay | मी पैसे भरले नाहीत
+rzp_title | Payments that mark themselves | आपोआप नोंद होणारी पेमेंट
+rzp_body | Connect your own Razorpay account and families can pay by UPI, card or netbanking. Each payment is marked paid by itself. Razorpay keeps about 2% plus GST. | तुमचं Razorpay खातं जोडा, म्हणजे पालक UPI, कार्ड किंवा नेटबँकिंगने भरू शकतात. प्रत्येक पेमेंटची नोंद आपोआप होते. Razorpay साधारण 2% आणि GST घेतं.
+rzp_live | Families can pay online. The money goes from Razorpay to your bank account, and each payment is marked for you. | पालक ऑनलाइन भरू शकतात. पैसे Razorpay कडून तुमच्या बँक खात्यात येतात आणि नोंद आपोआप होते.
+rzp_test | Test keys are connected, so no real money moves. Try a payment, delete it, then put in your live keys below. | चाचणीच्या की जोडल्या आहेत, म्हणून खरे पैसे जात नाहीत. एक पेमेंट करून पाहा, ते काढून टाका आणि मग खाली खऱ्या की टाका.
+rzp_step1 | Open an account at razorpay.com, in the name on your bank account | razorpay.com वर, बँक खात्यावरच्या नावाने खातं उघडा
+rzp_step2 | Finish their ID and bank check | त्यांची ओळख आणि बँक तपासणी पूर्ण करा
+rzp_step3 | In their settings, open API keys and make a key. Copy both parts here. | त्यांच्या सेटिंग्जमध्ये API keys उघडा आणि की तयार करा. दोन्ही भाग इथे टाका.
+rzp_key_wrong | It starts with rzp_live_ or rzp_test_ | ती rzp_live_ किंवा rzp_test_ ने सुरू होते
+rzp_connect | Connect Razorpay | Razorpay जोडा
+rzp_wrong | Razorpay did not accept these. Copy both parts again: the secret is shown only once, when the key is made. | Razorpay ने या स्वीकारल्या नाहीत. दोन्ही भाग पुन्हा कॉपी करा: secret फक्त की तयार करताना एकदाच दिसतं.
+rzp_away | Could not reach Razorpay. Check your connection and try again. | Razorpay पर्यंत पोहोचता आलं नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.
+rzp_remove | Disconnect | काढून टाका
+rzp_remove_q | Disconnect Razorpay? | Razorpay काढून टाकायचं?
+rzp_remove_body | Families go back to paying your UPI ID. Payments already made stay as they are. | पालक पुन्हा तुमच्या UPI ID वर भरतील. आधी आलेली पेमेंट तशीच राहतात.

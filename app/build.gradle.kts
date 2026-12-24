@@ -14,8 +14,16 @@ android {
         applicationId = "app.avartan"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.1.2"
+        versionCode = 4
+        versionName = "0.2.0"
+    }
+
+    // Where families' phones and the teacher's meet. Written by .github/workflows/server.yml once the
+    // server exists; while the file is empty, the app works without one. Debug builds and tests never use it.
+    val server = System.getenv("AVARTAN_BUILD_SERVER")?.ifEmpty { null } ?: rootProject.file("server/address.txt").readText().trim()
+    defaultConfig {
+        buildConfigField("String", "SERVER", "\"\"")
+        manifestPlaceholders["cleartext"] = "false"
     }
 
     // The release key lives outside the repo. CI and local builds pass it in through the
@@ -34,6 +42,9 @@ android {
 
     buildTypes {
         release {
+            buildConfigField("String", "SERVER", "\"$server\"")
+            // Only for the server on a developer's own computer (ci/online.py).
+            manifestPlaceholders["cleartext"] = server.startsWith("http://127.0.0.1").toString()
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -98,6 +109,8 @@ dependencies {
     implementation("androidx.navigation3:navigation3-runtime:1.0.0")
     implementation("androidx.navigation3:navigation3-ui:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    // Only the part that wakes the phone. Everything else about the server is plain HTTPS.
+    implementation("com.google.firebase:firebase-messaging:25.0.0")
 
     // Attendance passes: draw QR codes on student phones, read them on the teacher's.
     implementation("com.google.zxing:core:3.5.3")

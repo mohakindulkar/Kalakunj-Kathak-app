@@ -1,6 +1,5 @@
 package app.avartan.ui.teacher
 
-import app.avartan.ui.guide.spot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,8 +59,7 @@ import app.avartan.ui.Route
 import app.avartan.ui.Send
 import app.avartan.ui.carried
 import app.avartan.ui.classData
-import app.avartan.ui.clockTime
-import app.avartan.ui.daysList
+import app.avartan.ui.guide.spot
 import app.avartan.ui.label
 import app.avartan.ui.mediumDate
 import app.avartan.ui.money
@@ -87,6 +85,7 @@ import app.avartan.ui.parts.StatePill
 import app.avartan.ui.parts.SymTile
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.parts.TabPage
+import app.avartan.ui.settings.online
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
 import java.time.Instant
@@ -443,6 +442,7 @@ fun DateField(label: String, date: LocalDate, latest: LocalDate? = null, onPick:
 /** Sends a student who has already joined everything that changed, as one WhatsApp message. */
 @Composable
 fun UpdateButton(s: Student) {
+    if (online() != null) return // It has gone already.
     val repo = LocalRepo.current
     val ctx = LocalContext.current
     val data = classData()
@@ -472,7 +472,7 @@ fun InvitePage(nav: Nav, id: String) {
             Spacer(Modifier.height(20.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { QrImage(qr, Modifier.spot("qr").size(320.dp).clip(MaterialTheme.shapes.large)) }
             Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.invite_refresh), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(if (online() != null) R.string.invite_online else R.string.invite_refresh), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             UpdateButton(s)
         }

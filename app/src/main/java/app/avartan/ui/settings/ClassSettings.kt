@@ -106,6 +106,7 @@ fun PaymentSetupPage(nav: Nav) {
     val i = classData().institute ?: return app.avartan.ui.Gone(nav)
     var upi by rememberSaveable { mutableStateOf(i.upiId) }
     val good = Upi.isValid(upi)
+    val online = online()
     Page(stringResource(R.string.getting_paid), nav::back, bottom = {
         MainButton(stringResource(R.string.save), { repo.saveInstitute(i.copy(upiId = upi.trim())); nav.back() }, sym = Sym.Check, enabled = upi != i.upiId && (upi.isBlank() || good))
     }) {
@@ -122,7 +123,8 @@ fun PaymentSetupPage(nav: Nav) {
             }
             Text(stringResource(R.string.upi_test), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
         }
-        item(key = "gate") {
+        if (online != null) item(key = "razorpay") { Razorpay(online) }
+        else item(key = "gate") {
             val on = Gateways.forInstitute(i).status
             Heading(stringResource(R.string.gateway_title))
             Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {

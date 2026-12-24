@@ -1,10 +1,10 @@
 package app.avartan
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -18,11 +18,17 @@ import app.avartan.data.ClassData
 import app.avartan.data.Institute
 import app.avartan.data.Passes
 import app.avartan.data.PayMode
+import app.avartan.data.PayStatus
+import app.avartan.data.Payment
 import app.avartan.data.Prefs
 import app.avartan.data.Repo
 import app.avartan.data.Role
 import app.avartan.data.Sample
 import app.avartan.data.ThemeMode
+import app.avartan.net.LocalOnline
+import app.avartan.net.Online
+import app.avartan.net.OnlineState
+import app.avartan.net.Waiting
 import app.avartan.ui.LocalRepo
 import app.avartan.ui.Nav
 import app.avartan.ui.Route
@@ -74,15 +80,16 @@ open class ScreensTest {
     protected open val night = false
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val nav = Nav(NavBackStack<NavKey>(Route.TeacherHome, Route.Settings))
+    private val stack = NavBackStack<NavKey>(Route.TeacherHome, Route.Settings)
+    private val nav = Nav(stack)
     private val teacher = sampleRepo(Role.Teacher)
     private val student = sampleRepo(Role.Student)
 
-    private fun shoot(name: String, repo: Repo = teacher, content: @Composable () -> Unit) {
+    private fun shoot(name: String, repo: Repo = teacher, online: Online? = null, content: @Composable () -> Unit) {
         if (night) repo.setPrefs { it.copy(theme = ThemeMode.Dark) }
         compose.setContent {
             val prefs = repo.prefs.value
-            CompositionLocalProvider(LocalRepo provides repo, LocalStill provides true) {
+            CompositionLocalProvider(LocalRepo provides repo, LocalOnline provides online, LocalStill provides true) {
                 AvartanTheme(prefs.role, prefs.theme) {
                     // The same bare background as AppRoot. A Surface here would lend its text colour to
                     // screens that forgot their own, and hide that they had.
@@ -134,7 +141,7 @@ open class ScreensTest {
     @Test fun invite() = shoot("invite") { InvitePage(nav, "s-8") }
     @Test fun batches() = shoot("batches") { BatchesPage(nav) }
     @Test fun editBatch() = shoot("edit_batch") { EditBatchPage(nav, "b2") }
-    @Test fun newNotice() = shoot("new_notice") { NewNoticePage(nav, "Event") }
+    @Test @Config(qualifiers = TALL) fun newNotice() = shoot("new_notice") { NewNoticePage(nav, "Event") }
     @Test fun newMaterial() = shoot("new_material") { NewMaterialPage(nav) }
     @Test fun exam() = shoot("exam") { ExamPage(nav, "e2") }
     @Test fun scan() = shoot("scan") { ScanPage(nav, "b2", WEDNESDAY.toLocalDate()) }
@@ -177,6 +184,41 @@ open class ScreensTest {
     @Test @Config(qualifiers = TALL) fun institute() = shoot("class_details") { EditInstitutePage(nav) }
     @Test fun payments() = shoot("getting_paid") { PaymentSetupPage(nav) }
     @Test fun backup() = shoot("backup") { BackupPage(nav) }
+
+    // ---- With a server between the phones
+
+    private val okAt = WEDNESDAY.minusMinutes(3).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private fun talk(gateway: String = "none", order: Waiting? = null) = OnlineState(okAt = okAt, topics = listOf("t"), gateway = gateway, order = order)
+
+    @Test fun onlinePhones() { val (r, o) = phone(Role.Teacher, talk()); shoot("online_settings", r, o) { SettingsPage(nav) } }
+    @Test fun onlineInvite() { val (r, o) = phone(Role.Teacher, talk()); shoot("online_invite", r, o) { InvitePage(nav, "s-8") } }
+    @Test @Config(qualifiers = TALL) fun razorpayNone() { val (r, o) = phone(Role.Teacher, talk()); shoot("razorpay_none", r, o) { PaymentSetupPage(nav) } }
+    @Test @Config(qualifiers = TALL) fun razorpayTest() { val (r, o) = phone(Role.Teacher, talk("test")); shoot("razorpay_test", r, o) { PaymentSetupPage(nav) } }
+    @Test @Config(qualifiers = TALL) fun razorpayLive() { val (r, o) = phone(Role.Teacher, talk("live")); shoot("razorpay_live", r, o) { PaymentSetupPage(nav) } }
+    @Test @Config(qualifiers = "mr-$TALL") fun razorpayMarathi() { val (r, o) = phone(Role.Teacher, talk()); shoot("razorpay_mr", r, o) { PaymentSetupPage(nav) } }
+    @Test fun onlineStudent() { val (r, o) = phone(Role.Student, talk("live")); shoot("online_student", r, o) { StudentHome(nav, MutableStateFlow("home")) } }
+    @Test @Config(qualifiers = TALL) fun payOnline() { val (r, o) = phone(Role.Student, talk("live")); shoot("pay_online", r, o) { PayPage(nav, false) } }
+    @Test @Config(qualifiers = "mr-w320dp-h640dp-xhdpi", fontScale = 1.5f) fun payOnlineSmall() { val (r, o) = phone(Role.Student, talk("test")); shoot("pay_online_small", r, o) { PayPage(nav, false) } }
+    @Test fun payingThenReceipt() {
+        val w = Waiting("order-1", Sample.STUDENT, 1500, "https://example.com/i/x", okAt)
+        val (r, o) = phone(Role.Student, talk("live", w))
+        shoot("paying", r, o) { PayPage(nav, false) }
+        r.refresh(Sample.STUDENT, null, listOf(Payment("order-1", Sample.STUDENT, 1500, PayMode.Online, WEDNESDAY.toLocalDate(), PayStatus.Confirmed)))
+        compose.waitForIdle()
+        org.junit.Assert.assertEquals(Route.Receipt("order-1"), stack.last())
+        org.junit.Assert.assertNull(o.state.value.order)
+    }
+    @Test fun receiptWithoutNumber() {
+        val (r, o) = phone(Role.Student, talk("live"))
+        r.refresh(Sample.STUDENT, null, listOf(Payment("order-1", Sample.STUDENT, 1500, PayMode.Online, WEDNESDAY.toLocalDate(), PayStatus.Confirmed)))
+        shoot("receipt_early", r, o) { ReceiptPage(nav, "order-1") }
+    }
+    @Test fun toldOnline() {
+        val (r, o) = phone(Role.Student, talk())
+        shoot("online_claim", r, o) { PayPage(nav, true) }
+        compose.onNodeWithText("Tell Vishakha").performClick()
+        snap("online_told")
+    }
 
     /** Large text and a small phone: nothing should be cut off. */
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.5f) fun small() = home("teacher_today_small", "home")

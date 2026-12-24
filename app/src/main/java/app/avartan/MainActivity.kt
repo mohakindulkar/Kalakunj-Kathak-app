@@ -1,38 +1,44 @@
 package app.avartan
 
-import android.view.Display
-import android.hardware.display.DisplayManager
 import android.app.LocaleManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
 import android.provider.Settings
+import android.view.Display
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import app.avartan.data.Repo
 import app.avartan.data.ThemeMode
+import app.avartan.net.LocalOnline
+import app.avartan.net.Online
 import app.avartan.ui.AppRoot
 import app.avartan.ui.LocalRepo
 import app.avartan.ui.parts.LocalStill
 import app.avartan.ui.theme.AvartanTheme
 import app.avartan.update.Updater
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private val dest = MutableStateFlow<String?>(null)
     private val repo: Repo get() = (application as AvartanApp).repo
+    private val online: Online get() = (application as AvartanApp).online
 
     override fun attachBaseContext(base: Context) {
         val lang = (base.applicationContext as? AvartanApp)?.repo?.prefs?.value?.language.orEmpty()
@@ -61,8 +67,10 @@ class MainActivity : ComponentActivity() {
                 bars()
             }
             LaunchedEffect(Unit) { Updater.check(quiet = true) }
+            // While somebody is looking, look too. It costs nothing when there is no server.
+            LaunchedEffect(Unit) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { while (online.exists) { online.sync(); delay(60_000) } } }
             val still = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-            CompositionLocalProvider(LocalRepo provides repo, LocalStill provides still) {
+            CompositionLocalProvider(LocalRepo provides repo, LocalOnline provides online, LocalStill provides still) {
                 AvartanTheme(prefs.role, prefs.theme, prefs.dynamicColor) { AppRoot(dest) }
             }
         }
