@@ -641,7 +641,7 @@
     <string name="rzp_live">पालक ऑनलाइन भरू शकतात. पैसे Razorpay कडून तुमच्या बँक खात्यात येतात आणि नोंद आपोआप होते.</string>
     <string name="rzp_test">चाचणीच्या की जोडल्या आहेत, म्हणून खरे पैसे जात नाहीत. एक पेमेंट करून पाहा, ते काढून टाका आणि मग खाली खऱ्या की टाका.</string>
     <string name="rzp_step1">razorpay.com वर, बँक खात्यावरच्या नावाने खातं उघडा</string>
-    <string name="rzp_step2">त्यांची ओळख आणि बँक तपासणी पूर्ण करा</string>
+    <string name="rzp_step2">त्यांची ओळख, बँक आणि वेबसाइट तपासणी पूर्ण करा</string>
     <string name="rzp_step3">त्यांच्या सेटिंग्जमध्ये API keys उघडा आणि की तयार करा. दोन्ही भाग इथे टाका.</string>
     <string name="rzp_key_wrong">ती rzp_live_ किंवा rzp_test_ ने सुरू होते</string>
     <string name="rzp_connect">Razorpay जोडा</string>

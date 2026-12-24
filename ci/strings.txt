@@ -701,7 +701,7 @@ rzp_body | Connect your own Razorpay account and families can pay by UPI, card o
 rzp_live | Families can pay online. The money goes from Razorpay to your bank account, and each payment is marked for you. | पालक ऑनलाइन भरू शकतात. पैसे Razorpay कडून तुमच्या बँक खात्यात येतात आणि नोंद आपोआप होते.
 rzp_test | Test keys are connected, so no real money moves. Try a payment, delete it, then put in your live keys below. | चाचणीच्या की जोडल्या आहेत, म्हणून खरे पैसे जात नाहीत. एक पेमेंट करून पाहा, ते काढून टाका आणि मग खाली खऱ्या की टाका.
 rzp_step1 | Open an account at razorpay.com, in the name on your bank account | razorpay.com वर, बँक खात्यावरच्या नावाने खातं उघडा
-rzp_step2 | Finish their ID and bank check | त्यांची ओळख आणि बँक तपासणी पूर्ण करा
+rzp_step2 | Finish their ID, bank and website check | त्यांची ओळख, बँक आणि वेबसाइट तपासणी पूर्ण करा
 rzp_step3 | In their settings, open API keys and make a key. Copy both parts here. | त्यांच्या सेटिंग्जमध्ये API keys उघडा आणि की तयार करा. दोन्ही भाग इथे टाका.
 rzp_key_wrong | It starts with rzp_live_ or rzp_test_ | ती rzp_live_ किंवा rzp_test_ ने सुरू होते
 rzp_connect | Connect Razorpay | Razorpay जोडा

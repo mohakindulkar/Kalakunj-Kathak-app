@@ -52,10 +52,13 @@ Run it again whenever the server’s code changes. The database and its keys sta
 This belongs to the teacher, not to the server, because the money goes to the account’s owner.
 
 1. The teacher opens an account at [razorpay.com](https://razorpay.com) in the name on their bank account, and finishes the ID and bank check.
-2. In Razorpay’s settings they make an API key.
-3. In Avartan they open **Settings**, **Getting paid**, and paste both parts.
+2. Razorpay gives out live keys only once it has checked a website or app link, which it says takes up to three working days. A small site for the class should do, with the pages Razorpay asks for: contact, fees, terms, privacy, cancellation and refunds, and shipping (say that nothing is shipped). See [API keys](https://razorpay.com/docs/payments/dashboard/account-settings/api-keys) and [business website details](https://razorpay.com/docs/payments/dashboard/account-settings/business-website-details/).
+3. In Razorpay’s settings they make an API key.
+4. In Avartan they open **Settings**, **Getting paid**, and paste both parts.
 
-Test keys (`rzp_test_…`) work too. Payments made with them are labelled as tests, and no money moves.
+Until then families pay by UPI straight to the teacher, and one tap on “Money came in” marks it. That needs no Razorpay and costs nothing.
+
+Test keys (`rzp_test_…`) need no website. Payments made with them are labelled as tests, and no money moves.
 
 ## What it can see
 
