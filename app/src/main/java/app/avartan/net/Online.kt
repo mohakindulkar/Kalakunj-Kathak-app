@@ -179,16 +179,22 @@ class Online(
             val fresh = r.events.mapNotNull { e -> d.student(e.student)?.let { s -> payment(e, s) } }
             // Written down first, so that a phone switched off right here asks again rather than forgets.
             val added = repo.take(room, fresh)
+            // Someone opened the sample class meanwhile, so nothing was written down: ask again next time.
+            if (repo.prefs.value.book != Book.Mine || repo.data.value.room != room) return
+            // Told before it is ticked off: if Android ends the app in between, the next look tells it again.
+            // The same news replaces its own notification, so nobody sees it twice.
+            val lately = r.events.filter { it.at > repo.millis() - DAY_MS }.map { it.id }.toSet()
+            val asked = fresh.associateBy { it.id }
+            repo.data.value.payments.filter { p -> asked[p.id]?.status == p.status && (p.id in lately || added.any { it.id == p.id }) }.forEach { p ->
+                val s = d.student(p.studentId) ?: return@forEach
+                tell(if (p.status == PayStatus.Claimed) News.Claim(s, p) else News.Paid(s, p, r.events.any { it.id == p.id && test(it) }))
+            }
             save {
                 it.copy(
                     sent = it.sent - drop.toSet() + put.associate { p -> p.id to changed.first { c -> c.first.id == p.id }.third },
                     since = r.events.lastOrNull()?.seq ?: it.since, heard = r.events.maxOfOrNull { e -> e.at }?.coerceAtLeast(it.heard) ?: it.heard,
                     lastAt = if (put.isEmpty()) it.lastAt else at, gateway = r.gateway, topics = r.topics, push = r.push,
                 )
-            }
-            added.forEach { p ->
-                val s = d.student(p.studentId) ?: return@forEach
-                tell(if (p.status == PayStatus.Claimed) News.Claim(s, p) else News.Paid(s, p, r.events.any { it.id == p.id && test(it) }))
             }
             if (!r.more && put.size == changed.size && added.isEmpty()) return
         }

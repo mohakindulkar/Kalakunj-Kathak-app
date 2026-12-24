@@ -111,6 +111,21 @@ class OnlineTest {
         assertEquals("Bela is still to pay", 1500, t.due(t.id("Bela Shah")))
     }
 
+    @Test fun `a phone that dies before it could say so says it next time`() {
+        val t = teacher("Asha Rao"); val asha = t.id("Asha Rao"); val f = t.invite("Asha Rao")
+        t.sync(); f.sync()
+        val claim = f.repo.claim(asha, 1500, PayMode.Upi, "UTR 7"); f.sync()
+        val dying = Online(t.repo, t.pocket, Server(base!!, "test"), CoroutineScope(Dispatchers.Default)) { throw IllegalStateException("switched off") }
+        try { runBlocking { dying.sync() }; fail() } catch (e: IllegalStateException) { assertEquals("switched off", e.message) }
+        assertEquals("already written down", 1, t.data.claims.size)
+
+        val again = Phone(base, t.pocket)
+        assertTrue(again.sync())
+        assertEquals(claim.id, (again.news().single() as News.Claim).payment.id)
+        assertEquals("and written down once", 1, again.data.payments.size)
+        assertTrue(again.sync()); assertTrue(again.news().isEmpty())
+    }
+
     @Test fun `a payment the teacher cannot find goes back to being due`() {
         val t = teacher("Asha Rao"); val asha = t.id("Asha Rao"); val f = t.invite("Asha Rao")
         t.sync(); f.sync()
