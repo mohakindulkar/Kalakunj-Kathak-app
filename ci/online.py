@@ -10,7 +10,7 @@ from phone import *
 apk, api, part = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 FILES = f"/data/data/{PKG}/files/class"
 SYNC_JOB = 71
-SOAK = 0  # How often to begin again from a new install, when hunting something that rarely happens.
+SOAK = 0  # Raise it to repeat the first claim from a new install, when hunting something rare.
 
 def partner(*a):
     r = subprocess.run(["node", "server/test/partner.js", *a], capture_output=True, text=True, timeout=40)

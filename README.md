@@ -20,7 +20,7 @@ Kendra. An avartan is one full cycle of a taal.
 - Backup, and the fee register as a spreadsheet
 
 **Student portal** (pink)
-- What is owed, with a button that opens their UPI app with the amount filled in
+- What is owed, paid monthly, quarterly, for 6 months or for a year, with the amount filled in
 - A reminder every day from the due date until the fee is paid
 - An attendance pass, timetable, receipts, notices and study material
 

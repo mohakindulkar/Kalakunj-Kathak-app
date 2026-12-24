@@ -1,9 +1,10 @@
 {
-  "versionCode": 4,
-  "versionName": "0.2.0",
-  "sizeBytes": 4014863,
+  "versionCode": 5,
+  "versionName": "0.3.0",
+  "sizeBytes": 4018959,
   "changes": [
-    "The keyboard no longer hides the box you are typing in",
-    "Ready for online payments, which are switched on later"
+    "Pay monthly, quarterly, for 6 months or for a year",
+    "Months paid in advance stay paid, even if the fee goes up",
+    "Payment notifications are harder to lose"
   ]
 }
