@@ -69,7 +69,7 @@ def student():
     if api >= 33:
         sh(f"cmd locale set-app-locales {PKG} --locales mr"); time.sleep(2.5); shot("student-marathi")
     else:
-        tap("Settings"); tap("मराठी", scroll=6); time.sleep(2.5); expect("सेटिंग"); shot("settings-marathi")
+        tap("Settings"); skip_tips(); tap("मराठी", scroll=6); time.sleep(2.5); expect("सेटिंग"); shot("settings-marathi")
 
 def reminded(day):
     """Whether today's reminder is up: yesterday's may still be in the shade, so its own time is what counts."""

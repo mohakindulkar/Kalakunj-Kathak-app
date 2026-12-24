@@ -1,5 +1,7 @@
 package app.avartan.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.mutableStateOf
@@ -212,6 +214,7 @@ private fun Tips(role: Role?, guide: Guide, page: NavKey?, onTab: (String) -> Un
     val repo = LocalRepo.current
     val prefs by repo.prefs.collectAsStateWithLifecycle()
     val still = LocalStill.current
+    val scope = rememberCoroutineScope()
     val tour = Tours.of(page, role)?.takeIf { prefs.role == role && prefs.tips && it.id !in prefs.toured }
     var ready by remember(tour, page) { mutableStateOf(false) }
     // Let the page arrive first.
@@ -222,6 +225,8 @@ private fun Tips(role: Role?, guide: Guide, page: NavKey?, onTab: (String) -> Un
             ready = false
             if (end != GuideEnd.Nothing) repo.setPrefs { it.copy(toured = it.toured + tour.id, tips = it.tips && (end == GuideEnd.Done || tour != Tours.main(role))) }
             if (tour == Tours.main(role)) onTab("home")
+            // Leave the page the way they found it.
+            scope.launch { guide.top() }
         }
     }
 }

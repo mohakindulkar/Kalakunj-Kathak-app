@@ -107,6 +107,8 @@ class Guide {
         return step.or?.let(::ready)
     }
 
+    internal suspend fun top() { list?.animateScrollToItem(0) }
+
     /** Scrolls until the spot is clear of the bars at the top and bottom. */
     internal suspend fun reveal(spot: Spot, top: Float, bottom: Float, still: Boolean, where: () -> Rect?) {
         val l = list ?: return
@@ -280,7 +282,7 @@ fun GuideOverlay(guide: Guide, tour: Tour, onTab: (String) -> Unit, onEnd: (Guid
                     if (!last) TextButton({ onEnd(GuideEnd.Skipped) }, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.skip)) }
                     Spacer(Modifier.weight(1f))
                     if (shown > 0) TextButton({ go(-1) }, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.back)) }
-                    Button({ go(1) }, Modifier.heightIn(min = 52.dp), shapes = ButtonDefaults.shapes()) { Text(stringResource(if (last) R.string.done else step.next ?: R.string.next)) }
+                    Button({ go(1) }, modifier = Modifier.heightIn(min = 52.dp), shapes = ButtonDefaults.shapes()) { Text(stringResource(if (last) R.string.done else step.next ?: R.string.next)) }
                 }
             }
         }
