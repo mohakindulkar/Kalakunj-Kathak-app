@@ -10,7 +10,7 @@ from phone import *
 apk, api, part = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 FILES = f"/data/data/{PKG}/files/class"
 SYNC_JOB = 71
-SOAK = 15  # How often to repeat the claim first, when hunting something that rarely happens.
+SOAK = 12  # How often to begin again from a new install, when hunting something that rarely happens.
 
 def partner(*a):
     r = subprocess.run(["node", "server/test/partner.js", *a], capture_output=True, text=True, timeout=40)
@@ -79,7 +79,8 @@ def seed(role, book, data, student):
     put("prefs.json", dict(role=role, book=book, studentId=student["id"], tips=False, askedNotifications=True))
     start()
 
-def teacher():
+def first_claim(reference):
+    """A new teacher's class goes online, and the first family says that they paid."""
     d = fresh("I teach")
     # Someone who has not paid this month.
     paid = {p["studentId"] for p in d["payments"] if p["date"][:7] == f"{datetime.date.today():%Y-%m}"}
@@ -89,13 +90,14 @@ def teacher():
     got = wait("the class reaches the server", lambda: "institute" in partner("look", who))
     shot("teacher-home"); sh("input keyevent HOME"); time.sleep(1)
 
-    for n in range(SOAK):
-        start(); sh("input keyevent HOME"); time.sleep(n % 4 * .5)
-        partner("claim", who, str(100 + n), f"SOAK {n}"); background_sync()
-        if not wait(f"soak {n}", lambda: f"{s['name']} says they paid ₹{100 + n}" in notes(), 15): evidence(f"SOAK {n}")
-    partner("claim", who, "1500", "UTR 42")
+    partner("claim", who, "1500", reference)
     background_sync()
-    if not wait("a notification that they say they paid", lambda: f"{s['name']} says they paid ₹1,500" in notes()): evidence("UTR 42")
+    if not wait("a notification that they say they paid", lambda: f"{s['name']} says they paid ₹1,500" in notes(), 15): evidence(reference)
+    return who, s
+
+def teacher():
+    for n in range(SOAK): first_claim(f"SOAK {n}")
+    who, s = first_claim("UTR 42")
     shade("says-paid")
     if first("Money came in", "MONEY CAME IN") is None: unfold(f"{s['name']} says they paid"); shot("unfolded")
     if tap("MONEY CAME IN" if api < 28 and find("MONEY CAME IN", tries=1) is not None else "Money came in"):
