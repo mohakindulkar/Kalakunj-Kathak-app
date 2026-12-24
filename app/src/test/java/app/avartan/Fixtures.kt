@@ -51,4 +51,4 @@ fun classOf(vararg s: Student, payments: List<Payment> = emptyList()) =
     ClassData(Institute("Test Class", "Meera Rao", dueDay = 5), listOf(evening), s.toList(), payments)
 
 fun sampleRepo(role: Role, at: LocalDateTime = WEDNESDAY) =
-    Repo(MemoryStorage(Sample.build(at), Prefs(role = role, studentId = Sample.STUDENT, book = Book.Sample, askedNotifications = true)), TestClock(at))
+    Repo(MemoryStorage(Sample.build(at), Prefs(role = role, studentId = Sample.STUDENT, book = Book.Sample, askedNotifications = true, tips = false)), TestClock(at))

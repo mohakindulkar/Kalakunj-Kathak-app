@@ -1,5 +1,7 @@
 package app.avartan.ui.student
 
+import androidx.compose.foundation.layout.Box
+import app.avartan.ui.guide.spot
 import app.avartan.ui.theme.onHero
 import app.avartan.ui.theme.hero
 import androidx.compose.foundation.layout.Arrangement
@@ -147,8 +149,8 @@ private fun HomeTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a
             }
             item(key = "sync") { SyncNote(nav, data, s, today) }
         }
-        item(key = "fee") { FeeCard(nav, a, i) }
-        if (next != null) item(key = "next") { Spacer(Modifier.height(12.dp)); NextClassCard(nav, next, now) }
+        item(key = "fee") { Box(Modifier.spot("fee")) { FeeCard(nav, a, i) } }
+        if (next != null) item(key = "next") { Spacer(Modifier.height(12.dp)); Box(Modifier.spot("next")) { NextClassCard(nav, next, now) } }
         if (fresh.isNotEmpty()) {
             item(key = "news") { Heading(stringResource(R.string.latest), action = stringResource(R.string.see_all), onAction = { onTab("notices") }) }
             fresh.forEach { n -> item(key = n.id) { NoticeCard(n, today, unread = s.id !in n.readBy) } }
@@ -258,13 +260,13 @@ private fun ClassesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student
     val coming = remember(data, today) { (0L..13L).flatMap { d -> Classes.on(data, today.plusDays(d)).filter { it.batch.id == s.batchId } } }
     val exams = data.examsFor(s)
     TabPage(pad, stringResource(R.string.tab_classes), data.batchOf(s)?.name, { nav.go(Route.Settings) }) {
-        item(key = "pass") { MainButton(stringResource(R.string.show_pass), { nav.go(Route.MyPass) }, sym = Sym.QrCode2) }
+        item(key = "pass") { MainButton(stringResource(R.string.show_pass), { nav.go(Route.MyPass) }, Modifier.spot("pass"), sym = Sym.QrCode2) }
         item(key = "coming") { Heading(stringResource(R.string.next_two_weeks)) }
         if (coming.isEmpty()) item(key = "none") { EmptyNote(Sym.CalendarMonth, stringResource(R.string.no_classes), stringResource(R.string.no_classes_body)) }
         coming.forEachIndexed { i, slot ->
             item(key = "c-${slot.date}") {
                 GroupRow(
-                    i, coming.size, if (slot.date <= today.plusDays(1)) ctx.dayLabel(slot.date, today) else dayFull(slot.date.dayOfWeek), sub = stringResource(R.string.class_line, clockTime(slot.batch.start), clockTime(slot.batch.end)),
+                    i, coming.size, if (slot.date <= today.plusDays(1)) ctx.dayLabel(slot.date, today) else dayFull(slot.date.dayOfWeek), if (i == 0) Modifier.spot("coming") else Modifier, sub = stringResource(R.string.class_line, clockTime(slot.batch.start), clockTime(slot.batch.end)),
                     leading = { DateTile(slot.date, slot.cancelled) },
                     trailing = { if (slot.cancelled) Pill(stringResource(R.string.cancelled), st.late, st.lateBg) },
                 )
@@ -324,14 +326,14 @@ private fun MyFeesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student,
         }
         item(key = "year") {
             Heading(stringResource(R.string.month_by_month))
-            MonthGrid(a.months.takeLast(12), null)
+            Box(Modifier.spot("months")) { MonthGrid(a.months.takeLast(12), null) }
         }
         item(key = "receipts") { Heading(stringResource(R.string.receipts)) }
         if (pays.isEmpty()) item(key = "no-pays") { EmptyNote(Sym.ReceiptLong, stringResource(R.string.no_receipts), stringResource(R.string.no_receipts_body)) }
         pays.forEachIndexed { i, p ->
             item(key = p.id) {
                 GroupRow(
-                    i, pays.size, money(p.amount), sub = monthList(a.coverage[p.id].orEmpty()) + "\n" + mediumDate(p.date) + ", " + stringResource(p.mode.label),
+                    i, pays.size, money(p.amount), if (i == 0) Modifier.spot("receipts") else Modifier, sub = monthList(a.coverage[p.id].orEmpty()) + "\n" + mediumDate(p.date) + ", " + stringResource(p.mode.label),
                     leading = { SymTile(Sym.ReceiptLong) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Receipt(p.id)) },
                 )
             }
@@ -360,7 +362,7 @@ private fun MyStudyTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student
     val today = LocalRepo.current.today()
     TabPage(pad, stringResource(R.string.tab_study), onSettings = { nav.go(Route.Settings) }) {
         item(key = "shelves") {
-            Chips(Shelf.entries.map { it to stringResource(it.label) }, { it == shelf }, { shelf = it })
+            Chips(Shelf.entries.map { it to stringResource(it.label) }, { it == shelf }, { shelf = it }, Modifier.spot("shelves"))
             Spacer(Modifier.height(16.dp))
         }
         shelf(data, data.materialsFor(s), shelf, today, false) { }

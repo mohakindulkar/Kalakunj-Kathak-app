@@ -1,5 +1,7 @@
 package app.avartan.ui.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -103,8 +105,10 @@ fun AvartanTheme(role: Role?, mode: ThemeMode = ThemeMode.System, dynamic: Boole
             motionScheme = MotionScheme.expressive(),
             shapes = shapes,
             typography = type,
-            content = content,
-        )
+        ) {
+            // Compose starts text off as black. Set here, a screen without its own Surface still reads in the dark.
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
+        }
     }
 }
 

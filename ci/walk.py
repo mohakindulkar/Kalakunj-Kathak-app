@@ -20,17 +20,23 @@ wed = datetime.date.today(); wed += datetime.timedelta(days=(2 - wed.weekday()) 
 sh(f"date {wed:%m%d}1835{wed:%Y}.00")
 
 def begin(role):
-    if part == "teacher":  # Once with animations on, exactly as a new user sees it.
-        sh(f"am start -n {PKG}/.MainActivity"); time.sleep(0.45); shot("splash"); time.sleep(3); shot("welcome")
-        sh(f"am force-stop {PKG}")
-    sh("settings put global animator_duration_scale 0")
-    sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
+    animated = part == "teacher"  # Once with animations on, exactly as a new user sees it.
+    if not animated: sh("settings put global animator_duration_scale 0")
+    sh(f"am start -n {PKG}/.MainActivity")
+    if animated: time.sleep(0.45); shot("splash")
+    time.sleep(3); shot("welcome")
     tap(role); shot("tour")
-    tap("Look around a sample class first"); time.sleep(1); shot("home")
+    tap("Look around a sample class first"); time.sleep(1.5)
+    if part == "reminders": skip_tips()
+    else: tips(part)
+    if animated:
+        sh(f"am force-stop {PKG}"); sh("settings put global animator_duration_scale 0")
+        sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
+    shot("home")
 
 def teacher():
     begin("I teach")
-    tap("Take attendance"); tap("Scan"); time.sleep(3); shot("scan"); back()
+    tap("Take attendance"); tips("roll"); tap("Scan"); time.sleep(3); shot("scan"); back()
     tap("Swara"); shot("roll")
     tap("Save: ", exact=False); expect("Attendance saved"); shot("roll-saved")
     if api >= 33:
@@ -38,22 +44,22 @@ def teacher():
     if "8 of 9 here" not in notes(): problems.append("no live notification for the class")
     back()
     for tab in ("Students", "Fees", "Notices", "Study"): tap(tab); shot(tab.lower())
-    tap("Students"); tap("Gauri Bhosale", scroll=6); shot("student-page")
-    tap("Record a payment"); tap("Save ₹", exact=False); expect("Share the receipt"); shot("receipt")
+    tap("Students"); tap("Gauri Bhosale", scroll=6); tips("student-page"); shot("student-page")
+    tap("Record a payment"); tips("record"); tap("Save ₹", exact=False); time.sleep(1); tips("receipt"); expect("Share the receipt"); shot("receipt")
     tap("Share the receipt"); time.sleep(2); shot("share-sheet"); back()
     pdf = adb("shell", f"cat /data/data/{PKG}/cache/receipts/*.pdf", binary=True)
     if not pdf.startswith(b"%PDF-"): problems.append(f"no receipt PDF: {pdf[:200]}")
     back(); back()
-    tap("Settings"); shot("settings")
+    tap("Settings"); tips("settings"); shot("settings")
     tap("Check for updates"); time.sleep(4); shot("update-check")
-    tap("See what students see"); time.sleep(1.5); expect("Namaste, Aarohi")
+    tap("See what students see"); time.sleep(1.5); skip_tips(); expect("Namaste, Aarohi")
 
 def student():
     begin("I learn")
     expect("Namaste, Aarohi")
     tap("Show my pass"); shot("pass"); back()
     tap("Fees"); shot("student-fees")
-    tap("Pay now"); shot("pay")
+    tap("Pay now"); tips("pay"); shot("pay")
     tap("Credit or debit card", scroll=4); shot("test-checkout"); back()
     back()
 

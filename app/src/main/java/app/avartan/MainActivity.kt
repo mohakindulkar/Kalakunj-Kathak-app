@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        runAtFullSpeed()
         var bars = {}
         splash.setOnExitAnimationListener { leaving ->
             leaving.view.animate().alpha(0f).setDuration(260).withEndAction {
@@ -68,6 +69,22 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         dest.value = intent.getStringExtra(DEST)
+    }
+
+    /**
+     * Phones with a 90 or 120 Hz screen often leave an app they don't know at 60. This asks for the
+     * fastest rate the screen has at the size it is already using. Battery saver still wins.
+     */
+    private fun runAtFullSpeed() {
+        @Suppress("DEPRECATION")
+        val screen = (if (Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay) ?: return
+        val now = screen.mode
+        val fastest = screen.supportedModes
+            .filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
+            .maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = fastest.modeId }
+        // Android 15 and later may slow animations down to save power; ask it not to.
+        if (Build.VERSION.SDK_INT >= 35) window.isFrameRatePowerSavingsBalanced = false
     }
 
     companion object {

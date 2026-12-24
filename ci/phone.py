@@ -48,6 +48,23 @@ def tap(text, exact=True, must=True, scroll=0):
 
 def expect(text, exact=False):
     if find(text, exact) is None: problems.append(f"expected to see '{text}'"); shot("expected-" + re.sub(r"\W+", "-", text)[:24])
+def first(*texts, tries=4):
+    """Whichever of these is on screen."""
+    for t in range(tries):
+        seen = {n.get("text", "") for n in nodes()}
+        for x in texts:
+            if x in seen: return x
+        time.sleep(0.6)
+def tips(name):
+    """Follows the guided tour on this page to its end, with a picture of every stop."""
+    for n in range(1, 16):
+        button = first("Show me", "Next", "Done")
+        if button is None: problems.append(f"the {name} tips stopped at {n}"); return
+        shot(f"tip-{name}-{n:02d}"); tap(button); time.sleep(0.6)
+        if button == "Done": return
+    problems.append(f"the {name} tips never end")
+def skip_tips():
+    if first("Skip"): tap("Skip"); time.sleep(0.5)
 def back(): sh("input keyevent BACK"); time.sleep(0.8)
 def notes(): return sh("dumpsys notification --noredact")
 

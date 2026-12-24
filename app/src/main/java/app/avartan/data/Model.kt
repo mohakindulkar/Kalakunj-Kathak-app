@@ -201,6 +201,9 @@ data class Prefs(
     /** Reminders up to this moment have been shown. */
     val remindedUntil: Long = 0,
     val askedNotifications: Boolean = false,
+    /** Tips on or off, and the ones already seen. */
+    val tips: Boolean = true,
+    val toured: Set<String> = emptySet(),
 )
 
 object DateSerializer : KSerializer<LocalDate> {

@@ -1,5 +1,6 @@
 package app.avartan.ui.teacher
 
+import app.avartan.ui.guide.spot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,7 +73,7 @@ fun BatchesPage(nav: Nav) {
             item(key = b.id) {
                 val n = data.inBatch(b.id).size
                 GroupRow(
-                    i, list.size, b.name,
+                    i, list.size, b.name, if (i == 0) Modifier.spot("first") else Modifier,
                     sub = "${daysList(b.weekdays())}\n${stringResource(R.string.class_line, clockTime(b.start), clockTime(b.end))}\n${pluralStringResource(R.plurals.students, n, n)}",
                     leading = { SymTile(Sym.Groups2) },
                     trailing = { Text(stringResource(R.string.per_month, money(Ledger.rateIn(b.rates, month) ?: 0)), style = MaterialTheme.typography.labelLarge) },

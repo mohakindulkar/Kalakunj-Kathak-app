@@ -1,5 +1,6 @@
 package app.avartan.ui.settings
 
+import app.avartan.ui.guide.spot
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Intent
@@ -110,8 +111,8 @@ fun SettingsPage(nav: Nav) {
             Heading(stringResource(R.string.your_class))
             GroupRow(0, 4, data.institute?.name.orEmpty(), sub = stringResource(R.string.class_details_sub), leading = { SymTile(Sym.School) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.EditInstitute) })
             GroupRow(1, 4, stringResource(R.string.batches), sub = data.batches.joinToString(", ") { it.name }, leading = { SymTile(Sym.Groups) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Batches) })
-            GroupRow(2, 4, stringResource(R.string.getting_paid), sub = data.institute?.upiId?.ifBlank { null } ?: stringResource(R.string.no_upi_yet), leading = { SymTile(Sym.AccountBalance) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.PaymentSetup) })
-            GroupRow(3, 4, stringResource(R.string.backup), sub = stringResource(R.string.backup_sub), leading = { SymTile(Sym.Backup) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Backup) })
+            GroupRow(2, 4, stringResource(R.string.getting_paid), Modifier.spot("upi"), sub = data.institute?.upiId?.ifBlank { null } ?: stringResource(R.string.no_upi_yet), leading = { SymTile(Sym.AccountBalance) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.PaymentSetup) })
+            GroupRow(3, 4, stringResource(R.string.backup), Modifier.spot("backup"), sub = stringResource(R.string.backup_sub), leading = { SymTile(Sym.Backup) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Backup) })
         }
         item(key = "remind") {
             Heading(stringResource(R.string.reminders))
@@ -127,7 +128,7 @@ fun SettingsPage(nav: Nav) {
             SwitchRow(0, 3, Sym.Payments, stringResource(R.string.fee_reminders), stringResource(if (teacher) R.string.fee_reminders_teacher else R.string.fee_reminders_student), prefs.feeReminders) { on -> repo.setPrefs { it.copy(feeReminders = on) } }
             if (teacher) SwitchRow(1, 3, Sym.HowToReg, stringResource(R.string.attendance_nudge), stringResource(R.string.attendance_nudge_sub), prefs.attendanceNudge) { on -> repo.setPrefs { it.copy(attendanceNudge = on) } }
             else SwitchRow(1, 3, Sym.Schedule, stringResource(R.string.class_reminders), stringResource(R.string.class_reminders_sub), prefs.classReminders) { on -> repo.setPrefs { it.copy(classReminders = on) } }
-            GroupRow(2, 3, stringResource(R.string.reminder_time), sub = clockTime(prefs.reminderTime), leading = { SymTile(Sym.Notifications) }, trailing = { Symbol(Sym.Edit, size = 20.dp) }, onClick = { timing = true })
+            GroupRow(2, 3, stringResource(R.string.reminder_time), Modifier.spot("time"), sub = clockTime(prefs.reminderTime), leading = { SymTile(Sym.Notifications) }, trailing = { Symbol(Sym.Edit, size = 20.dp) }, onClick = { timing = true })
         }
         item(key = "look") {
             Heading(stringResource(R.string.look_language))
@@ -135,7 +136,7 @@ fun SettingsPage(nav: Nav) {
             Spacer(Modifier.height(10.dp))
             // Each language is written in itself, so whoever needs it can find it.
             val lang = LocalConfiguration.current.language()
-            Segments(listOf("en" to "English", "mr" to "मराठी"), if (lang == "mr") "mr" else "en", { l -> if (activity != null) MainActivity.speak(activity, repo, l) })
+            Segments(listOf("en" to "English", "mr" to "मराठी"), if (lang == "mr") "mr" else "en", { l -> if (activity != null) MainActivity.speak(activity, repo, l) }, Modifier.spot("language"))
             if (Build.VERSION.SDK_INT >= 31) {
                 Spacer(Modifier.height(12.dp))
                 SwitchRow(0, 1, Sym.Palette, stringResource(R.string.wallpaper_colours), stringResource(R.string.wallpaper_colours_sub), prefs.dynamicColor) { on -> repo.setPrefs { it.copy(dynamicColor = on) } }
@@ -144,8 +145,12 @@ fun SettingsPage(nav: Nav) {
         item(key = "more") {
             Heading(stringResource(R.string.more))
             val canLock = teacher && ctx.getSystemService(KeyguardManager::class.java).isDeviceSecure
-            val n = if (canLock) 4 else 3
-            if (canLock) SwitchRow(0, n, Sym.Lock, stringResource(R.string.lock_app), stringResource(R.string.lock_app_sub), prefs.lockTeacher) { on -> repo.setPrefs { it.copy(lockTeacher = on) } }
+            val n = if (canLock) 5 else 4
+            GroupRow(0, n, stringResource(R.string.see_tips), sub = stringResource(R.string.see_tips_sub), leading = { SymTile(Sym.TouchApp) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = {
+                nav.home()
+                repo.setPrefs { it.copy(tips = true, toured = emptySet()) }
+            })
+            if (canLock) SwitchRow(1, n, Sym.Lock, stringResource(R.string.lock_app), stringResource(R.string.lock_app_sub), prefs.lockTeacher) { on -> repo.setPrefs { it.copy(lockTeacher = on) } }
             val invite = stringResource(R.string.share_app_text, DOWNLOAD)
             val about = stringResource(R.string.feedback_text, BuildConfig.VERSION_NAME)
             GroupRow(n - 3, n, stringResource(R.string.share_app), leading = { SymTile(Sym.Share) }, onClick = { Send.share(ctx, invite) })

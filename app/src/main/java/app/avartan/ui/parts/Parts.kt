@@ -1,5 +1,8 @@
 package app.avartan.ui.parts
 
+import androidx.compose.ui.semantics.contentDescription
+import app.avartan.ui.guide.GuideList
+import app.avartan.ui.guide.spot
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -102,6 +105,7 @@ fun Page(
     content: LazyListScope.() -> Unit,
 ) {
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
+    GuideList(list)
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -120,7 +124,7 @@ fun Page(
         bottomBar = {
             if (bottom != null) Surface(color = MaterialTheme.colorScheme.surface) {
                 Box(Modifier.fillMaxWidth().imePadding().navigationBarsPadding(), contentAlignment = Alignment.Center) {
-                    Column(Modifier.widthIn(max = MaxWidth).fillMaxWidth().padding(horizontal = Gutter, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
+                    Column(Modifier.widthIn(max = MaxWidth).fillMaxWidth().padding(horizontal = Gutter, vertical = 12.dp).spot("bottom", pinned = true), verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
                 }
             }
         },
@@ -347,6 +351,18 @@ fun Chip(text: String, on: Boolean, modifier: Modifier = Modifier, onTap: () -> 
 
 @Composable
 fun FormLabel(text: String) = Text(text, Modifier.padding(top = 14.dp, bottom = 10.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+
+/** How far along a run of pages we are. [at] can fall between two of them. */
+@Composable
+fun PageBeads(count: Int, at: Float, label: String, modifier: Modifier = Modifier, arrange: Arrangement.Horizontal = Arrangement.Start) {
+    val c = MaterialTheme.colorScheme
+    Row(modifier.semantics { contentDescription = label }, horizontalArrangement = arrange, verticalAlignment = Alignment.CenterVertically) {
+        repeat(count) { i ->
+            val near = (1f - kotlin.math.abs(at - i)).coerceIn(0f, 1f)
+            Box(Modifier.padding(horizontal = 4.dp).size(width = (9 + 19 * near).dp, height = 9.dp).clip(CircleShape).background(androidx.compose.ui.graphics.lerp(c.outlineVariant, c.primary, near)))
+        }
+    }
+}
 
 /** Gives a little under the finger, then springs back. */
 @Composable

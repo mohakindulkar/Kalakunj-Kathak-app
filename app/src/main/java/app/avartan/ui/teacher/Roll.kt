@@ -1,5 +1,6 @@
 package app.avartan.ui.teacher
 
+import app.avartan.ui.guide.spot
 import android.media.AudioManager
 import android.media.ToneGenerator
 import androidx.compose.animation.AnimatedContent
@@ -142,14 +143,15 @@ fun RollPage(nav: Nav, batchId: String, date: LocalDate) {
                         }
                         if (date == repo.today()) {
                             Spacer(Modifier.width(12.dp))
-                            SoftButton(stringResource(R.string.scan), { nav.go(Route.ScanPasses(batchId, date.toString())) }, sym = Sym.QrCodeScanner)
+                            SoftButton(stringResource(R.string.scan), { nav.go(Route.ScanPasses(batchId, date.toString())) }, Modifier.spot("scan"), sym = Sym.QrCodeScanner)
                         }
                     }
                     Spacer(Modifier.height(18.dp))
                 }
                 students.chunked(3).forEach { row ->
                     item(key = row.first().id) {
-                        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val line = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                        Row(if (row.first() == students.first()) line.spot("tiles") else line, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             row.forEach { s ->
                                 MarkTile(s, marks[s.id] ?: Mark.Present, Modifier.weight(1f), onTap = {
                                     val next = if (marks[s.id] == Mark.Present) Mark.Absent else Mark.Present

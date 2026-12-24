@@ -1,5 +1,17 @@
 package app.avartan.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
+import kotlinx.coroutines.delay
+import app.avartan.ui.parts.LocalStill
+import app.avartan.ui.guide.Tours
+import app.avartan.ui.guide.LocalGuide
+import app.avartan.ui.guide.GuideOverlay
+import app.avartan.ui.guide.GuideEnd
+import app.avartan.ui.guide.Guide
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -82,6 +94,7 @@ fun classData(): ClassData = LocalRepo.current.data.collectAsState().value
 /** Where screens go next. */
 class Nav(private val stack: NavBackStack<NavKey>) {
     fun go(r: Route) { if (stack.lastOrNull() != r) stack.add(r) }
+    fun home() { while (stack.size > 1) stack.removeAt(stack.lastIndex) }
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     /** Leaves the current screen behind, for "saved, now look at it". */
     fun swap(r: Route) { val i = stack.lastIndex; stack.add(r); if (i > 0) stack.removeAt(i) }
@@ -112,7 +125,7 @@ private fun Portal(role: Role?, dest: MutableStateFlow<String?>) {
 
     if (role != null) {
         val repo = LocalRepo.current
-        AskToNotify()
+        AskToNotify(role)
         val ctx = LocalContext.current
         LaunchedEffect(role) {
             Shortcuts.set(ctx, role)
@@ -133,7 +146,11 @@ private fun Portal(role: Role?, dest: MutableStateFlow<String?>) {
     }
 
     val motion = MaterialTheme.motionScheme
-    SharedTransitionLayout {
+    val guide = remember { Guide() }
+    // While a tip is up, a screen reader should find the tip and not what it covers.
+    var tip by remember { mutableStateOf(false) }
+    CompositionLocalProvider(LocalGuide provides guide) { Box(Modifier.fillMaxSize()) {
+    SharedTransitionLayout(if (tip) Modifier.clearAndSetSemantics { } else Modifier) {
         CompositionLocalProvider(LocalShared provides this) {
             NavDisplay(
                 backStack = stack,
@@ -185,6 +202,28 @@ private fun Portal(role: Role?, dest: MutableStateFlow<String?>) {
             )
         }
     }
+    Tips(role, guide, stack.lastOrNull(), { tab.value = it }) { tip = it }
+    } }
+}
+
+/** The tips for whichever page is open, if they haven't been seen yet. */
+@Composable
+private fun Tips(role: Role?, guide: Guide, page: NavKey?, onTab: (String) -> Unit, onShow: (Boolean) -> Unit) {
+    val repo = LocalRepo.current
+    val prefs by repo.prefs.collectAsStateWithLifecycle()
+    val still = LocalStill.current
+    val tour = Tours.of(page, role)?.takeIf { prefs.role == role && prefs.tips && it.id !in prefs.toured }
+    var ready by remember(tour, page) { mutableStateOf(false) }
+    // Let the page arrive first.
+    LaunchedEffect(tour, page) { if (tour != null) { delay(if (still) 100 else 700); ready = true } }
+    LaunchedEffect(ready) { onShow(ready) }
+    if (tour != null && ready) key(tour.id) {
+        GuideOverlay(guide, tour, onTab) { end ->
+            ready = false
+            if (end != GuideEnd.Nothing) repo.setPrefs { it.copy(toured = it.toured + tour.id, tips = it.tips && (end == GuideEnd.Done || tour != Tours.main(role))) }
+            if (tour == Tours.main(role)) onTab("home")
+        }
+    }
 }
 
 @Composable
@@ -199,14 +238,17 @@ fun Modifier.carried(key: String): Modifier {
     return with(shared) { this@carried.sharedElement(rememberSharedContentState(key), screen) }
 }
 
-/** Reminders are the point of the app, so ask once, right after someone enters a portal. */
+/** Reminders are the point of the app, so ask once, as soon as someone has settled into a portal. */
 @Composable
-private fun AskToNotify() {
+private fun AskToNotify(role: Role) {
     val repo = LocalRepo.current
     if (Build.VERSION.SDK_INT < 33) return
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    LaunchedEffect(Unit) {
-        if (!repo.prefs.value.askedNotifications) {
+    val prefs by repo.prefs.collectAsStateWithLifecycle()
+    // One thing at a time: the tips come first.
+    val free = !prefs.tips || Tours.main(role)?.id in prefs.toured
+    LaunchedEffect(free) {
+        if (free && !repo.prefs.value.askedNotifications) {
             repo.setPrefs { it.copy(askedNotifications = true) }
             ask.launch(Manifest.permission.POST_NOTIFICATIONS)
         }

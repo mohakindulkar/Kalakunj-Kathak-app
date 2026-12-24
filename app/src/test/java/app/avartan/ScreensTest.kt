@@ -3,7 +3,8 @@ package app.avartan
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -69,7 +70,8 @@ private const val TALL = "w400dp-h1700dp-xhdpi"
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = PHONE)
-class ScreensTest {
+open class ScreensTest {
+    protected open val night = false
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val nav = Nav(NavBackStack<NavKey>(Route.TeacherHome, Route.Settings))
@@ -77,11 +79,14 @@ class ScreensTest {
     private val student = sampleRepo(Role.Student)
 
     private fun shoot(name: String, repo: Repo = teacher, content: @Composable () -> Unit) {
+        if (night) repo.setPrefs { it.copy(theme = ThemeMode.Dark) }
         compose.setContent {
             val prefs = repo.prefs.value
             CompositionLocalProvider(LocalRepo provides repo, LocalStill provides true) {
                 AvartanTheme(prefs.role, prefs.theme) {
-                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { content() }
+                    // The same bare background as AppRoot. A Surface here would lend its text colour to
+                    // screens that forgot their own, and hide that they had.
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { content() }
                 }
             }
         }
@@ -90,13 +95,14 @@ class ScreensTest {
 
     private fun snap(name: String) {
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+        val file = "build/outputs/roborazzi/$name${if (night) "_dark" else ""}.png"
+        compose.onRoot().captureRoboImage(file)
+        compose.assertReadable(file)
     }
 
     private fun home(name: String, tab: String, repo: Repo = teacher) =
         shoot(name, repo) { if (repo.prefs.value.role == Role.Teacher) TeacherHome(nav, MutableStateFlow(tab)) else StudentHome(nav, MutableStateFlow(tab)) }
 
-    private fun dark(repo: Repo) = repo.also { r -> r.setPrefs { it.copy(theme = ThemeMode.Dark) } }
 
     @Test fun welcome() = shoot("welcome", Repo(MemoryStorage())) { WelcomePage(nav) }
     @Test fun teacherTour() = shoot("tour_teacher", Repo(MemoryStorage())) { TeacherTour(nav) }
@@ -114,13 +120,11 @@ class ScreensTest {
     @Test fun join() = shoot("join", Repo(MemoryStorage())) { JoinPage(nav) }
 
     @Test @Config(qualifiers = TALL) fun today() = home("teacher_today", "home")
-    @Test fun todayDark() = home("teacher_today_dark", "home", dark(teacher))
     @Test @Config(qualifiers = "mr-$PHONE") fun todayMarathi() = home("teacher_today_mr", "home")
     @Test fun todayEmpty() = home("teacher_empty", "home", Repo(MemoryStorage(ClassData(Institute("Test Class", "Meera Rao"), listOf(evening)), Prefs(role = Role.Teacher)), TestClock(WEDNESDAY)))
     @Test fun students() = home("teacher_students", "students")
     @Test @Config(qualifiers = TALL) fun fees() = home("teacher_fees", "fees")
     @Test @Config(qualifiers = "mr-$PHONE") fun feesMarathi() = home("teacher_fees_mr", "fees")
-    @Test fun feesDark() = home("teacher_fees_dark", "fees", dark(teacher))
     @Test fun notices() = home("teacher_notices", "notices")
     @Test fun study() = home("teacher_study", "study")
     @Test @Config(qualifiers = TALL) fun studentPage() = shoot("student_page") { StudentPage(nav, "s-8") }
@@ -147,7 +151,6 @@ class ScreensTest {
     }
 
     @Test @Config(qualifiers = TALL) fun studentToday() = home("student_home", "home", student)
-    @Test fun studentTodayDark() = home("student_home_dark", "home", dark(student))
     @Test @Config(qualifiers = "mr-$PHONE") fun studentTodayMarathi() = home("student_home_mr", "home", student)
     @Test fun studentClasses() = home("student_classes", "classes", student)
     @Test @Config(qualifiers = TALL) fun studentFees() = home("student_fees", "fees", student)
@@ -179,3 +182,6 @@ class ScreensTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.5f) fun small() = home("teacher_today_small", "home")
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.5f) fun smallStudent() = home("student_home_small", "home", student)
 }
+
+/** All of it again in the dark. */
+class DarkScreensTest : ScreensTest() { override val night = true }

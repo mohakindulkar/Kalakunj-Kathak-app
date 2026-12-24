@@ -1,5 +1,6 @@
 package app.avartan.ui.teacher
 
+import app.avartan.ui.guide.spot
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -145,7 +146,7 @@ fun StudyTab(nav: Nav, pad: PaddingValues) {
     var shelf by rememberSaveable { mutableStateOf(Shelf.Lessons) }
     TabPage(pad, stringResource(R.string.tab_study), onSettings = { nav.go(Route.Settings) }, extraBottom = true) {
         item(key = "shelves") {
-            Chips(Shelf.entries.map { it to stringResource(it.label) }, { it == shelf }, { shelf = it })
+            Chips(Shelf.entries.map { it to stringResource(it.label) }, { it == shelf }, { shelf = it }, Modifier.spot("shelves"))
             Spacer(Modifier.height(16.dp))
         }
         shelf(data, data.materials, shelf, repo.today(), true) { Shelves.forget(ctx, it); repo.deleteMaterial(it.id) }
@@ -284,7 +285,7 @@ fun ExamPage(nav: Nav, id: String) {
         }
         students.forEach { s ->
             item(key = s.id) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(if (s == students.first()) Modifier.fillMaxWidth().spot("first") else Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Avatar(s, 44.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) { Text(s.name, style = MaterialTheme.typography.titleMedium) }

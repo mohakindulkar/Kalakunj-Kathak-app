@@ -1,5 +1,6 @@
 package app.avartan.ui.teacher
 
+import app.avartan.ui.guide.spot
 import app.avartan.ui.parts.FactRow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -110,14 +111,14 @@ fun FeesTab(nav: Nav, pad: PaddingValues) {
             }
             Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                 val order = m.settled + m.open
-                FeeRing(m, Modifier.size(272.dp), backing = c.surface, onTap = { i -> order.getOrNull(i)?.let { nav.go(Route.StudentPage(it.student.id)) } }) {
+                FeeRing(m, Modifier.spot("ring").size(272.dp), backing = c.surface, onTap = { i -> order.getOrNull(i)?.let { nav.go(Route.StudentPage(it.student.id)) } }) {
                     Text(money(m.collected), style = MaterialTheme.typography.headlineLarge)
                     Text(stringResource(R.string.of_amount, money(m.expected)), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
                     if (m.toCome > 0) Text(stringResource(R.string.to_come, money(m.toCome)), style = MaterialTheme.typography.titleSmall, color = LocalStatus.current.late)
                 }
             }
             Text(stringResource(R.string.ring_hint), Modifier.fillMaxWidth().padding(bottom = 18.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-            Segments(listOf(false to stringResource(R.string.unpaid_n, m.open.size), true to stringResource(R.string.paid_n, m.settled.size)), paidSide, { paidSide = it })
+            Segments(listOf(false to stringResource(R.string.unpaid_n, m.open.size), true to stringResource(R.string.paid_n, m.settled.size)), paidSide, { paidSide = it }, Modifier.spot("unpaid"))
             Spacer(Modifier.height(14.dp))
             val chase = m.rows.filter { it.account.outstanding > 0 }
             if (!paidSide && month == now && chase.size > 1) {
@@ -256,7 +257,7 @@ fun RecordPaymentPage(nav: Nav, studentId: String?) {
             val options = (1..maxOf(4, a.open.size + 1).coerceAtMost(6)).toList()
             Chips(options.map { it to pluralStringResource(R.plurals.n_months, it, it) } + (0 to stringResource(R.string.other_amount)), { if (it == 0) other else !other && it == count }, {
                 if (it == 0) other = true else { other = false; count = it }
-            })
+            }, Modifier.spot("amount"))
             Spacer(Modifier.height(14.dp))
             if (other) Field(amountText, { amountText = it.filter(Char::isDigit).take(7) }, stringResource(R.string.amount), prefix = "₹", type = KeyboardType.Number, hint = stringResource(R.string.other_amount_hint))
             else Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxWidth()) {

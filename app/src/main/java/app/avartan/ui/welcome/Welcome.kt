@@ -1,5 +1,6 @@
 package app.avartan.ui.welcome
 
+import app.avartan.ui.parts.PageBeads
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -175,24 +176,13 @@ private fun Tour(steps: List<TourStep>, last: String, nav: Nav, onDone: () -> Un
             }
             Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
                 val atEnd = pager.currentPage == steps.lastIndex
-                PageBeads(steps.size, pager.currentPage + pager.currentPageOffsetFraction)
+                PageBeads(steps.size, pager.currentPage + pager.currentPageOffsetFraction, stringResource(R.string.n_of_m, pager.currentPage + 1, steps.size), Modifier.fillMaxWidth(), Arrangement.Center)
                 Spacer(Modifier.height(16.dp))
                 MainButton(if (atEnd) last else stringResource(R.string.next), onClick = {
                     if (atEnd) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
                 })
                 TextButton(onClick = onSample, Modifier.fillMaxWidth().padding(top = 4.dp).height(48.dp)) { Text(sample) }
             }
-        }
-    }
-}
-
-@Composable
-private fun PageBeads(count: Int, at: Float) {
-    val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        repeat(count) { i ->
-            val near = (1f - kotlin.math.abs(at - i)).coerceIn(0f, 1f)
-            Surface(Modifier.padding(horizontal = 4.dp).size(width = (9 + 19 * near).dp, height = 9.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.lerp(c.outlineVariant, c.primary, near)) { }
         }
     }
 }

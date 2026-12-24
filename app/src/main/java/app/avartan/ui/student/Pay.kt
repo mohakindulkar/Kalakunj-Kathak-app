@@ -1,5 +1,6 @@
 package app.avartan.ui.student
 
+import app.avartan.ui.guide.spot
 import app.avartan.ui.theme.onHero
 import app.avartan.ui.theme.hero
 import android.content.ClipData
@@ -144,10 +145,11 @@ fun PayPage(nav: Nav, claim: Boolean) {
                 }
             }
             Spacer(Modifier.height(14.dp))
-            MonthChips(count, a.open.size) { count = it }
+            Box(Modifier.spot("count")) { MonthChips(count, a.open.size) { count = it } }
         }
         item(key = "upi") {
             Heading(stringResource(R.string.pay_upi))
+            Column(Modifier.fillMaxWidth().spot("upi")) {
             if (!ready) {
                 GroupRow(0, 1, stringResource(R.string.upi_missing), sub = stringResource(if (i.sample) R.string.upi_missing_sample else R.string.upi_missing_body, teacher), leading = { SymTile(Sym.AccountBalance) })
             } else {
@@ -180,6 +182,7 @@ fun PayPage(nav: Nav, claim: Boolean) {
                 }
                 Text(stringResource(R.string.upi_free), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            }
         }
         item(key = "gateway") {
             Heading(stringResource(R.string.other_ways))
@@ -199,7 +202,7 @@ fun PayPage(nav: Nav, claim: Boolean) {
         }
         item(key = "done") {
             Spacer(Modifier.height(24.dp))
-            SoftButton(stringResource(R.string.already_paid), { claiming = true }, Modifier.fillMaxWidth().height(54.dp), Sym.TaskAlt)
+            SoftButton(stringResource(R.string.already_paid), { claiming = true }, Modifier.fillMaxWidth().height(54.dp).spot("told"), Sym.TaskAlt)
         }
     }
 

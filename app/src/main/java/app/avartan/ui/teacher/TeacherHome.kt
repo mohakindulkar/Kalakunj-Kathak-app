@@ -1,5 +1,7 @@
 package app.avartan.ui.teacher
 
+import androidx.compose.foundation.layout.Box
+import app.avartan.ui.guide.spot
 import app.avartan.ui.theme.onHero
 import app.avartan.ui.theme.hero
 import androidx.compose.foundation.layout.Arrangement
@@ -109,7 +111,7 @@ fun TeacherHome(nav: Nav, jump: MutableStateFlow<String?>) {
 
 @Composable
 private fun Fab(text: String, sym: Sym, onClick: () -> Unit) =
-    SmallExtendedFloatingActionButton(onClick, containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
+    SmallExtendedFloatingActionButton(onClick, Modifier.spot("fab", pinned = true), containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
         Symbol(sym, size = 24.dp, fill = 1f); Spacer(Modifier.width(10.dp)); Text(text, style = MaterialTheme.typography.labelLarge)
     }
 
@@ -143,10 +145,10 @@ private fun TodayTab(nav: Nav, pad: PaddingValues, onTab: (String) -> Unit) {
         item(key = "update") { UpdateNote(nav) }
         if (data.institute?.sample == true) item(key = "sample") { SampleNote(nav) }
         item(key = "next") {
-            when {
+            Box(Modifier.spot("next")) { when {
                 data.batches.isEmpty() -> EmptyNote(Sym.Groups2, stringResource(R.string.no_batches), stringResource(R.string.no_batches_body), action = stringResource(R.string.add_batch)) { nav.go(Route.EditBatch()) }
                 next != null -> NextClass(nav, next, now) { cancelling = next }
-            }
+            } }
         }
         if (data.active.isEmpty() && data.batches.isNotEmpty()) item(key = "nobody") {
             EmptyNote(Sym.PersonAdd, stringResource(R.string.no_students), stringResource(R.string.no_students_body), action = stringResource(R.string.add_student)) { nav.go(Route.EditStudent()) }
@@ -263,7 +265,7 @@ private fun SlotRow(nav: Nav, s: Slot, i: Int, n: Int, total: Int) {
 private fun FeesCard(nav: Nav, m: app.avartan.data.MonthSummary, claims: Int, onOpen: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.padding(top = 24.dp)) {
-        SpringCard(onOpen, Modifier.fillMaxWidth()) {
+        SpringCard(onOpen, Modifier.fillMaxWidth().spot("fees")) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 FeeRing(m, Modifier.size(132.dp), backing = c.surfaceContainer) {
                     Text(stringResource(R.string.n_slash_m, m.settled.size, m.rows.size), style = MaterialTheme.typography.titleLarge)

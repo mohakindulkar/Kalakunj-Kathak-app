@@ -3,6 +3,7 @@ package app.avartan
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import app.avartan.data.AppJson
@@ -23,7 +24,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowDisplayManager
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -139,5 +142,14 @@ class PhoneTest {
         val r = AppJson.decodeFromString(Release.serializer(), f.readText())
         assertTrue(r.versionCode >= 1)
         assertEquals("the APK beside it must be the one described", r.sizeBytes, File("../dist/Avartan.apk").length())
+    }
+
+    @Test fun `the app asks for the fastest rate the screen has at its own size`() {
+        val now = ctx.getSystemService(DisplayManager::class.java).getDisplay(0).mode
+        fun mode(id: Int, scale: Int, hz: Float) = ShadowDisplayManager.ModeBuilder.modeBuilder(id)
+            .setWidth(now.physicalWidth * scale).setHeight(now.physicalHeight * scale).setRefreshRate(hz).build()
+        ShadowDisplayManager.setSupportedModes(0, mode(1, 1, 60f), mode(2, 1, 120f), mode(3, 1, 90f), mode(4, 2, 144f))
+        val window = Robolectric.buildActivity(MainActivity::class.java).create().get().window
+        assertEquals(2, window.attributes.preferredDisplayModeId)
     }
 }

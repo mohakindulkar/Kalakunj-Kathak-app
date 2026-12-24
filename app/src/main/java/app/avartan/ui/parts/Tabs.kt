@@ -1,5 +1,7 @@
 package app.avartan.ui.parts
 
+import app.avartan.ui.guide.GuideList
+import app.avartan.ui.guide.spot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.remember
@@ -69,7 +71,7 @@ fun TabShell(
             ShortNavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 tabs.forEach { t ->
                     ShortNavigationBarItem(
-                        selected = t.key == picked, onClick = { onPick(t.key) },
+                        selected = t.key == picked, onClick = { onPick(t.key) }, modifier = Modifier.spot("tab-${t.key}", pinned = true),
                         icon = {
                             BadgedBox(badge = { if (t.badge > 0) CompositionLocalProvider(LocalDensity provides labels) { Badge(Modifier.offset(x = 7.dp)) { Text("${t.badge}") } } }) { FillingSymbol(t.sym, t.key == picked) }
                         },
@@ -93,9 +95,11 @@ fun TabShell(
 /** A tab's page: big title that scrolls away with the content, and the way into settings. */
 @Composable
 fun TabPage(pad: PaddingValues, title: String, sub: String? = null, onSettings: (() -> Unit)?, extraBottom: Boolean = false, content: LazyListScope.() -> Unit) {
+    val list = rememberLazyListState()
+    GuideList(list)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
-            state = rememberLazyListState(), modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
+            state = list, modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
             contentPadding = PaddingValues(start = Gutter, end = Gutter, top = pad.calculateTopPadding() + 8.dp, bottom = pad.calculateBottomPadding() + if (extraBottom) 96.dp else 24.dp),
         ) {
             item(key = "title") {
@@ -106,7 +110,7 @@ fun TabPage(pad: PaddingValues, title: String, sub: String? = null, onSettings: 
                     }
                     if (onSettings != null) {
                         val label = stringResource(R.string.settings)
-                        Surface(onClick = onSettings, shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.semantics { contentDescription = label }) {
+                        Surface(onClick = onSettings, shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.spot("settings").semantics { contentDescription = label }) {
                             Symbol(Sym.Settings, Modifier.padding(12.dp))
                         }
                     }

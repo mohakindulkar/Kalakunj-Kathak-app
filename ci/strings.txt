@@ -576,3 +576,78 @@ n_digest#one | {1d} student is late with fees: {2s} | {1d} विद्यार
 n_digest#other | {1d} students are late with fees: {2s} | {1d} विद्यार्थ्यांची फी राहिली: {2s}
 n_digest_body | Tap to remind them on WhatsApp. | WhatsApp वर आठवण करायला टॅप करा.
 n_live_body | {1d} of {2d} here, ends {3s} | {2d} पैकी {1d} हजर, {3s} ला संपेल
+
+# The guided tour: short, plain, one idea each. ToursTest keeps each portal's walk under two minutes.
+see_tips | Show me around | ॲप कसं वापरायचं ते दाखवा
+see_tips_sub | The tips from the first day, again | पहिल्या दिवशीच्या टिप्स, पुन्हा
+g_show | Show me | दाखवा
+g_hi | A quick look around | एक झटपट ओळख
+g_hi_body | A few short tips, under two minutes in all. If you skip them, they wait for you in Settings. | काही छोट्या टिप्स, दोन मिनिटांपेक्षा कमी वेळ. आत्ता वगळल्या तरी सेटिंग्जमध्ये नंतर पाहता येतील.
+g_next | Your next class | तुमचा पुढचा क्लास
+g_next_body | It is always at the top. When it is time, take attendance right here. | तो नेहमी सगळ्यात वर असतो. वेळ झाली की इथूनच हजेरी घ्या.
+g_fees | This month’s fees | या महिन्याची फी
+g_fees_body | Each bead is a student. A filled bead has paid, an empty one has not. | प्रत्येक मणी म्हणजे एक विद्यार्थी. भरलेला मणी म्हणजे फी आली, रिकामा म्हणजे बाकी.
+g_students | All your students | तुमचे सगळे विद्यार्थी
+g_students_body | Tap a name to see their fees, attendance and phone number. | नावावर टॅप केलं की फी, हजेरी आणि फोन नंबर दिसतो.
+g_add_body | Add them here, then send one WhatsApp message to connect their app. | इथे जोडा, मग एक WhatsApp मेसेज पाठवून त्यांचं ॲप जोडा.
+g_ring | Who has paid | फी कोणी दिली
+g_ring_body | Tap a bead to open that student. The arrows change the month. | मण्यावर टॅप केलं की तो विद्यार्थी उघडतो. बाणांनी महिना बदलतो.
+g_unpaid | Who has not | कोणाची बाकी आहे
+g_unpaid_body | Everyone still to pay is listed below this. The chat button writes the reminder for you. | ज्यांची फी बाकी आहे ते सगळे याच्या खाली दिसतात. चॅटचं बटण आठवणीचा मेसेज लिहून देतं.
+g_record_body | Got cash or a transfer? Save it here and the receipt is ready to share. | रोख किंवा बँकेतून फी आली? इथे नोंदवा, पावती लगेच तयार.
+g_notice | Tell everyone at once | सगळ्यांना एकदम सांगा
+g_notice_body | Class cancelled, new time, an event: write it once, for one batch or for everyone. | क्लास रद्द, नवीन वेळ, कार्यक्रम: एकदाच लिहा, एका बॅचसाठी किंवा सगळ्यांसाठी.
+g_study | Lessons, photos and exams | धडे, फोटो आणि परीक्षा
+g_study_body | Keep videos, photos, assignments and books here. Exam marks are below them. | व्हिडिओ, फोटो, असाइनमेंट आणि पुस्तकं इथे ठेवा. परीक्षेचे गुण त्याखाली असतात.
+g_settings_body | Add your UPI ID, change the language, update the app, or see these tips again. | तुमचा UPI ID भरा, भाषा बदला, ॲप अपडेट करा किंवा या टिप्स पुन्हा पाहा.
+g_fee_mine | Your fees | तुमची फी
+g_fee_mine_body | What is due always shows here. Pay now takes you to your UPI app. | बाकी असलेली फी नेहमी इथे दिसते. ‘आत्ता भरा’ वरून तुमच्या UPI ॲपवर जाता येतं.
+g_next_mine_body | The day, time and place. On class days your pass is here too. | दिवस, वेळ आणि जागा. क्लासच्या दिवशी तुमचा पासही इथेच असतो.
+g_pass | Your pass | तुमचा पास
+g_pass_body | Show it at the door. Your teacher scans it and you are marked here. | दारात दाखवा. शिक्षकांनी स्कॅन केला की तुमची हजेरी लागते.
+g_coming | The next two weeks | पुढचे दोन आठवडे
+g_coming_body | Your classes come first. Exams and lessons you missed are further down. | आधी तुमचे क्लास. परीक्षा आणि चुकलेले धडे आणखी खाली.
+g_months_body | A tick means paid. An exclamation mark means it is late. | बरोबरची खूण म्हणजे फी भरली. उद्गारचिन्ह म्हणजे उशीर झाला.
+g_receipts | Your receipts | तुमच्या पावत्या
+g_receipts_body | Every payment gets one. Tap it to open or share. | प्रत्येक फीची पावती मिळते. उघडायला किंवा पाठवायला टॅप करा.
+g_notices_body | Cancelled classes, new times and events. A red number means something new. | रद्द झालेले क्लास, नवीन वेळा आणि कार्यक्रम. लाल आकडा म्हणजे काहीतरी नवीन.
+g_shelf | Lessons and photos | धडे आणि फोटो
+g_shelf_body | Practice videos, photos, assignments and books from your teacher. | शिक्षकांनी दिलेले सरावाचे व्हिडिओ, फोटो, असाइनमेंट आणि पुस्तकं.
+g_settings_mine_body | Change the language or the reminder time, or see these tips again. | भाषा किंवा आठवणीची वेळ बदला, किंवा या टिप्स पुन्हा पाहा.
+g_roll | Everyone starts as here | सुरुवातीला सगळे हजर
+g_roll_body | Tap whoever is away. Press and hold for late. | जे आले नाहीत त्यांच्यावर टॅप करा. उशिरा आले तर दाबून धरा.
+g_scan | Or scan at the door | किंवा दारात स्कॅन करा
+g_scan_body | Point your camera at each student’s pass and they are marked here. | प्रत्येकाच्या पासवर कॅमेरा धरा, हजेरी आपोआप लागते.
+g_save_roll | Save when you are done | झालं की सेव्ह करा
+g_save_roll_body | Then you can message the families of whoever is away. | मग जे आले नाहीत त्यांच्या घरी मेसेज पाठवता येतो.
+g_connect | Call, remind, connect | फोन, आठवण, ॲप
+g_connect_body | Connect app sends them this app with their own fees and classes in it. | ‘ॲप जोडा’ वरून त्यांच्या फी आणि क्लाससह हे ॲप पाठवता येतं.
+g_month_tap | Tap a month | महिन्यावर टॅप करा
+g_month_tap_body | See what was paid, or let that month go if they were unwell. | किती फी आली ते पाहा, किंवा आजारी असतील तर तो महिना माफ करा.
+g_amount | Pick the months | महिने निवडा
+g_amount_body | The oldest unpaid month is filled first. | सगळ्यात जुना बाकी महिना आधी भरला जातो.
+g_receipt_body | It goes as a PDF, on WhatsApp or anywhere else. | ती PDF म्हणून WhatsApp वर किंवा कुठेही पाठवता येते.
+g_invite_qr | Scan to connect | जोडायला स्कॅन करा
+g_invite_qr_body | If they are next to you, they tap I learn in Avartan and scan this. | ते जवळ असतील तर आवर्तनमध्ये ‘मी शिकते / शिकतो’ वर टॅप करून हे स्कॅन करतात.
+g_invite_send | Or send it | किंवा पाठवा
+g_invite_send_body | One WhatsApp message with the app and their details. | एकाच WhatsApp मेसेजमध्ये ॲप आणि त्यांची माहिती.
+g_batches | Your batches | तुमच्या बॅचेस
+g_batches_body | Tap one to change its days, time or fee. A new fee never changes old months. | दिवस, वेळ किंवा फी बदलायला टॅप करा. नवीन फीमुळे जुने महिने बदलत नाहीत.
+g_whatsapp | Share it as you post | टाकतानाच शेअर करा
+g_whatsapp_body | Leave this on to send the notice to your class group as well. | हे चालू ठेवलं की सूचना क्लासच्या ग्रुपवरही पाठवता येते.
+g_marks | Type the marks | गुण लिहा
+g_marks_body | Each student sees only their own. | प्रत्येकाला फक्त स्वतःचे गुण दिसतात.
+g_pay_count | One month or more | एक महिना किंवा जास्त
+g_pay_count_body | The oldest unpaid month is covered first. | सगळ्यात जुना बाकी महिना आधी भरला जातो.
+g_pay_upi | Pay from your phone | फोनवरून भरा
+g_pay_upi_body | Your UPI app opens with the amount filled in. The money goes straight to your teacher. | रक्कम भरलेलं UPI ॲप उघडतं. पैसे थेट शिक्षकांकडे जातात.
+g_pay_told | Paid another way? | दुसऱ्या पद्धतीने भरली?
+g_pay_told_body | Tell your teacher here, and the daily reminders stop. | इथे शिक्षकांना कळवा, म्हणजे रोजच्या आठवणी थांबतात.
+g_upi | Start here | इथून सुरुवात करा
+g_upi_body | Add your UPI ID and fees go straight to your bank account. | तुमचा UPI ID भरा, म्हणजे फी थेट तुमच्या बँक खात्यात येते.
+g_backup | Keep a copy | एक प्रत ठेवा
+g_backup_body | Everything is on this phone. Save a backup now and then. | सगळी माहिती या फोनमध्ये आहे. अधूनमधून बॅकअप घ्या.
+g_language | English or Marathi | इंग्रजी किंवा मराठी
+g_language_body | Switch here at any time. | इथून कधीही बदला.
+g_time | When to remind you | आठवण कधी करायची
+g_time_body | Fee reminders come at this time every day until you pay. | फी भरेपर्यंत रोज याच वेळी आठवण येते.

@@ -1,5 +1,7 @@
 package app.avartan.ui.teacher
 
+import androidx.compose.foundation.layout.Box
+import app.avartan.ui.guide.spot
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -136,7 +138,7 @@ fun NewNoticePage(nav: Nav, kindName: String) {
             }
             Spacer(Modifier.height(20.dp))
             SwitchRow(0, 2, Sym.PushPin, stringResource(R.string.pin_notice), stringResource(R.string.pin_notice_body), pinned) { pinned = it }
-            SwitchRow(1, 2, Sym.Chat, stringResource(R.string.also_whatsapp), stringResource(R.string.also_whatsapp_body), whatsapp) { whatsapp = it }
+            Box(Modifier.spot("whatsapp")) { SwitchRow(1, 2, Sym.Chat, stringResource(R.string.also_whatsapp), stringResource(R.string.also_whatsapp_body), whatsapp) { whatsapp = it } }
         }
     }
 }

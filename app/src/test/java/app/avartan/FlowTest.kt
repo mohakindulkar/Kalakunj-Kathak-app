@@ -54,7 +54,7 @@ class FlowTest {
     }
     private fun tap(text: String) = compose.onAllNodesWithText(text).onFirst().performClick()
     private fun type(label: String, text: String) = compose.onNodeWithText(label).performTextInput(text)
-    private fun fresh() = Repo(MemoryStorage(prefs = Prefs(askedNotifications = true)), TestClock(WEDNESDAY))
+    private fun fresh() = Repo(MemoryStorage(prefs = Prefs(askedNotifications = true, tips = false)), TestClock(WEDNESDAY))
 
     @Test fun `a teacher sets up a class, adds a student and takes the first fee`() {
         val repo = fresh()

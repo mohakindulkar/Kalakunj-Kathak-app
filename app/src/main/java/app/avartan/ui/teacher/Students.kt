@@ -1,5 +1,6 @@
 package app.avartan.ui.teacher
 
+import app.avartan.ui.guide.spot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -129,7 +130,7 @@ fun StudentsTab(nav: Nav, pad: PaddingValues) {
             item(key = s.id) {
                 val a = accounts[s.id] ?: return@item
                 GroupRow(
-                    i, shown.size, s.name, Modifier.animateItem(), sub = data.batchOf(s)?.name,
+                    i, shown.size, s.name, if (i == 0) Modifier.animateItem().spot("first") else Modifier.animateItem(), sub = data.batchOf(s)?.name,
                     leading = { Avatar(s, 46.dp, Modifier.carried("avatar-${s.id}")) },
                     trailing = { if (a.outstanding > 0) StatePill(a.state, money(a.outstanding)) else StatePill(DueState.Paid) },
                     onClick = { nav.go(Route.StudentPage(s.id)) },
@@ -172,7 +173,7 @@ fun StudentPage(nav: Nav, id: String) {
                 }
             }
             Spacer(Modifier.height(18.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.spot("actions"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (s.phone.isNotBlank()) SoftButton(stringResource(R.string.call), { Send.call(ctx, s.phone) }, sym = Sym.Call)
                 val reminder = feeMessage(s, a)
                 if (reminder != null || s.phone.isNotBlank()) SoftButton(stringResource(if (reminder != null) R.string.remind else R.string.message), { Send.message(ctx, s.phone, reminder.orEmpty()) }, sym = Sym.Chat)
@@ -183,7 +184,7 @@ fun StudentPage(nav: Nav, id: String) {
         item { FeeSummary(a) }
         item {
             Spacer(Modifier.height(14.dp))
-            MonthGrid(a.months.takeLast(12)) { month = it }
+            Box(Modifier.spot("months")) { MonthGrid(a.months.takeLast(12)) { month = it } }
             Text(stringResource(R.string.month_grid_hint), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
         item { Heading(stringResource(R.string.attendance)) }
@@ -469,7 +470,7 @@ fun InvitePage(nav: Nav, id: String) {
             Spacer(Modifier.height(6.dp))
             Text(stringResource(R.string.invite_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(20.dp))
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { QrImage(qr, Modifier.size(320.dp).clip(MaterialTheme.shapes.large)) }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { QrImage(qr, Modifier.spot("qr").size(320.dp).clip(MaterialTheme.shapes.large)) }
             Spacer(Modifier.height(20.dp))
             Text(stringResource(R.string.invite_refresh), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
