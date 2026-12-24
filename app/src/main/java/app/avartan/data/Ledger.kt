@@ -143,6 +143,13 @@ object Ledger {
     fun account(data: ClassData, student: Student, today: LocalDate) =
         account(student, data.batchOf(student), data.payments, data.institute?.dueDay ?: 5, today)
 
+    /** What a batch brings in when everybody pays: those already added at their own fee, the rest at the batch's. */
+    fun full(data: ClassData, batch: Batch, month: YearMonth): Full {
+        val here = data.inBatch(batch.id)
+        val more = (batch.size - here.size).coerceAtLeast(0)
+        return Full(here.size, here.size + more, here.sumOf { feeFor(it, batch, month) } + more * (rateIn(batch.rates, month) ?: 0))
+    }
+
     /** The whole class for one month: who has settled it, and the money in and still to come. */
     fun month(data: ClassData, month: YearMonth, today: LocalDate): MonthSummary {
         val rows = data.active.mapNotNull { s ->
@@ -156,6 +163,8 @@ object Ledger {
         return MonthSummary(month, rows)
     }
 }
+
+data class Full(val added: Int, val people: Int, val amount: Int)
 
 data class MonthRow(val student: Student, val account: Account, val due: MonthDue)
 

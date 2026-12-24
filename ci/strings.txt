@@ -716,3 +716,8 @@ plan_half | 6 months | सहा महिने
 plan_year | Yearly | वर्षभर
 plan_owed | All due: {1s} | सर्व बाकी: {1s}
 pay_others | Other ways to pay | भरण्याचे इतर मार्ग
+batch_size | Number of students (optional) | विद्यार्थ्यांची संख्या (ऐच्छिक)
+batch_size_hint | How many you expect, even if you add them later | किती येतील ते, नावं नंतर जोडली तरी चालेल
+people_times_fee | {1s} at {2s} each | {1s}, प्रत्येकी {2s}
+when_all_pay | When everyone pays | सगळ्यांनी फी भरल्यावर
+n_of_students | {1d} of {2d} students added | {2d} पैकी {1d} विद्यार्थी जोडले

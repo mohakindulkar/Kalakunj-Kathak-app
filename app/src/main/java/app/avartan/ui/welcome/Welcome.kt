@@ -80,6 +80,7 @@ import app.avartan.ui.parts.SoftButton
 import app.avartan.ui.parts.SpringCard
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.teacher.DaysAndTime
+import app.avartan.ui.teacher.FeeAndPeople
 import app.avartan.ui.teacher.SettledMark
 import app.avartan.ui.theme.AvartanTheme
 import app.avartan.ui.theme.RaniLight
@@ -240,6 +241,7 @@ fun SetUpClassPage(nav: Nav) {
     var upi by rememberSaveable { mutableStateOf("") }
     var batch by rememberSaveable { mutableStateOf("") }
     var fee by rememberSaveable { mutableStateOf("") }
+    var size by rememberSaveable { mutableStateOf("") }
     var days by rememberSaveable { mutableStateOf(setOf(1, 3, 5).toList()) }
     var start by rememberSaveable { mutableStateOf(Repo.defaultStart().toString()) }
     var minutes by rememberSaveable { mutableIntStateOf(60) }
@@ -254,7 +256,7 @@ fun SetUpClassPage(nav: Nav) {
             tried = true
             if (ok) repo.startClass(
                 Institute(name.trim(), teacher.trim(), subject = subject.trim(), upiId = upi.trim()),
-                Batch("", batch.trim(), days.toSet(), java.time.LocalTime.parse(start), minutes, listOf(Rate(YearMonth.from(repo.today()), fee.toInt()))),
+                Batch("", batch.trim(), days.toSet(), java.time.LocalTime.parse(start), minutes, listOf(Rate(YearMonth.from(repo.today()), fee.toInt())), size = size.toIntOrNull() ?: 0),
             )
         })
     }) {
@@ -266,7 +268,7 @@ fun SetUpClassPage(nav: Nav) {
             Field(upi, { upi = it.trim() }, stringResource(R.string.upi_id_optional), hint = stringResource(R.string.upi_id_hint), error = stringResource(R.string.upi_id_wrong).takeIf { badUpi }, type = KeyboardType.Email)
             FormLabel(stringResource(R.string.first_batch))
             Field(batch, { batch = it }, stringResource(R.string.batch_name), hint = stringResource(R.string.batch_name_hint), error = need.takeIf { tried && batch.isBlank() })
-            Field(fee, { fee = it.filter(Char::isDigit).take(6) }, stringResource(R.string.monthly_fee), prefix = "₹", type = KeyboardType.Number, error = need.takeIf { tried && (fee.toIntOrNull() ?: 0) == 0 })
+            FeeAndPeople(fee, { fee = it }, size, { size = it }, need.takeIf { tried && (fee.toIntOrNull() ?: 0) == 0 })
             DaysAndTime(days.toSet(), { days = it.toList() }, java.time.LocalTime.parse(start), { start = it.toString() }, minutes, { minutes = it }, daysMissing = tried && days.isEmpty())
             Spacer(Modifier.height(24.dp))
             Text(stringResource(R.string.had_a_class), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

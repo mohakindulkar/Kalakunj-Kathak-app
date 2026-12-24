@@ -74,6 +74,8 @@ data class Batch(
     val minutes: Int = 60,
     val rates: List<Rate> = emptyList(),
     val place: String = "",
+    /** How many people the teacher expects, or 0 if they did not say. Only the teacher sees it. */
+    val size: Int = 0,
 ) {
     val end: LocalTime get() = start.plusMinutes(minutes.toLong())
     fun meetsOn(d: LocalDate) = d.dayOfWeek.value in days

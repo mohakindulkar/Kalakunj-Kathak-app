@@ -42,7 +42,7 @@ object Passes {
         val not = data.payments.filter { it.studentId == s.id && it.status == PayStatus.Rejected }.takeLast(5)
         return ClassData(
             institute = data.institute?.let { if (compact) it.copy(about = "") else it },
-            batches = listOfNotNull(data.batchOf(s)),
+            batches = listOfNotNull(data.batchOf(s)?.copy(size = 0)),
             students = listOf(s.copy(notes = "")),
             payments = if (compact) squash(pays) else pays + not,
             sessions = if (compact) emptyList() else data.sessions

@@ -656,6 +656,11 @@
     <string name="plan_year">Yearly</string>
     <string name="plan_owed">All due: %1$s</string>
     <string name="pay_others">Other ways to pay</string>
+    <string name="batch_size">Number of students (optional)</string>
+    <string name="batch_size_hint">How many you expect, even if you add them later</string>
+    <string name="people_times_fee">%1$s at %2$s each</string>
+    <string name="when_all_pay">When everyone pays</string>
+    <string name="n_of_students">%1$s of %2$s students added</string>
     <plurals name="starts_in_min">
         <item quantity="one">Starts in %1$s minute</item>
         <item quantity="other">Starts in %1$s minutes</item>

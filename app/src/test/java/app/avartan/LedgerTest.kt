@@ -104,6 +104,13 @@ class LedgerTest {
         assertEquals(3 * 1000 + 3 * 1300, Ledger.account(d, s, today).quote(6).first)
     }
 
+    @Test fun `a full batch counts those still to come at the batch's fee`() {
+        val d = classOf(student("s1"), student("s2").copy(rates = listOf(Rate(ym("2026-10"), 800)))).let { it.copy(batches = listOf(evening.copy(size = 5))) }
+        assertEquals(app.avartan.data.Full(2, 5, 1000 + 800 + 3 * 1000), Ledger.full(d, d.batches.single(), ym("2026-12")))
+        assertEquals("more came than expected", 1800, Ledger.full(d, evening.copy(size = 1), ym("2026-12")).amount)
+        assertEquals("families don't see it", 0, app.avartan.data.Passes.slice(d, "s1")!!.batches.single().size)
+    }
+
     @Test fun `the month view adds up`() {
         val d = classOf(student("s1"), student("s2"), student("s3", joined = "2027-01-01"), payments = listOf(paid(3000, "2026-12-01", "s1")))
         val m = Ledger.month(d, ym("2026-12"), today)

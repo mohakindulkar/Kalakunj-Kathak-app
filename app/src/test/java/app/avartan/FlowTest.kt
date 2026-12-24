@@ -93,6 +93,9 @@ class FlowTest {
         type("Teacher’s name", "Meera Rao")
         type("Batch name", "Evening")
         type("Monthly fee", "1200")
+        type("Number of students (optional)", "8")
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("When everyone pays"))
+        compose.onNodeWithText("₹9,600 a month").assertExists()
         tap("Open my class")
         assertEquals(Role.Teacher, repo.prefs.value.role)
 

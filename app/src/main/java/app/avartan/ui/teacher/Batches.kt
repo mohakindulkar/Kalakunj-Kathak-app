@@ -1,6 +1,7 @@
 package app.avartan.ui.teacher
 
 import app.avartan.ui.guide.spot
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.avartan.R
 import app.avartan.data.Batch
+import app.avartan.data.Full
 import app.avartan.data.Ledger
 import app.avartan.data.Rate
 import app.avartan.data.Repo
@@ -69,18 +71,52 @@ fun BatchesPage(nav: Nav) {
     val list = data.batches.sortedWith(compareBy({ it.days.minOrNull() ?: 8 }, { it.start }))
     Page(stringResource(R.string.batches), nav::back, bottom = { MainButton(stringResource(R.string.add_batch), { nav.go(Route.EditBatch()) }, sym = Sym.Add) }) {
         if (list.isEmpty()) item { EmptyNote(Sym.Groups2, stringResource(R.string.no_batches), stringResource(R.string.no_batches_body)) }
+        val full = list.map { Ledger.full(data, it, month) }
+        val people = full.sumOf { it.people }
+        if (people > 0) item(key = "all") { WhenEveryonePays(full.sumOf { it.amount }, pluralStringResource(R.plurals.students, people, people)) }
         list.forEachIndexed { i, b ->
             item(key = b.id) {
-                val n = data.inBatch(b.id).size
+                val n = full[i].added
+                val count = if (b.size > n) stringResource(R.string.n_of_students, n, b.size) else pluralStringResource(R.plurals.students, n, n)
                 GroupRow(
                     i, list.size, b.name, if (i == 0) Modifier.spot("first") else Modifier,
-                    sub = "${daysList(b.weekdays())}\n${stringResource(R.string.class_line, clockTime(b.start), clockTime(b.end))}\n${pluralStringResource(R.plurals.students, n, n)}",
+                    sub = "${daysList(b.weekdays())}\n${stringResource(R.string.class_line, clockTime(b.start), clockTime(b.end))}\n$count",
                     leading = { SymTile(Sym.Groups2) },
                     trailing = { Text(stringResource(R.string.per_month, money(Ledger.rateIn(b.rates, month) ?: 0)), style = MaterialTheme.typography.labelLarge) },
                     onClick = { nav.go(Route.EditBatch(b.id)) },
                 )
             }
         }
+    }
+}
+
+/** The sum a teacher would otherwise do on paper. */
+@Composable
+private fun WhenEveryonePays(amount: Int, sub: String) {
+    val c = MaterialTheme.colorScheme
+    Surface(Modifier.fillMaxWidth().padding(bottom = 16.dp), shape = MaterialTheme.shapes.extraLarge, color = c.primaryContainer, contentColor = c.onPrimaryContainer) {
+        Column(Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
+            Text(stringResource(R.string.per_month, money(amount)), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.when_all_pay), style = MaterialTheme.typography.bodyLarge)
+            Text(sub, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** The fee, how many people, and what that makes. */
+@Composable
+fun FeeAndPeople(fee: String, onFee: (String) -> Unit, size: String, onSize: (String) -> Unit, error: String?, added: Full? = null, between: @Composable () -> Unit = {}) {
+    Field(fee, { onFee(it.filter(Char::isDigit).take(6)) }, stringResource(R.string.monthly_fee), prefix = "₹", type = KeyboardType.Number, error = error)
+    between()
+    Field(size, { onSize(it.filter(Char::isDigit).take(3)) }, stringResource(R.string.batch_size), hint = stringResource(R.string.batch_size_hint), type = KeyboardType.Number)
+    val each = fee.toIntOrNull() ?: 0
+    val here = added?.added ?: 0
+    val people = maxOf(size.toIntOrNull() ?: 0, here)
+    AnimatedVisibility(each > 0 && people > 0) {
+        // Those already added may have a fee of their own.
+        val amount = (added?.amount ?: 0) + (people - here) * each
+        val sum = if (amount == people * each) stringResource(R.string.people_times_fee, pluralStringResource(R.plurals.students, people, people), money(each)) else pluralStringResource(R.plurals.students, people, people)
+        WhenEveryonePays(amount, sum)
     }
 }
 
@@ -94,6 +130,7 @@ fun EditBatchPage(nav: Nav, id: String?) {
     var name by rememberSaveable { mutableStateOf(old?.name.orEmpty()) }
     var place by rememberSaveable { mutableStateOf(old?.place.orEmpty()) }
     var fee by rememberSaveable { mutableStateOf(oldFee?.toString().orEmpty()) }
+    var size by rememberSaveable { mutableStateOf(old?.size?.takeIf { it > 0 }?.toString().orEmpty()) }
     var fromNext by rememberSaveable { mutableStateOf(true) }
     var days by rememberSaveable { mutableStateOf((old?.days ?: setOf(1, 3, 5)).toList()) }
     var start by rememberSaveable { mutableStateOf((old?.start ?: Repo.defaultStart()).toString()) }
@@ -112,18 +149,21 @@ fun EditBatchPage(nav: Nav, id: String?) {
                 !feeChanged -> old.rates
                 else -> (if (fromNext) month.plusMonths(1) else month).let { from -> old.rates.filter { it.from < from } + Rate(from, amount) }
             }
-            repo.saveBatch(Batch(old?.id.orEmpty(), name.trim(), days.toSet(), LocalTime.parse(start), minutes, rates, place.trim()))
+            repo.saveBatch(Batch(old?.id.orEmpty(), name.trim(), days.toSet(), LocalTime.parse(start), minutes, rates, place.trim(), size.toIntOrNull() ?: 0))
             nav.back()
         }, sym = Sym.Check)
         if (old != null && data.students.none { it.batchId == old.id }) TextButton({ if (repo.deleteBatch(old.id)) nav.back() }, Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.delete_batch)) }
     }) {
         item {
             Field(name, { name = it }, stringResource(R.string.batch_name), hint = stringResource(R.string.batch_name_hint), error = need.takeIf { tried && name.isBlank() })
-            Field(fee, { fee = it.filter(Char::isDigit).take(6) }, stringResource(R.string.monthly_fee), prefix = "₹", type = KeyboardType.Number, error = need.takeIf { tried && amount == 0 })
-            if (feeChanged) {
-                Text(stringResource(R.string.new_fee_from), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.titleSmall)
-                Segments(listOf(false to monthName(month), true to monthName(month.plusMonths(1))), fromNext, { fromNext = it })
-                Spacer(Modifier.height(16.dp))
+            // Counted with the fee in the box, which may be on its way up.
+            val added = old?.let { Ledger.full(data, it.copy(size = 0, rates = listOf(Rate(month, amount))), month) }
+            FeeAndPeople(fee, { fee = it }, size, { size = it }, need.takeIf { tried && amount == 0 }, added) {
+                if (feeChanged) {
+                    Text(stringResource(R.string.new_fee_from), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.titleSmall)
+                    Segments(listOf(false to monthName(month), true to monthName(month.plusMonths(1))), fromNext, { fromNext = it })
+                    Spacer(Modifier.height(16.dp))
+                }
             }
             Field(place, { place = it }, stringResource(R.string.room_optional))
             DaysAndTime(days.toSet(), { days = it.toList() }, LocalTime.parse(start), { start = it.toString() }, minutes, { minutes = it }, tried && days.isEmpty())

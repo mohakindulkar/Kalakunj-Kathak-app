@@ -30,7 +30,7 @@ object Sample {
         val r = Random(16)
         val batches = listOf(
             Batch("b1", "Little Feet", setOf(2, 4), LocalTime.of(17, 0), 60, listOf(Rate(start, 1200)), "Hall 1"),
-            Batch("b2", "Praveshika", setOf(1, 3, 5), LocalTime.of(18, 30), 75, listOf(Rate(start, 1500)), "Hall 1"),
+            Batch("b2", "Praveshika", setOf(1, 3, 5), LocalTime.of(18, 30), 75, listOf(Rate(start, 1500)), "Hall 1", size = 10),
             Batch("b3", "Madhyama", setOf(6, 7), LocalTime.of(8, 0), 90, listOf(Rate(start, 1800)), "Main hall"),
         )
         val students = roster.mapIndexed { i, (name, batch) ->

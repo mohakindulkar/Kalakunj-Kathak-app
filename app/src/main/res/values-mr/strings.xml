@@ -656,6 +656,11 @@
     <string name="plan_year">वर्षभर</string>
     <string name="plan_owed">सर्व बाकी: %1$s</string>
     <string name="pay_others">भरण्याचे इतर मार्ग</string>
+    <string name="batch_size">विद्यार्थ्यांची संख्या (ऐच्छिक)</string>
+    <string name="batch_size_hint">किती येतील ते, नावं नंतर जोडली तरी चालेल</string>
+    <string name="people_times_fee">%1$s, प्रत्येकी %2$s</string>
+    <string name="when_all_pay">सगळ्यांनी फी भरल्यावर</string>
+    <string name="n_of_students">%2$s पैकी %1$s विद्यार्थी जोडले</string>
     <plurals name="starts_in_min">
         <item quantity="one">%1$s मिनिटात सुरू</item>
         <item quantity="other">%1$s मिनिटांत सुरू</item>
