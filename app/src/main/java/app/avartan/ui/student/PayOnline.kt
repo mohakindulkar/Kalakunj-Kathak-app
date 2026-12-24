@@ -36,10 +36,10 @@ import app.avartan.net.Online
 import app.avartan.net.Refused
 import app.avartan.net.Waiting
 import app.avartan.net.openPage
-import app.avartan.ui.LocalSnack
 import app.avartan.ui.Nav
 import app.avartan.ui.money
 import app.avartan.ui.parts.Heading
+import app.avartan.ui.parts.LocalSnack
 import app.avartan.ui.parts.LocalStill
 import app.avartan.ui.parts.MainButton
 import app.avartan.ui.parts.Page

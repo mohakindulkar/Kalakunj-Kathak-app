@@ -37,12 +37,12 @@ import app.avartan.net.Online
 import app.avartan.net.OnlineState
 import app.avartan.net.Refused
 import app.avartan.ui.LocalRepo
-import app.avartan.ui.LocalSnack
 import app.avartan.ui.clockTime
 import app.avartan.ui.dayLabel
 import app.avartan.ui.parts.Field
 import app.avartan.ui.parts.GroupRow
 import app.avartan.ui.parts.Heading
+import app.avartan.ui.parts.LocalSnack
 import app.avartan.ui.parts.MainButton
 import app.avartan.ui.parts.Pill
 import app.avartan.ui.parts.SoftButton

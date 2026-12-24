@@ -76,6 +76,7 @@ import java.time.LocalTime
 fun SettingsPage(nav: Nav) {
     val repo = LocalRepo.current
     val ctx = LocalContext.current
+    val server = LocalOnline.current
     val activity = LocalActivity.current as? ComponentActivity
     val snack = LocalSnack.current
     val data = classData()
@@ -113,10 +114,9 @@ fun SettingsPage(nav: Nav) {
             GroupRow(2, 4, stringResource(R.string.getting_paid), Modifier.spot("upi"), sub = data.institute?.upiId?.ifBlank { null } ?: stringResource(R.string.no_upi_yet), leading = { SymTile(Sym.AccountBalance) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.PaymentSetup) })
             GroupRow(3, 4, stringResource(R.string.backup), Modifier.spot("backup"), sub = stringResource(R.string.backup_sub), leading = { SymTile(Sym.Backup) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Backup) })
         }
-        val online = LocalOnline.current?.takeIf { it.exists && !sample }
-        if (teacher && online != null) item(key = "online") {
+        if (teacher && !sample && server?.exists == true) item(key = "online") {
             Heading(stringResource(R.string.online_heading))
-            OnlineSwitch(online)
+            OnlineSwitch(server)
         }
         if (!teacher && !sample) item(key = "family") {
             Spacer(Modifier.height(12.dp))
