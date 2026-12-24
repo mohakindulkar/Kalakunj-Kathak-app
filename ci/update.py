@@ -19,8 +19,9 @@ sh(f"appops set {PKG} REQUEST_INSTALL_PACKAGES allow")
 sh("settings put global animator_duration_scale 0"); sh("logcat -c")
 sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
 tap("I teach"); tap("Look around a sample class first")
+skip_tips()
 expect(f"Version {want} is ready", exact=True); shot("offered")
-tap("Settings"); shot("update-card"); tap("Update now", scroll=1)
+tap("Settings"); skip_tips(); shot("update-card"); tap("Update now", scroll=1)
 for _ in range(30):
     if installed() == want: break
     # Android asks once more, in its own words, which differ between versions.
@@ -35,5 +36,5 @@ if after != want: problems.append(f"still on {after}, not {want}"); shot("stuck"
 time.sleep(2); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
 skip_tips()  # New in this version for someone who has just updated.
 expect("Kalakunj Kathak Kendra", exact=True); shot("after")
-tap("Settings"); tap("Check for updates", scroll=1); time.sleep(4); expect(f"Avartan {want} is the latest"); shot("up-to-date")
+tap("Settings"); skip_tips(); tap("Check for updates", scroll=1); time.sleep(4); expect(f"Avartan {want} is the latest"); shot("up-to-date")
 finish(api)
