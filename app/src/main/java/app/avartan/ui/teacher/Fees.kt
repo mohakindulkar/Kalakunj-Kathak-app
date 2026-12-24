@@ -302,7 +302,7 @@ fun ReceiptPage(nav: Nav, paymentId: String) {
         item {
             val rows = listOfNotNull(
                 stringResource(R.string.receipt_for) to monthList(a.coverage[p.id].orEmpty()).ifEmpty { "–" },
-                stringResource(R.string.receipt_no) to "${p.receipt ?: "–"}",
+                stringResource(R.string.receipt_no) to (p.receipt?.toString() ?: stringResource(R.string.receipt_soon)),
                 stringResource(R.string.receipt_date) to mediumDate(p.date),
                 stringResource(R.string.receipt_mode) to stringResource(p.mode.label),
                 p.reference.takeIf { it.isNotBlank() }?.let { stringResource(R.string.receipt_ref) to it },

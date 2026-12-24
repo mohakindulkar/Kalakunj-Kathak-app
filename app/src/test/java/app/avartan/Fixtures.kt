@@ -4,6 +4,7 @@ import app.avartan.data.Batch
 import app.avartan.data.Book
 import app.avartan.data.ClassData
 import app.avartan.data.Institute
+import app.avartan.data.Passes
 import app.avartan.data.PayMode
 import app.avartan.data.PayStatus
 import app.avartan.data.Payment
@@ -62,6 +63,7 @@ fun sampleRepo(role: Role, at: LocalDateTime = WEDNESDAY) =
 fun phone(role: Role, state: OnlineState, at: LocalDateTime = WEDNESDAY): Pair<Repo, Online> {
     val book = if (role == Role.Teacher) Book.Mine else Book.Joined
     val sample = Sample.build(at).let { it.copy(institute = it.institute!!.copy(sample = false, upiId = "example@upi")) }
+        .let { if (role == Role.Teacher) it else Passes.slice(it, Sample.STUDENT)!! }
     val storage = object : Storage by MemoryStorage(sample, Prefs(role = role, studentId = Sample.STUDENT, book = book, askedNotifications = true, tips = false)) {
         override fun loadOnline(book: Book) = state
         override fun saveOnline(book: Book, state: OnlineState) {}

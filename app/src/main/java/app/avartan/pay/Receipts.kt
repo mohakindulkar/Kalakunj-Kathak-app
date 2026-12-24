@@ -96,7 +96,7 @@ object Receipts {
             c.drawLine(left, y, right, y, Paint().apply { color = 0xFFDDE5E2.toInt(); strokeWidth = 0.8f })
             y += 21f
         }
-        row(context.getString(R.string.receipt_no), "${payment.receipt ?: "–"}")
+        row(context.getString(R.string.receipt_no), payment.receipt?.toString() ?: context.getString(R.string.receipt_soon))
         row(context.getString(R.string.receipt_date), mediumDate(payment.date))
         row(context.getString(R.string.receipt_from), "${student.name} (${student.code})")
         row(context.getString(R.string.receipt_for), monthList(months).ifEmpty { "–" })

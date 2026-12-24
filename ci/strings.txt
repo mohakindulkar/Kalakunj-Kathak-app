@@ -308,6 +308,7 @@ open_pdf | Open as PDF | PDF उघडा
 from_x | from {1s} | {1s} कडून
 receipt_title | Fee received | फी मिळाली
 receipt_no | Receipt number | पावती क्रमांक
+receipt_soon | On its way | येत आहे
 receipt_date | Date | तारीख
 receipt_from | Student | विद्यार्थी
 receipt_for | For | महिने

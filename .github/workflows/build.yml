@@ -88,7 +88,7 @@ jobs:
         with: { name: avartan-online, path: "app/build/outputs/apk/release/*.apk" }
 
   online:
-    name: Online loop on Android ${{ matrix.api }}
+    name: Online loop, ${{ matrix.part }} on Android ${{ matrix.api }}
     needs: online-apk
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -98,6 +98,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [26, 36]
+        part: [teacher, student]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -126,13 +127,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: python3 ci/online.py walk.apk ${{ matrix.api }}
+          script: python3 ci/online.py walk.apk ${{ matrix.api }} ${{ matrix.part }}
       - name: What the server said
         if: always()
         run: cat server/local.log
       - name: Keep the pictures
         if: always()
-        run: ci/keep.sh docs/device/online-${{ matrix.api }} shots
+        run: ci/keep.sh docs/device/online-${{ matrix.part }}-${{ matrix.api }} shots
 
   apk:
     name: Release APK

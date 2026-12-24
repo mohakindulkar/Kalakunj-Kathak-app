@@ -272,6 +272,7 @@
     <string name="from_x">%1$s कडून</string>
     <string name="receipt_title">फी मिळाली</string>
     <string name="receipt_no">पावती क्रमांक</string>
+    <string name="receipt_soon">येत आहे</string>
     <string name="receipt_date">तारीख</string>
     <string name="receipt_from">विद्यार्थी</string>
     <string name="receipt_for">महिने</string>

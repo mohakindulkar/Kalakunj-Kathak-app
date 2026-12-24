@@ -272,6 +272,7 @@
     <string name="from_x">from %1$s</string>
     <string name="receipt_title">Fee received</string>
     <string name="receipt_no">Receipt number</string>
+    <string name="receipt_soon">On its way</string>
     <string name="receipt_date">Date</string>
     <string name="receipt_from">Student</string>
     <string name="receipt_for">For</string>

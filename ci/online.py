@@ -1,13 +1,13 @@
 """The whole loop on a real Android: the release build on the emulator, the real server and a pretend
 Razorpay on this computer, and server/test/partner.js playing the phone at the other end.
 
-    online.py <signed.apk> <android api>
+    online.py <signed.apk> <android api> teacher|student
 
 Needs `node server/test/local.js` running."""
 import datetime, json, re, subprocess, sys, time
 from phone import *
 
-apk, api = sys.argv[1], int(sys.argv[2])
+apk, api, part = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 FILES = f"/data/data/{PKG}/files/class"
 SYNC_JOB = 71
 
@@ -122,5 +122,5 @@ ready()
 print(adb("install", "-r", apk, timeout=180))
 for port in (8787, 8788): adb("reverse", f"tcp:{port}", f"tcp:{port}")
 sh("logcat -c; settings put global animator_duration_scale 0")
-teacher(); student()
+{"teacher": teacher, "student": student}[part]()
 finish(api)
