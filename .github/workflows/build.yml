@@ -52,7 +52,7 @@ jobs:
         if: failure()
         run: python3 ci/annotate.py build.log
       - name: Refresh screenshots
-        if: always() && contains(github.event.head_commit.message, '[screens]')
+        if: ${{ !cancelled() && contains(github.event.head_commit.message, '[screens]') }}
         run: ci/keep.sh docs/screens app/build/outputs/roborazzi
 
   server:
@@ -129,10 +129,10 @@ jobs:
           profile: pixel_6
           script: python3 ci/online.py walk.apk ${{ matrix.api }} ${{ matrix.part }}
       - name: What the server said
-        if: always()
+        if: ${{ !cancelled() }}
         run: cat server/local.log
       - name: Keep the pictures
-        if: always()
+        if: ${{ !cancelled() }}
         run: ci/keep.sh docs/device/online-${{ matrix.part }}-${{ matrix.api }} shots
 
   apk:
@@ -193,7 +193,7 @@ jobs:
           disable-animations: false
           script: python3 ci/walk.py walk.apk ${{ matrix.api }} ${{ matrix.part }}
       - name: Keep the pictures
-        if: always()
+        if: ${{ !cancelled() }}
         run: ci/keep.sh docs/device/${{ matrix.part }}-${{ matrix.api }} shots
 
   update:
@@ -225,5 +225,5 @@ jobs:
           disable-animations: false
           script: python3 ci/update.py "$RUNNER_TEMP/previous.apk" ${{ matrix.api }}
       - name: Keep the pictures
-        if: always()
+        if: ${{ !cancelled() }}
         run: ci/keep.sh docs/device/update-${{ matrix.api }} shots
