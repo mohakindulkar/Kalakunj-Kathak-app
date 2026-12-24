@@ -63,7 +63,7 @@ export async function firebase() {
   return {
     sent, url, close: () => server.close(),
     account: JSON.stringify({ project_id: 'demo', client_email: 'push@demo', private_key: privateKey, token_uri: `${url}/token` }),
-    google: JSON.stringify({ project_info: { project_id: 'demo', project_number: '123' }, client: [{ client_info: { mobilesdk_app_id: '1:123:android:abc', android_client_info: { package_name: 'app.avartan' } }, api_key: [{ current_key: 'public-key' }] }] }),
+    google: JSON.stringify({ project_info: { project_id: 'demo', project_number: '123' }, client: [{ client_info: { mobilesdk_app_id: '1:123:android:abc', android_client_info: { package_name: 'app.avartan' } }, api_key: [{ current_key: `AIza${'x'.repeat(35)}` }] }] }),
   };
 }
 

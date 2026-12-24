@@ -36,6 +36,11 @@ def background_sync():
     """What Android does by itself every quarter of an hour while the app is closed."""
     print(sh(f"cmd jobscheduler run -f {PKG} {SYNC_JOB}").strip())
 
+def push():
+    """What Google's services do when the server says "look now"."""
+    print(sh(f"am broadcast -a com.google.android.c2dm.intent.RECEIVE -n {PKG}/com.google.firebase.iid.FirebaseInstanceIdReceiver "
+             f"--es from /topics/test --es google.message_id {int(time.time() * 1000)} --es do sync").strip())
+
 def shade(name):
     sh("cmd statusbar expand-notifications"); time.sleep(1.5); shot(name)
 
@@ -83,7 +88,8 @@ def teacher():
     sh("input keyevent HOME"); time.sleep(1)
 
     print(partner("pay", who, "1500"))
-    background_sync()
+    sh(f"am kill {PKG}")
+    push()
     wait("a notification that they paid online", lambda: f"{s['name']} paid ₹1,500" in notes())
     shade("paid-online"); sh("cmd statusbar collapse")
     start(); sh("input keyevent BACK"); time.sleep(1); shot("after")

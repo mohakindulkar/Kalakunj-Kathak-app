@@ -94,10 +94,13 @@ object Push {
     fun follow(context: Context, config: PushConfig?, topics: Set<String>) {
         val p = prefs(context)
         val now = p.getStringSet("topics", emptySet()).orEmpty()
-        if (topics == now) return
-        if (config != null) p.edit().putString("config", AppJson.encodeToString(PushConfig.serializer(), config)).apply()
+        val say = config?.let { AppJson.encodeToString(PushConfig.serializer(), it) }
+        if (topics == now && (say == null || say == p.getString("config", null))) return
+        if (say != null) p.edit().putString("config", say).apply()
         start(context)
-        if (FirebaseApp.getApps(context).isEmpty()) return
+        val app = FirebaseApp.getApps(context).firstOrNull() ?: return
+        // The server moved to another Firebase project: begun afresh the next time the app starts.
+        if (config != null && app.options.projectId != config.project) { p.edit().remove("topics").apply(); return }
         val fcm = FirebaseMessaging.getInstance()
         (now - topics).forEach { t -> fcm.unsubscribeFromTopic(t).addOnSuccessListener { change(context) { it - t } } }
         (topics - now).forEach { t -> fcm.subscribeToTopic(t).addOnSuccessListener { change(context) { it + t } } }

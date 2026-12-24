@@ -82,7 +82,7 @@ test('news for a few wakes each of them; news for everyone goes out once', async
   assert.deepEqual(await settled(1), [topicOf('c', sha(t))]);
   const s = await S(many[0], 'sync');
   assert.deepEqual(s.topics, [topicOf('s', keyOf(many[0])), topicOf('c', sha(t))]);
-  assert.deepEqual(s.push, { project: 'demo', sender: '123', app: '1:123:android:abc', key: 'public-key' });
+  assert.deepEqual(s.push, { project: 'demo', sender: '123', app: '1:123:android:abc', key: `AIza${'x'.repeat(35)}` });
 });
 
 test('an online payment marks itself paid on both phones, exactly once', async () => {
