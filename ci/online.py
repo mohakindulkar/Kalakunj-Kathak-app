@@ -44,6 +44,16 @@ def push():
 def shade(name):
     sh("cmd statusbar expand-notifications"); time.sleep(1.5); shot(name)
 
+def middle(n):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds"))); return (x1 + x2) // 2, (y1 + y2) // 2
+
+def unfold(words):
+    """Opens a folded notification by its own arrow: tapping the words would open the app."""
+    n = find(words, exact=False, tries=3)
+    arrows = [a for a in nodes() if a.get("content-desc") == "Expand"]
+    if n is None or not arrows: return
+    x, y = middle(min(arrows, key=lambda a: abs(middle(a)[1] - middle(n)[1]))); sh(f"input tap {x} {y}"); time.sleep(1.2)
+
 def fresh(role):
     """Installs the app and takes its sample class to make a real one of."""
     sh(f"pm clear {PKG}"); time.sleep(1)
@@ -72,9 +82,7 @@ def teacher():
     background_sync()
     wait("a notification that they say they paid", lambda: f"{s['name']} says they paid ₹1,500" in notes())
     shade("says-paid")
-    n = find("Money came in", exact=False, tries=2)
-    if n is None:  # Folded up: open it first.
-        tap(f"{s['name']} says they paid", exact=False, must=False); sh("cmd statusbar expand-notifications"); time.sleep(1)
+    if first("Money came in", "MONEY CAME IN") is None: unfold(f"{s['name']} says they paid"); shot("unfolded")
     if tap("MONEY CAME IN" if api < 28 and find("MONEY CAME IN", tries=1) is not None else "Money came in"):
         done = wait("the receipt on the family's phone", lambda: [p for p in json.loads(partner("look", who))["data"]["payments"] if p.get("reference") == "UTR 42" and p.get("receipt")], 40)
         print("receipt", done and done[0]["receipt"])
@@ -82,8 +90,10 @@ def teacher():
 
     start(); tap("Settings"); tap("Getting paid", scroll=4); shot("razorpay")
     for label, text in (("Key ID", "rzp_live_goodkey123"), ("Key secret", "livesecret123")):
-        tap(label, scroll=4); sh(f"input text {text}"); time.sleep(0.6); sh("input keyevent 111"); time.sleep(0.5)
-    tap("Connect Razorpay", scroll=3); time.sleep(3)
+        tap(label, scroll=9, typing=True); sh(f"input text {text}"); time.sleep(1)
+        # Whatever a button or the keyboard covers is not in this list, so this sees what a person would.
+        expect(text); shot("typing-" + label.split()[1].lower())
+    tap("Connect Razorpay", scroll=6, typing=True); time.sleep(3)
     sh("input swipe 500 500 500 1700 200"); expect("Connected", exact=True); shot("razorpay-connected")
     sh("input keyevent HOME"); time.sleep(1)
 
@@ -127,6 +137,6 @@ def student():
 ready()
 print(adb("install", "-r", apk, timeout=180))
 for port in (8787, 8788): adb("reverse", f"tcp:{port}", f"tcp:{port}")
-sh("logcat -c; settings put global animator_duration_scale 0")
+sh("logcat -c; settings put global animator_duration_scale 0; settings put system notification_cooldown_enabled 0")
 {"teacher": teacher, "student": student}[part]()
 finish(api)

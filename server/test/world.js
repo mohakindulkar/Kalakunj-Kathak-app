@@ -19,7 +19,7 @@ export async function razorpay() {
     if (url.pathname.startsWith('/i/')) {
       const l = links.get(url.pathname.slice(3));
       if (url.searchParams.has('pay')) { self.pay(l.id); res.writeHead(302, { location: `${l.callback_url}?razorpay_payment_link_id=${l.id}` }).end(); return; }
-      res.writeHead(200, { 'content-type': 'text/html' }).end(`<meta name="viewport" content="width=device-width"><h1>Pretend payment page</h1><p>₹${l.amount / 100}</p><a href="?pay" style="font-size:2rem">Pay now</a>`); return;
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<meta name="viewport" content="width=device-width"><h1>Pretend payment page</h1><p>₹${l.amount / 100}</p><a href="?pay" style="font-size:2rem">Pay now</a>`); return;
     }
     calls.push(`${req.method} ${url.pathname}`);
     if (away) return say(502, {});

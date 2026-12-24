@@ -131,10 +131,13 @@ fun Page(
         snackbarHost = { SnackbarHost(LocalSnack.current) },
     ) { pad ->
         Box(Modifier.fillMaxSize().then(if (bottom == null) Modifier.imePadding() else Modifier), contentAlignment = Alignment.TopCenter) {
+            // The list ends where the button begins. If it ran on underneath, a box hidden there or behind
+            // the keyboard would count as on screen, and nothing would bring it up while someone types in it.
+            val under = pad.calculateBottomPadding()
             LazyColumn(
                 state = list,
-                modifier = Modifier.widthIn(max = MaxWidth).fillMaxSize(),
-                contentPadding = PaddingValues(start = Gutter, end = Gutter, top = pad.calculateTopPadding() + 4.dp, bottom = pad.calculateBottomPadding() + 24.dp),
+                modifier = Modifier.widthIn(max = MaxWidth).fillMaxSize().padding(bottom = if (bottom != null) under else 0.dp),
+                contentPadding = PaddingValues(start = Gutter, end = Gutter, top = pad.calculateTopPadding() + 4.dp, bottom = (if (bottom != null) 0.dp else under) + 24.dp),
                 content = content,
             )
         }

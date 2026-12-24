@@ -33,11 +33,13 @@ def find(text, exact=True, tries=6):
                 if (v == text) if exact else (text in v): return n
         time.sleep(0.7)
 
-def tap(text, exact=True, must=True, scroll=0):
+def tap(text, exact=True, must=True, scroll=0, typing=False):
+    """[typing]: the keyboard may be open, so only the upper half of the screen can be scrolled."""
     n = find(text, exact, tries=2 if scroll else 6)
     while n is None and scroll:
         w, h = SIZE
-        sh(f"input swipe {w//2} {int(h*.7)} {w//2} {int(h*.35)} 300"); scroll -= 1
+        a, b = (.44, .24) if typing else (.7, .35)
+        sh(f"input swipe {w//2} {int(h*a)} {w//2} {int(h*b)} 300"); scroll -= 1
         n = find(text, exact, tries=1)
     if n is None:
         if must: problems.append(f"no '{text}' to tap"); shot("missing-" + re.sub(r"\W+", "-", text)[:24])

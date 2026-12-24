@@ -1,10 +1,15 @@
 package app.avartan
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -12,11 +17,14 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import android.content.ClipData
-import android.content.ClipboardManager
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.avartan.data.Institute
 import app.avartan.data.Passes
 import app.avartan.data.PayMode
@@ -54,7 +62,28 @@ class FlowTest {
     }
     private fun tap(text: String) = compose.onAllNodesWithText(text).onFirst().performClick()
     private fun type(label: String, text: String) = compose.onNodeWithText(label).performTextInput(text)
+    /** Opens a keyboard that covers the lowest [height] dp, as Android would. */
+    private fun keyboard(height: Int) {
+        val view = (compose.onRoot().fetchSemanticsNode().root as ViewRootForTest).view.parent as View
+        val px = (height * view.resources.displayMetrics.density).toInt()
+        compose.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(view, WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, px)).build()) }
+        compose.waitForIdle()
+    }
     private fun fresh() = Repo(MemoryStorage(prefs = Prefs(askedNotifications = true, tips = false)), TestClock(WEDNESDAY))
+
+    @Test @Config(qualifiers = "w360dp-h720dp-xhdpi") fun `the keyboard never covers the box being typed in`() {
+        open(fresh())
+        tap("I teach"); tap("Skip"); tap("Set up my class")
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Monthly fee"))
+        tap("Monthly fee")
+        keyboard(300)
+        val button = compose.onNodeWithText("Open my class").getUnclippedBoundsInRoot()
+        assertTrue("the keyboard starts at 420 dp and the button ends at ${button.bottom}", button.bottom <= 420.dp)
+        val box = compose.onNodeWithText("Monthly fee").getUnclippedBoundsInRoot()
+        assertTrue("the button starts at ${button.top} and the box ends at ${box.bottom}", box.bottom <= button.top)
+        type("Monthly fee", "1200")
+        compose.onNodeWithText("1200").assertIsDisplayed()
+    }
 
     @Test fun `a teacher sets up a class, adds a student and takes the first fee`() {
         val repo = fresh()
