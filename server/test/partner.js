@@ -2,6 +2,7 @@
 //   partner.js look <student>              what the teacher's phone last sent this student, unlocked
 //   partner.js claim <student> <amount> <reference>
 //   partner.js pay <student> <amount>      opens a payment page, presses Pay, and is sent back
+//   partner.js leave <room>             takes a class off the server
 //   partner.js teach <room> <student> <class.json>   sends a student their class, with Razorpay connected
 // <student> is id:secret, as in the invite.
 import { randomBytes } from 'node:crypto';
@@ -31,4 +32,6 @@ if (what === 'look') {
   console.log(good(await ask(base, '/v1/teacher/gateway', a[0], { key: 'rzp_live_goodkey123', secret: 'livesecret123' })).gateway);
 } else if (what === 'events') {
   console.log(JSON.stringify(good(await ask(base, '/v1/teacher/sync', a[0], {})).events));
+} else if (what === 'leave') {
+  console.log((await ask(base, '/v1/teacher/leave', a[0])).status);
 } else throw new Error(`what is "${what}"?`);

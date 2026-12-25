@@ -3,7 +3,12 @@ Razorpay on this computer, and server/test/partner.js playing the phone at the o
 
     online.py <signed.apk> <android api> teacher|student
 
-Needs `node server/test/local.js` running."""
+Needs `node server/test/local.js` running.
+
+    AVARTAN_SERVER=https://... online.py <signed.apk> <android api> real
+
+Does the teacher's half with the release build and the server that is really online, as far as it
+goes without money, and takes the class off again."""
 import datetime, json, re, subprocess, sys, time
 from phone import *
 
@@ -154,9 +159,26 @@ def student():
     time.sleep(4); expect("Receipt"); shot("receipt")
     if not [e for e in json.loads(partner("events", room) or "[]") if e["kind"] == "paid"]: problems.append("the teacher would not hear of it")
 
+def real():
+    try:
+        who, s = first_claim("REAL 42")
+        shade("says-paid"); sh("cmd statusbar collapse")
+        start(); tap("Settings"); tap("Getting paid", scroll=4)
+        for label, text in (("Key ID", "rzp_test_notarealkey1"), ("Key secret", "notarealsecret1")):
+            tap(label, scroll=9, typing=True); sh(f"input text {text}"); time.sleep(1)
+        tap("Connect Razorpay", scroll=6, typing=True); time.sleep(5)
+        w, h = SIZE
+        for _ in range(3): sh(f"input swipe {w//2} {int(h*.44)} {w//2} {int(h*.2)} 300"); time.sleep(0.5)
+        expect("Razorpay did not accept these"); shot("razorpay-says-no")
+        sh(f"am force-stop {PKG}"); start(); tap("Settings"); tap("Keep them up to date", scroll=5); shot("stop"); tap("Stop")
+        wait("the class is taken off the server", lambda: "not-connected" in partner("look", who)); shot("stopped")
+    finally:
+        # Whatever went wrong above, no made-up class stays on the real server. 401: it was gone already.
+        print("clearing up:", partner("leave", pull("class.json")["room"]))
+
 ready()
 print(adb("install", "-r", apk, timeout=180))
 for port in (8787, 8788): adb("reverse", f"tcp:{port}", f"tcp:{port}")
 sh("logcat -c; settings put global animator_duration_scale 0; settings put system notification_cooldown_enabled 0")
-{"teacher": teacher, "student": student}[part]()
+{"teacher": teacher, "student": student, "real": real}[part]()
 finish(api)

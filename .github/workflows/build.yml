@@ -6,6 +6,7 @@ name: Build
 #   [reminders]  only the part of that walk that waits for fee reminders
 #   [update]   install the previous release from dist on both, and let it update itself to the newest
 #   [online]   the online loop on both: this build, the real server and a pretend Razorpay
+#   [live]     the release build against the server that is really online, with a class it takes off again
 #   [apk]      hand back the unsigned release APK in dist/unsigned, ready to be signed off this machine
 
 on:
@@ -195,6 +196,48 @@ jobs:
       - name: Keep the pictures
         if: ${{ !cancelled() }}
         run: ci/keep.sh docs/device/${{ matrix.part }}-${{ matrix.api }} shots
+
+  live:
+    name: The real server, on Android ${{ matrix.api }}
+    needs: apk
+    if: contains(github.event.head_commit.message, '[live]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: avartan-apk, path: apk }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Is it answering as it should?
+        run: node server/test/live.js "$(cat server/address.txt)"
+      - name: Sign with a throwaway key
+        run: |
+          keytool -genkeypair -keystore k.jks -storepass throwaway -alias k -keyalg RSA -validity 2 -dname CN=throwaway
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/zipalign" -p 4 apk/*.apk walk.apk
+          "$tools/apksigner" sign --ks k.jks --ks-pass pass:throwaway walk.apk
+          echo "AVARTAN_SERVER=$(cat server/address.txt)" >> "$GITHUB_ENV"
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: python3 ci/online.py walk.apk ${{ matrix.api }} real
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        run: ci/keep.sh docs/device/live-${{ matrix.api }} shots
 
   update:
     name: Update button on Android ${{ matrix.api }}

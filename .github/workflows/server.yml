@@ -43,3 +43,6 @@ jobs:
           git commit -qm "The server's address"
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 3)); done
           exit 1
+      - name: Try it for real
+        working-directory: server
+        run: node test/live.js "$(cat address.txt)"

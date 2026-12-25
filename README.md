@@ -72,7 +72,7 @@ sent on WhatsApp, and sending the invite again brings a student's phone up to da
 
 - Text lives in `ci/strings.txt` (key, English, Marathi). `python3 ci/strings.py` writes the resources.
 - `python3 ci/icons.py` draws the launcher icon and the splash.
-- `[screens]`, `[device]`, `[online]`, `[update]` or `[apk]` in a commit message asks CI for more. See `.github/workflows/build.yml`.
+- `[screens]`, `[device]`, `[online]`, `[live]`, `[update]` or `[apk]` in a commit message asks CI for more. See `.github/workflows/build.yml`.
 
 ### Releasing
 
