@@ -10,6 +10,7 @@ Needs `node server/test/local.js` running.
 Does the teacher's half with the release build and the server that is really online, as far as it
 goes without money, and takes the class off again."""
 import datetime, json, re, subprocess, sys, time
+import phone
 from phone import *
 
 apk, api, part = sys.argv[1], int(sys.argv[2]), sys.argv[3]
@@ -167,7 +168,7 @@ def real():
         for label, text in (("Key ID", "rzp_test_notarealkey1"), ("Key secret", "notarealsecret1")):
             tap(label, scroll=9, typing=True); sh(f"input text {text}"); time.sleep(1)
         tap("Connect Razorpay", scroll=6, typing=True); time.sleep(5)
-        w, h = SIZE
+        w, h = phone.SIZE  # Only known once the emulator is ready.
         for _ in range(3): sh(f"input swipe {w//2} {int(h*.44)} {w//2} {int(h*.2)} 300"); time.sleep(0.5)
         expect("Razorpay did not accept these"); shot("razorpay-says-no")
         sh(f"am force-stop {PKG}"); start(); tap("Settings"); tap("Keep them up to date", scroll=5); shot("stop"); tap("Stop")
