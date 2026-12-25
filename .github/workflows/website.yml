@@ -1,0 +1,33 @@
+name: Website
+
+# Puts the class's website online or brings it up to date. Only ever by hand: Actions, Website, Run workflow.
+# site/README.md says what it needs first.
+
+on:
+  workflow_dispatch:
+
+concurrency: website
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Put the website online
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: node site/build.mjs
+        env:
+          SITE_PHONE: ${{ secrets.SITE_PHONE }}
+          SITE_EMAIL: ${{ secrets.SITE_EMAIL }}
+          SITE_ADDRESS: ${{ secrets.SITE_ADDRESS }}
+      - run: npm ci
+        working-directory: server
+      - run: server/node_modules/.bin/wrangler deploy --config site/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

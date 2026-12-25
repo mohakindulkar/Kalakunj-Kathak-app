@@ -1,0 +1,48 @@
+@font-face{font-family:Anek;src:url(/fonts/text.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Anek Wide";src:url(/fonts/wide.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{--wine:#7a0047;--wine-deep:#5c0035;--lamp:#ffb869;--petal:#ffd3e4;--page:#fff8f9;--ink:#26141b;--soft:#67505a;--line:#e9cfd9;--pad:clamp(1.25rem,5vw,5rem)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1.125rem/1.6 Anek,"Noto Sans Devanagari",system-ui,sans-serif}
+h1,h2,.name{font-family:"Anek Wide",Anek,system-ui,sans-serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0 0 1em}a{color:var(--wine);text-underline-offset:.2em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}a[href^="tel:"]{white-space:nowrap}
+:focus-visible{outline:3px solid var(--wine);outline-offset:3px;border-radius:4px}
+mark{background:#ffe08a;color:#3b2a00;padding:.1em .4em;border-radius:.3em}
+.skip{position:absolute;left:-99rem;z-index:3;background:#fff;padding:.75rem 1rem}.skip:focus{left:1rem;top:1rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 2rem;padding:1rem var(--pad)}
+.bar .name{color:inherit;text-decoration:none;font-size:1.05rem}
+.bar nav{display:flex;gap:1.5rem;margin-left:-.25rem}.bar nav a{color:inherit;text-decoration:none;padding:.65rem .25rem}.bar nav a[aria-current],.bar nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4em}
+.on-hero{background:var(--wine);color:#fff}.on-hero .name{visibility:hidden}
+.on-hero :focus-visible,.hero :focus-visible,.ask :focus-visible,footer :focus-visible{outline-color:var(--lamp)}
+.hero{background:var(--wine);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:2rem 4rem;padding:1rem var(--pad) 4.5rem;min-height:calc(100svh - 5rem)}
+.hero h1{font-size:clamp(2.6rem,5.6vw,5.5rem);line-height:1;letter-spacing:-.015em}
+.lead{font-size:clamp(1.2rem,1.7vw,1.5rem);line-height:1.45;max-width:32ch;margin:1.25rem 0 1.75rem}
+.acts{display:flex;flex-wrap:wrap;gap:.75rem;margin:0}
+.btn{display:inline-flex;align-items:center;min-height:3.25rem;padding:.5rem 1.6rem;border-radius:2rem;background:var(--lamp);color:#3a1d00;font-weight:650;text-decoration:none}.btn:hover{background:#ffc98d}
+.btn.quiet{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff8c}.btn.quiet:hover{background:#ffffff1a}
+.play{justify-self:center;width:min(100%,38rem,72svh)}
+.taal{position:relative}.taal svg{display:block;width:100%;overflow:visible}
+.track,.sweep{fill:none;stroke-width:3}.track{stroke:#ffffff2e}.sweep{stroke:var(--lamp);stroke-dasharray:1;stroke-dashoffset:1}
+.beat circle{fill:#c9779f;transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.2,1.6,.4,1),fill .3s}
+.beat text{fill:var(--petal);font:500 25px Anek,"Noto Sans Devanagari",sans-serif;text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.beat.khali circle{fill:var(--wine);stroke:#c9779f;stroke-width:3}
+.beat.done circle{fill:var(--petal)}.beat.khali.done circle{fill:var(--wine);stroke:var(--petal)}
+.beat.on circle,.beat.khali.on circle{fill:var(--lamp);stroke:none;transform:scale(1.55);transition-duration:.12s}.beat.on text{fill:var(--lamp)}
+.beat.sam circle{fill:var(--petal)}.beat.sam.on circle{transform:scale(1.35)}
+.now{position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0;pointer-events:none}
+.now b{font:700 clamp(4.5rem,10vw,8rem)/1.15 "Anek Wide",Anek,sans-serif}.now span{font-size:1.25rem;color:var(--petal)}
+.tempo{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-top:.75rem}
+.tempo button{font:600 1rem Anek,sans-serif;color:#fff;background:#ffffff1f;border:0;border-radius:.75rem;min-height:3rem;padding:0 1.1rem;cursor:pointer;transition:border-radius .25s,background .2s}.tempo button:hover{background:#ffffff33}
+.tempo [aria-pressed=true]{background:var(--petal);color:var(--wine-deep);border-radius:2rem}.tempo .stop{background:none;box-shadow:inset 0 0 0 1.5px #ffffff8c;min-width:5.2rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:1.25rem 4rem;padding:clamp(3.5rem,8vw,7rem) var(--pad)}
+.row h2{font-size:clamp(1.8rem,3.4vw,3rem);max-width:15ch}.row div{max-width:36rem;font-size:1.2rem}.row p:last-child{margin:0}
+.teacher{background:var(--petal);color:var(--wine-deep)}
+.ask{background:var(--wine);color:#fff;padding:clamp(3.5rem,8vw,6rem) var(--pad)}.ask h2{font-size:clamp(1.8rem,3.4vw,3rem);margin-bottom:1rem}.ask p{font-size:1.35rem;margin:0}.ask a{color:var(--lamp)}
+footer{background:var(--wine-deep);color:#fff;padding:3rem var(--pad)}footer .name{font-size:1.25rem;margin:0 0 .25rem}footer nav{display:flex;flex-wrap:wrap;gap:0 1.75rem;margin-top:.75rem}footer a{color:var(--petal);padding:.65rem 0}
+.plain{max-width:52rem;padding:clamp(1.5rem,5vw,4rem) var(--pad) 6rem;min-height:60svh;box-sizing:content-box;margin:0}
+.plain h1{font-size:clamp(2.2rem,5vw,3.75rem);color:var(--wine)}.plain h2{font-size:1.35rem;margin:2.5rem 0 .6rem}.plain .lead{max-width:44ch}.plain p,.plain ul{max-width:40rem}.plain ul{padding-left:1.2rem}.plain li{margin-bottom:.4rem}
+.dated{color:var(--soft);margin-top:3rem}
+.scroll{overflow-x:auto;margin:0 0 1.75rem}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.9rem 1.25rem .9rem 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--soft);font-weight:500;white-space:nowrap}tbody th{font-weight:650}
+.facts th{width:42%}.facts.big{font-size:1.3rem}.facts.big th{width:7rem;font-weight:500;color:var(--soft)}.facts td{overflow-wrap:anywhere}
+@media(max-width:800px){.hero,.row{grid-template-columns:minmax(0,1fr)}.hero{padding-top:.5rem;padding-bottom:3rem;min-height:0}.play{width:min(100%,30rem)}.on-hero .name{display:none}.bar nav{gap:1.25rem}.row div{font-size:1.125rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
