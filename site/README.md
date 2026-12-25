@@ -6,7 +6,7 @@ Razorpay looks at a business's website before it lets it take real payments. Thi
 
 1. In `class.json`, write each batch and its monthly fee: `"fees": [{ "batch": "Praveshika", "month": 1500 }]`. The other periods are worked out.
 2. The teacher reads the refund rules. If they are right, set `"refundsApproved": true`.
-3. Put the photographs in `site/photos` (the names are listed in `src/pages.mjs`, with a note of which ones show children). Git ignores that folder on purpose, because this repository is public and a photograph cannot be taken back once it is here. Ask everyone in them, and a parent for each child. Once they have all said yes, set `"photosAgreed": true` and add the folder with `git add -f site/photos`.
+3. The photographs are in `site/photos`, and `src/pages.mjs` notes which ones show children. This repository is public and a photograph cannot be taken back once it is here, so before adding a new one, ask everyone in it and a parent for each child. `"photosAgreed": true` says they agreed. Crop or blur number plates, phone numbers and strangers, and keep the teacher’s number off the logo picture.
 4. Add these under Settings, Secrets and variables, Actions. They are not written in this repository, but **everyone who opens the website sees them**.
    - `SITE_PHONE`
    - `SITE_EMAIL`
