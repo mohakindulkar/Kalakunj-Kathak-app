@@ -49,7 +49,7 @@ def push():
              f"--es from /topics/test --es google.message_id {int(time.time() * 1000)} --es do sync").strip())
 
 def shade(name):
-    sh("cmd statusbar expand-notifications"); time.sleep(1.5); shot(name)
+    sh("cmd statusbar expand-notifications"); find("Avartan", tries=4); shot(name)
 
 def middle(n):
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds"))); return (x1 + x2) // 2, (y1 + y2) // 2
