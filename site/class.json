@@ -4,11 +4,48 @@
   "short": "Vishakha",
   "subject": "Kathak",
   "about": [
-    "Vishakha holds the Nritya Visharad in Kathak and is now taking her Alankar examinations.",
-    "She has danced for more than eleven years and taught for more than two."
+    "Vishakha founded Kalakunj and has taught here for three and a half years. She completed her Nritya Visharad in Kathak in 2023 and Alankar Pratham after it, and is now studying for Alankar Poorn.",
+    "She prepares her students for the examinations of the Akhil Bharatiya Gandharva Mahavidyalaya Mandal, which they take through Swanand Kala Kendra."
   ],
-  "fees": [],
+  "fees": [
+    { "batch": "Tiny Dancers", "month": 1200 },
+    { "batch": "Prarambhik", "month": 1600 },
+    { "batch": "Praveshika Pratham", "month": 1800 },
+    { "batch": "Praveshika Poorn", "month": 2000 },
+    { "batch": "Madhyama Pratham", "month": 2200 },
+    { "batch": "Madhyama Poorn", "month": 2500 },
+    { "batch": "Visharad Pratham", "month": 3000 },
+    { "batch": "Visharad Poorn", "month": 3500 },
+    { "batch": "Alankar Pratham", "month": 4000 },
+    { "batch": "Alankar Poorn", "month": 5000 }
+  ],
   "refundsApproved": false,
   "updated": "25 December 2026",
-  "photosAgreed": true
+  "photosAgreed": true,
+  "local": "कलाकुंज कथक केंद्र",
+  "gurus": [
+    {
+      "of": "Kathak",
+      "name": "Smt. Swati Kolle"
+    },
+    {
+      "of": "Taalshastra, the study of rhythm",
+      "name": "Pt. Amod Dandage"
+    },
+    {
+      "of": "Hindustani vocal music",
+      "name": "Guru Pradnya Pendse"
+    }
+  ],
+  "aim": "My aim is to inspire the next generation of Kathak dancers while upholding the values of the Guru–Shishya Parampara.",
+  "stage": [
+    ["Marathi Sanskrutik Pratishthan, Kandivali", "Solo and group performances, three years in a row"],
+    ["Diwali Carnival, Thakur Village, Kandivali", "First prize for a group dance"],
+    ["Guru Purnima, Ratnagiri", "Solo Kathak, at the celebration held by Pt. Amod Dandage"],
+    ["Gayatri Mandir, Siddharth Nagar, Borivali", "Solo and group Kathak"],
+    ["Diwali Pahat", "Performance, organised by Urja Foundation"],
+    ["Chandanchuda Kojagiri", "Solo and duet Kathak"],
+    ["BNP Green Runners, Sanjay Gandhi National Park, Borivali", "Her own choreography, danced with her team, two years in a row"],
+    ["Ryan International School, Thakur Complex, Kandivali", "Judge of a dance competition"]
+  ]
 }

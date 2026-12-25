@@ -1,6 +1,6 @@
 # The class's website
 
-Razorpay looks at a business's website before it lets it take real payments. This one is for Kalakunj Kathak Kendra: what is taught, by whom, the fees, and the pages Razorpay asks for (contact, terms, privacy, cancellation and refunds, shipping).
+Razorpay looks at a business's website before it lets it take real payments. This one is for Kalakunj Kathak Kendra: what is taught, by whom, the fees, and about the teacher, and the pages Razorpay asks for (contact, terms, privacy, cancellation and refunds, shipping).
 
 ## Putting it online
 

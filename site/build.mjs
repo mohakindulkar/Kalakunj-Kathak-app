@@ -24,20 +24,20 @@ if (!c.refundsApproved) missing.push('the teacher\'s yes to the refund rules in 
 if (missing.length && !preview) { console.error(`Not made. Still needed:\n- ${missing.join('\n- ')}`); process.exit(1); }
 
 const esc = (s) => s.replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
-for (const k of ['name', 'teacher', 'short', 'subject', 'email', 'address']) c[k] = esc(c[k]);
-c.about = c.about.map(esc); c.fees = c.fees.map((f) => ({ ...f, batch: esc(f.batch) }));
+const clean = (v) => (typeof v === 'string' ? esc(v) : Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v);
+Object.assign(c, clean(c));
 
 const css = readFileSync(here('src/site.css'), 'utf8');
-const js = readFileSync(here('src/film.js'), 'utf8');
+const js = readFileSync(here('src/moves.js'), 'utf8');
 const all = pages(c);
-const nav = [['index', 'Classes'], ['fees', 'Fees'], ['contact', 'Contact']];
+const nav = [['index', 'Classes'], ['about', 'Teacher'], ['fees', 'Fees'], ['contact', 'Contact']];
 const foot = [['fees', 'Fees'], ['refunds', 'Cancellation and refunds'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['delivery', 'Shipping and delivery'], ['contact', 'Contact us']];
 all['404'] = { title: 'This page is not here', about: 'Page not found.', body: '<p class="lead">The address may have a typing mistake.</p><p><a href="/">Go to the first page</a></p>' };
 const url = (id) => (id === 'index' ? '/' : `/${id}`);
 
 const shell = (id, { title, body }) => `<a class="skip" href="#main">Skip to the page</a>
 <header class="bar${id === 'index' ? ' on-hero' : ''}"><a class="logo" href="/"><img src="/photos/logo.webp" width="520" height="520" alt="${c.name}"></a><nav aria-label="Main">${nav.map(([i, t]) => `<a href="${url(i)}"${i === id ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
-<main id="main"${id === 'index' ? '' : ' class="plain"'}>${id === 'index' ? '' : `<h1>${title}</h1>`}${body}</main>
+<main id="main">${id === 'index' ? body : `<div class="title hem"><h1>${title}</h1></div><div class="plain">${body}</div>`}</main>
 <footer><img src="/photos/logo.webp" width="520" height="520" alt="" loading="lazy"><p>${c.name}, run by ${c.teacher}</p><nav aria-label="Policies">${foot.map(([i, t]) => `<a href="${url(i)}"${i === id ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></footer>`;
 const head = (title, about, extra) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -48,16 +48,16 @@ rmSync(here('out'), { recursive: true, force: true }); mkdirSync(here('out'));
 cpSync(here('src/fonts'), here('out/fonts'), { recursive: true });
 if (existsSync(here('photos'))) cpSync(here('photos'), here('out/photos'), { recursive: true });
 writeFileSync(here('out/_headers'), "/*\n  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n");
-writeFileSync(here('out/site.css'), css); writeFileSync(here('out/film.js'), js);
+writeFileSync(here('out/site.css'), css); cpSync(here('src/hem.svg'), here('out/hem.svg')); writeFileSync(here('out/moves.js'), js);
 for (const [id, p] of Object.entries(all)) {
   const title = id === 'index' ? `${c.name}, ${c.subject} classes` : `${p.title}, ${c.name}`;
-  writeFileSync(here(`out/${id}.html`), `${head(title, p.about, '<link rel="preload" href="/fonts/salsa.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css">')}<body>${shell(id, p)}${id === 'index' ? '<script src="/film.js" defer></script>' : ''}</body></html>`);
+  writeFileSync(here(`out/${id}.html`), `${head(title, p.about, '<link rel="preload" href="/fonts/salsa.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css">')}<body>${shell(id, p)}${id === 'index' ? '<script src="/moves.js" defer></script>' : ''}</body></html>`);
 }
 if (preview) {
   const font = (f) => `data:font/woff2;base64,${readFileSync(here(`src/fonts/${f}`)).toString('base64')}`;
-  const inline = css.replace(/url\(\/fonts\/([a-z.0-9-]+)\)/g, (_, f) => `url(${font(f)})`);
+  const inline = css.replace(/url\(\/fonts\/([a-z.0-9-]+)\)/g, (_, f) => `url(${font(f)})`).replaceAll('/hem.svg', `data:image/svg+xml;base64,${readFileSync(here('src/hem.svg')).toString('base64')}`);
   const inside = (html) => html.replace(/\/photos\/([a-z-]+\.(webp|mp4))/g, (all, f, kind) => (existsSync(here(`photos/${f}`)) ? `data:${kind === 'mp4' ? 'video/mp4' : 'image/webp'};base64,${readFileSync(here(`photos/${f}`)).toString('base64')}` : all));
-  const go = `const show=()=>{const id=location.hash.slice(1).replace(/^\\//,'')||'index';const t=document.getElementById('p-'+id);if(!t)return;document.body.replaceChildren(t.content.cloneNode(true));scrollTo(0,0);window.film?.()};addEventListener('hashchange',show);addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(a){e.preventDefault();location.hash=a.getAttribute('href')}});show()`;
+  const go = `const show=()=>{const id=location.hash.slice(1).replace(/^\\//,'')||'index';const t=document.getElementById('p-'+id);if(!t)return;document.body.replaceChildren(t.content.cloneNode(true));scrollTo(0,0);window.moves?.()};addEventListener('hashchange',show);addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(a){e.preventDefault();location.hash=a.getAttribute('href')}});show()`;
   writeFileSync(here('out/preview.html'), inside(`${head(c.name, all.index.about, `<style>${inline}</style>`)}${Object.entries(all).map(([id, p]) => `<template id="p-${id}">${shell(id, p)}</template>`).join('')}<body></body><script>${js}</script><script>${go}</script></html>`));
 }
 console.log(`${Object.keys(all).length - 1} pages${missing.length ? `. Before publishing: ${missing.join('; ')}` : ''}`);

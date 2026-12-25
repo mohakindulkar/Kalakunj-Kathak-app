@@ -8,7 +8,7 @@ const LACE = readFileSync(new URL('lace.txt', import.meta.url), 'utf8').trim();
 const twenty = (r) => Array.from({ length: 20 }, (_, i) => { const a = (i * Math.PI) / 10; return `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`; }).join(' ');
 const lace = (id) => `<defs><path id="${id}" d="${LACE}"/></defs>${Array.from({ length: 20 }, (_, i) => `<use href="#${id}" transform="rotate(${i * 18})"/>`).join('')}`;
 
-/** Every photograph, what it shows, and whether there are children in it. The files are not in this repository. */
+/** Every photograph, what it shows, and whether there are children in it. */
 export const PHOTOS = {
   teacher: { w: 869, h: 1076, alt: '' },
   logo: { w: 520, h: 520, alt: '' },
@@ -18,9 +18,19 @@ export const PHOTOS = {
   'white-and-red': { w: 744, h: 490, alt: 'Nine women in white with red dupattas and ghungroo, holding out their skirts' },
   'after-class': { w: 1098, h: 680, children: true, alt: 'A large group of women and girls dressed up, some seated on the floor' },
   everyone: { w: 1500, h: 593, children: true, alt: 'Fourteen women standing in a row with seven girls kneeling in front' },
-  three: { w: 720, h: 985, alt: 'Three women in white and red with painted fingertips, sharing a scene with their hands' },
+  three: { w: 720, h: 1160, alt: 'Three women in white and red with painted fingertips, sharing a scene with their hands' },
   dance: { w: 478, h: 398, alt: '' },
 };
+
+/** The first footwork anyone learns: the syllable, how it is said, and which foot. */
+const TATKAR = [['ता', 'ta', 'R'], ['थेई', 'thei', 'L'], ['थेई', 'thei', 'R'], ['तत्', 'tat', 'L'], ['आ', 'aa', 'L'], ['थेई', 'thei', 'R'], ['थेई', 'thei', 'L'], ['तत्', 'tat', 'R']];
+/** A left footprint. The right one is the same, turned over. */
+const FOOT = '<path d="M20 95C10 95 6 85 8 73C10 61 4 51 5 36C6 24 13 19 21 20C31 21 37 28 36 41C35 54 30 63 32 75C34 87 30 95 20 95z"/><ellipse cx="30.5" cy="10.5" rx="5.6" ry="7.6"/><ellipse cx="20.5" cy="9" rx="3.7" ry="5"/><ellipse cx="13.2" cy="12" rx="3.3" ry="4.4"/><ellipse cx="7.6" cy="17" rx="2.9" ry="3.8"/><ellipse cx="3.6" cy="23.5" rx="2.5" ry="3.2"/>';
+/** A string of ghungroo. Dancers tie on more bells as they go further, so each batch has a longer string than the one before. */
+const strand = (i) => { const n = 4 + 2 * i; return `<svg class="strand" viewBox="0 0 572 40" aria-hidden="true"><path class="cord" d="M0 8H${n * 26}"/>${Array.from({ length: n }, (_, k) => `<use href="#bell" x="${k * 26}"/>`).join('')}</svg>`; };
+const BELL = '<svg class="sprite" aria-hidden="true"><symbol id="bell" viewBox="0 0 26 40" width="26" height="40"><path class="cord" d="M13 6v6"/><circle class="brass" cx="13" cy="23" r="11"/><path class="slit" d="M4.5 25.5h17M13 25.5v6"/><circle class="hole" cx="5.6" cy="25.5" r="1.7"/><circle class="hole" cx="20.4" cy="25.5" r="1.7"/></symbol></svg>';
+/** A cusped arch, as in a jharokha, cut from arcs. */
+const ARCH = 'M30 1160V330C30 300 14 296 14 262A70 70 0 0 1 84 192A88 88 0 0 1 172 108A104 104 0 0 1 282 62C322 58 350 30 360-14C370 30 398 58 438 62A104 104 0 0 1 548 108A88 88 0 0 1 636 192A70 70 0 0 1 706 262C706 296 690 300 690 330V1160z';
 
 export function pages(c) {
   const pic = (id, extra = '') => `<img src="/photos/${id}.webp" width="${PHOTOS[id].w}" height="${PHOTOS[id].h}" alt="${PHOTOS[id].alt}" ${extra || 'loading="lazy"'}>`;
@@ -37,17 +47,28 @@ export function pages(c) {
   return {
     index: {
       title: c.name, about: `${c.subject} classes with ${c.teacher}.`,
-      body: `<section class="hero"><div class="say"><h1><span>${c.name.split(' ')[0]}</span> ${c.name.split(' ').slice(1).join(' ')}</h1><p class="lead">${c.subject} classes for children and adults, taught by ${c.teacher}.</p>
+      body: `<section class="hero hem"><div class="say"><h1><span>${c.name.split(' ')[0]}</span> ${c.name.split(' ').slice(1).join(' ')}</h1>${c.local ? `<p class="local" lang="mr">${c.local}</p>` : ''}<p class="lead">${c.subject} classes for children and adults, taught by ${c.teacher}.</p>
 <p class="acts">${c.phone ? `<a class="btn" href="tel:+91${c.phone}">Call about joining</a>` : '<a class="btn" href="/contact">Ask about joining</a>'}<a class="btn quiet" href="/fees">See the fees</a></p></div>
 <svg class="stage" viewBox="-480 -480 960 960" role="img" aria-label="${c.teacher} in white with a red printed dupatta, hands in a ${c.subject} gesture"><clipPath id="disc"><path d="M-600-700H600V60H358A363 363 0 0 1-358 60H-600z"/></clipPath>
 <g class="scroll-turn"><g class="turn"><g class="lace">${lace('lace')}</g><polygon class="sun" points="${twenty(369)}"/><polygon class="line" points="${twenty(352)}"/></g></g>
 <g clip-path="url(#disc)"><image class="dancer" href="/photos/teacher.webp" x="-352" y="-446" width="664" height="822"/></g></svg></section>
-<section class="teacher"><h2>${c.teacher}</h2><div>${c.about.map((p) => `<p>${p}</p>`).join('')}</div></section>
+<section class="teacher"><div><h2>${c.teacher}</h2><blockquote><p>“${c.aim}”</p></blockquote></div><div>${c.about.map((p) => `<p>${p}</p>`).join('')}<p><a href="/about">Her teachers and performances</a></p></div></section>
 <figure class="wide">${pic('pose', 'fetchpriority="low"')}</figure>
-<section class="row grove">${pic('three')}<div><h2>A grove for the arts</h2><p>Kala means art. A kunj is a grove, a shady place where people gather.</p><p>At Kalakunj, children and adults learn Kathak from the first step: footwork, hands, expression, and the stories they tell together.</p></div></section>
+<section class="tatkar"><div class="intro"><h2>First, the feet</h2><p>Everyone begins with tatkar: eight steps, each with its own syllable. Say it aloud and try it.</p></div>
+<ol class="beats">${TATKAR.map(([w, say, f]) => `<li><svg viewBox="0 0 40 97" aria-hidden="true"><g${f === 'R' ? ' transform="matrix(-1 0 0 1 40 0)"' : ''}>${FOOT}</g></svg><b lang="hi">${w}</b><span>${say}</span><i>${f === 'R' ? 'right' : 'left'}</i></li>`).join('')}</ol>
+<div class="speeds" role="group" aria-label="Play the count"><button type="button" data-times="1">Barabar, one step a beat</button><button type="button" data-times="2">Dugun, twice as fast</button><button type="button" data-times="4">Chaugun, four times as fast</button></div></section>
+<section class="row grove"><svg class="arch" viewBox="-44 -96 808 1300" role="img" aria-label="${PHOTOS.three.alt}"><clipPath id="arch"><path d="${ARCH}"/></clipPath><rect class="wall" x="-44" y="-96" width="808" height="1300"/><g clip-path="url(#arch)"><rect y="-20" width="720" height="60" fill="#3a3230"/><image href="/photos/three.webp" y="-20" width="720" height="1180" preserveAspectRatio="xMidYMax slice"/></g><path class="rim" d="${ARCH}"/><defs><g id="rose"><g class="lace">${lace('lace3')}</g><polygon class="line" points="${twenty(352)}"/><circle class="sun" r="150"/></g></defs>${[56, 664].map((x) => `<use href="#rose" transform="translate(${x} 10) scale(.165)"/>`).join('')}<rect class="edge" x="-30" y="-82" width="780" height="1272"/></svg><div><h2>A grove for the arts</h2><p>Kala means art. A kunj is a grove, a shady place where people gather.</p><p>At Kalakunj, children and adults learn Kathak from the first step: footwork, hands, expression, and the stories they tell together.</p></div></section>
+${c.fees.length ? `<section class="levels hem">${BELL}<div class="intro"><h2>From ${c.fees[0].batch} to ${c.fees.at(-1).batch}</h2><p>Dancers tie more ghungroo to their ankles as they go further. There are ${c.fees.length} batches, each a step on from the last.</p></div>
+<ol>${c.fees.map((f, i) => `<li><h3>${f.batch}</h3>${strand(Math.round((i * 9) / Math.max(1, c.fees.length - 1)))}<p>${rupees(f.month)} <span>a month</span></p></li>`).join('')}</ol><p><a class="btn" href="/fees">See every fee</a></p></section>` : ''}
 <section class="album"><div class="row top"><h2>${c.short} and her students</h2><div class="film"><video src="/photos/dance.mp4" poster="/photos/dance.webp" width="478" height="398" muted loop playsinline preload="none" aria-label="Five women in white and red turning together in a slow dance"></video><button type="button" class="play" aria-label="Play the video">Play</button></div></div>${rows.map((r) => `<div class="photos">${r.map((id) => `<figure class="${id}">${pic(id)}</figure>`).join('')}</div>`).join('')}</section>
 <section class="row parents"><h2>For parents</h2><div><p>Each family gets the class app, with the timetable, attendance, notices and what is due.</p><p>Pay there by UPI, card or netbanking, for a month or up to a year. The receipt comes to the app.</p><p><a href="/fees">Fees for each batch</a></p></div></section>
 <section class="ask"><svg viewBox="-480 -480 960 960" aria-hidden="true"><g class="lace">${lace('lace2')}</g><polygon class="line" points="${twenty(352)}"/></svg><h2>Come and dance</h2><p>${reach}</p></section>`,
+    },
+    about: {
+      title: c.teacher, about: `${c.teacher}, who teaches ${c.subject} at ${c.name}.`,
+      body: `<blockquote><p>“${c.aim}”</p></blockquote>${c.about.map((p) => `<p>${p}</p>`).join('')}
+<h2>Her teachers</h2><table class="facts"><tbody>${c.gurus.map((g) => `<tr><th scope="row">${g.name}</th><td>${g.of}</td></tr>`).join('')}</tbody></table>
+<h2>On stage</h2><table class="facts"><tbody>${c.stage.map(([where, what]) => `<tr><th scope="row">${where}</th><td>${what}</td></tr>`).join('')}</tbody></table>`,
     },
     fees: {
       title: 'Fees', about: `What classes at ${c.name} cost.`,
