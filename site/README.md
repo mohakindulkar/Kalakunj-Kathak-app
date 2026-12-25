@@ -6,12 +6,13 @@ Razorpay looks at a business's website before it lets it take real payments. Thi
 
 1. In `class.json`, write each batch and its monthly fee: `"fees": [{ "batch": "Praveshika", "month": 1500 }]`. The other periods are worked out.
 2. The teacher reads the refund rules. If they are right, set `"refundsApproved": true`.
-3. Add these under Settings, Secrets and variables, Actions. They are not written in this repository, but **everyone who opens the website sees them**.
+3. Put the photographs in `site/photos` (the names are listed in `src/pages.mjs`, with a note of which ones show children). Git ignores that folder on purpose, because this repository is public and a photograph cannot be taken back once it is here. Ask everyone in them, and a parent for each child. Once they have all said yes, set `"photosAgreed": true` and add the folder with `git add -f site/photos`.
+4. Add these under Settings, Secrets and variables, Actions. They are not written in this repository, but **everyone who opens the website sees them**.
    - `SITE_PHONE`
    - `SITE_EMAIL`
    - `SITE_ADDRESS` (can wait)
-4. Do part 1 of [the server’s guide](../server/README.md) and run **Server** first. The website uses the same `CLOUDFLARE_API_TOKEN`, and the address the server sets up.
-5. Actions, **Website**, **Run workflow**. The last lines show the address.
+5. Do part 1 of [the server’s guide](../server/README.md) and run **Server** first. The website uses the same `CLOUDFLARE_API_TOKEN`, and the address the server sets up.
+6. Actions, **Website**, **Run workflow**. The last lines show the address.
 
 It refuses to go online while something is missing.
 
@@ -21,4 +22,4 @@ It refuses to go online while something is missing.
 
 ## Another teacher
 
-Change `class.json`, and `name` in `wrangler.jsonc`, which is the first part of the address.
+Change `class.json`, the photographs, and `name` in `wrangler.jsonc`, which is the first part of the address. The colours at the top of `src/site.css` and the lace in `src/lace.txt` come from Kalakunj’s logo, so another class needs its own.

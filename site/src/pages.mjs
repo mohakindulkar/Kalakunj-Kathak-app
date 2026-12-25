@@ -1,23 +1,30 @@
 // The words on every page. Plain ones: a parent reads this on a phone, and Razorpay's reviewer reads it too.
+import { readFileSync } from 'node:fs';
+
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 
-/** Teentaal: sixteen beats in four parts. Clapped on 1, 5 and 13, waved on 9. */
-const THEKA = [['धा', 'dha'], ['धिं', 'dhin'], ['धिं', 'dhin'], ['धा', 'dha'], ['धा', 'dha'], ['धिं', 'dhin'], ['धिं', 'dhin'], ['धा', 'dha'],
-  ['धा', 'dha'], ['तिं', 'tin'], ['तिं', 'tin'], ['ता', 'ta'], ['ता', 'ta'], ['धिं', 'dhin'], ['धिं', 'dhin'], ['धा', 'dha']];
+/** The logo's lace: one of its twenty repeats, traced from the logo and turned round the circle. */
+const LACE = readFileSync(new URL('lace.txt', import.meta.url), 'utf8').trim();
+const twenty = (r) => Array.from({ length: 20 }, (_, i) => { const a = (i * Math.PI) / 10; return `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`; }).join(' ');
+const lace = (id) => `<defs><path id="${id}" d="${LACE}"/></defs>${Array.from({ length: 20 }, (_, i) => `<use href="#${id}" transform="rotate(${i * 18})"/>`).join('')}`;
 
-function ring() {
-  const at = (i, r) => { const a = (i / 16) * 2 * Math.PI - Math.PI / 2; return [300 + r * Math.cos(a), 300 + r * Math.sin(a)].map((x) => x.toFixed(1)); };
-  const beats = THEKA.map(([bol], i) => {
-    const [x, y] = at(i, 208), [tx, ty] = at(i, 262), r = i === 0 ? 25 : i % 4 === 0 ? 15 : 9;
-    return `<g class="beat${i === 0 ? ' sam' : ''}${i === 8 ? ' khali' : ''}"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${tx}" y="${ty}">${bol}</text></g>`;
-  }).join('');
-  return `<div class="taal" id="taal" data-bols="${THEKA.map((b) => b.join(' ')).join('|')}">
-<svg viewBox="0 0 600 600" aria-hidden="true"><circle class="track" cx="300" cy="300" r="208"/><circle class="sweep" cx="300" cy="300" r="208" pathLength="1" transform="rotate(-90 300 300)"/>${beats}</svg>
-<p class="now" aria-hidden="true"><b lang="hi">धा</b><span>dha</span></p></div>
-<div class="tempo" role="group" aria-label="Speed of the cycle"><button type="button" data-rate="1" aria-pressed="false">Slow</button><button type="button" data-rate="2" aria-pressed="true">Medium</button><button type="button" data-rate="4" aria-pressed="false">Fast</button><button type="button" class="stop" id="stop">Pause</button></div>`;
-}
+/** Every photograph, what it shows, and whether there are children in it. The files are not in this repository. */
+export const PHOTOS = {
+  teacher: { w: 869, h: 1076, alt: '' },
+  logo: { w: 520, h: 520, alt: '' },
+  pose: { w: 1500, h: 758, children: true, alt: 'Ten dancers in gold, white and purple costumes, all reaching the same way with one arm raised' },
+  hands: { w: 1180, h: 900, children: true, alt: 'A woman in purple and four girls in costume, each holding out an open hand' },
+  laughing: { w: 1500, h: 725, children: true, alt: 'Women and children in white kurtas and red dupattas, laughing together in the hall' },
+  'white-and-red': { w: 744, h: 490, alt: 'Nine women in white with red dupattas and ghungroo, holding out their skirts' },
+  'after-class': { w: 1098, h: 680, children: true, alt: 'A large group of women and girls dressed up, some seated on the floor' },
+  everyone: { w: 1500, h: 593, children: true, alt: 'Fourteen women standing in a row with seven girls kneeling in front' },
+  three: { w: 720, h: 985, alt: 'Three women in white and red with painted fingertips, sharing a scene with their hands' },
+  dance: { w: 478, h: 398, alt: '' },
+};
 
 export function pages(c) {
+  const pic = (id, extra = '') => `<img src="/photos/${id}.webp" width="${PHOTOS[id].w}" height="${PHOTOS[id].h}" alt="${PHOTOS[id].alt}" ${extra || 'loading="lazy"'}>`;
+  const rows = [['hands', 'laughing'], ['white-and-red', 'after-class'], ['everyone']];
   const gap = (what) => `<mark>${what}</mark>`;
   const phone = c.phone ? `<a href="tel:+91${c.phone}">+91 ${c.phone.slice(0, 5)} ${c.phone.slice(5)}</a>` : gap('Phone number to come');
   const email = c.email ? `<a href="mailto:${c.email}">${c.email}</a>` : gap('Email to come');
@@ -30,13 +37,17 @@ export function pages(c) {
   return {
     index: {
       title: c.name, about: `${c.subject} classes with ${c.teacher}.`,
-      body: `<section class="hero"><div class="say"><h1>${c.name}</h1><p class="lead">Learn ${c.subject} with ${c.teacher}, in small batches through the week.</p>
+      body: `<section class="hero"><div class="say"><h1><span>${c.name.split(' ')[0]}</span> ${c.name.split(' ').slice(1).join(' ')}</h1><p class="lead">${c.subject} classes for children and adults, taught by ${c.teacher}.</p>
 <p class="acts">${c.phone ? `<a class="btn" href="tel:+91${c.phone}">Call about joining</a>` : '<a class="btn" href="/contact">Ask about joining</a>'}<a class="btn quiet" href="/fees">See the fees</a></p></div>
-<div class="play">${ring()}</div></section>
-<section class="row"><h2>Sixteen beats, and always back to the first</h2><div><p>The circle above is teentaal, the rhythm most Kathak is danced to. The big dot is sam, the first beat. A dancer can go anywhere in between, as long as she lands there.</p><p>Beginners start by counting it. Try the three speeds: the same steps are practised slow, then twice as fast, then twice as fast again.</p></div></section>
-<section class="row teacher"><h2>${c.teacher}</h2><div>${c.about.map((p) => `<p>${p}</p>`).join('')}</div></section>
-<section class="row"><h2>For parents</h2><div><p>Each family gets the class app. It shows the timetable, attendance, notices and what is due.</p><p>Fees can be paid there by UPI, card or netbanking through Razorpay. The receipt arrives in the app.</p><p><a href="/fees">Fees for each batch</a></p></div></section>
-<section class="ask"><h2>Ask about a batch</h2><p>${reach}</p></section>`,
+<svg class="stage" viewBox="-480 -480 960 960" role="img" aria-label="${c.teacher} in white with a red printed dupatta, hands in a ${c.subject} gesture"><clipPath id="disc"><path d="M-600-700H600V60H358A363 363 0 0 1-358 60H-600z"/></clipPath>
+<g class="scroll-turn"><g class="turn"><g class="lace">${lace('lace')}</g><polygon class="sun" points="${twenty(369)}"/><polygon class="line" points="${twenty(352)}"/></g></g>
+<g clip-path="url(#disc)"><image class="dancer" href="/photos/teacher.webp" x="-352" y="-446" width="664" height="822"/></g></svg></section>
+<section class="teacher"><h2>${c.teacher}</h2><div>${c.about.map((p) => `<p>${p}</p>`).join('')}</div></section>
+<figure class="wide">${pic('pose', 'fetchpriority="low"')}</figure>
+<section class="row grove">${pic('three')}<div><h2>A grove for the arts</h2><p>Kala means art. A kunj is a grove, a shady place where people gather.</p><p>At Kalakunj, children and adults learn Kathak from the first step: footwork, hands, expression, and the stories they tell together.</p></div></section>
+<section class="album"><div class="row top"><h2>${c.short} and her students</h2><div class="film"><video src="/photos/dance.mp4" poster="/photos/dance.webp" width="478" height="398" muted loop playsinline preload="none" aria-label="Five women in white and red turning together in a slow dance"></video><button type="button" class="play" aria-label="Play the video">Play</button></div></div>${rows.map((r) => `<div class="photos">${r.map((id) => `<figure class="${id}">${pic(id)}</figure>`).join('')}</div>`).join('')}</section>
+<section class="row parents"><h2>For parents</h2><div><p>Each family gets the class app, with the timetable, attendance, notices and what is due.</p><p>Pay there by UPI, card or netbanking, for a month or up to a year. The receipt comes to the app.</p><p><a href="/fees">Fees for each batch</a></p></div></section>
+<section class="ask"><svg viewBox="-480 -480 960 960" aria-hidden="true"><g class="lace">${lace('lace2')}</g><polygon class="line" points="${twenty(352)}"/></svg><h2>Come and dance</h2><p>${reach}</p></section>`,
     },
     fees: {
       title: 'Fees', about: `What classes at ${c.name} cost.`,
