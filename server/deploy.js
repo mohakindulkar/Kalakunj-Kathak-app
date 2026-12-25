@@ -26,6 +26,8 @@ const need = (what) => (e) => stop(`${what} (${e.message})`);
 
 const accounts = await api('/accounts').catch(need('Cloudflare did not accept the token. Make a new one as server/README.md shows'));
 const account = process.env.CLOUDFLARE_ACCOUNT_ID?.trim() || accounts[0]?.id;
+// Never guess between accounts: the first could be somebody's other project.
+if (!process.env.CLOUDFLARE_ACCOUNT_ID?.trim() && accounts.length > 1) stop('The token can see more than one Cloudflare account. Edit it so that Account Resources includes only the one for this app. Nothing was changed.');
 if (!account) stop('The token cannot see any Cloudflare account. It needs “Account Settings: Read”.');
 
 // The two Firebase files are easy to swap or to cut short when copying, so they are read before anything changes.

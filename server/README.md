@@ -24,6 +24,8 @@ You need a computer, about half an hour, and two free accounts. The keys go into
    | Account | D1 | Edit |
    | Account | Account Settings | Read |
 
+   Under Account Resources, include only the account for this app. If the token can see any other account, the job stops without changing anything.
+
 4. In this repository on GitHub, open **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token.
 
 ### 2. Firebase, which makes notifications arrive at once

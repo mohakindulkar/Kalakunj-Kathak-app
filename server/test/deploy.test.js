@@ -25,7 +25,7 @@ fs.appendFileSync(process.env.LOG, JSON.stringify({ a: a.slice(0, 4).join(' '), 
     const path = `${req.method} ${req.url.replace(ACCOUNT, 'ID')}`, s = cloud.state;
     if (req.url === '/up') return res.end('Avartan server\n');
     if (req.headers.authorization !== 'Bearer right') return say(null, 403, 9109);
-    if (path === 'GET /accounts') return say([{ id: ACCOUNT }]);
+    if (path === 'GET /accounts') return say([...(s.other ? [{ id: 'b'.repeat(32) }] : []), { id: ACCOUNT }]);
     if (path === 'GET /accounts/ID/d1/database?name=avartan') return say(s.db ? [{ name: 'avartan', uuid: DB }] : []);
     if (path === 'POST /accounts/ID/d1/database') { s.db = true; return say({ name: 'avartan', uuid: DB }); }
     if (path === 'GET /accounts/ID/workers/subdomain') return s.sub ? say({ subdomain: s.sub }) : say(null, 404, 10007);
@@ -79,4 +79,12 @@ test('a wrong token or a swapped file is said plainly, before anything is change
     const r = await run(env);
     assert.ok(!r.ok); assert.match(r.out, said); assert.deepEqual(r.did, []); assert.equal(r.address, false);
   }
+});
+
+test('a token that can see another account is refused, unless told which one to use', async () => {
+  cloud.state = { other: true };
+  const r = await run({});
+  assert.ok(!r.ok); assert.match(r.out, /more than one Cloudflare account/); assert.deepEqual(r.did, []); assert.deepEqual(cloud.state, { other: true });
+  const told = await run({ CLOUDFLARE_ACCOUNT_ID: ACCOUNT });
+  assert.ok(told.ok, told.out); assert.ok(told.did.every((d) => d.account === ACCOUNT));
 });
