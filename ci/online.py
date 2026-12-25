@@ -9,7 +9,7 @@ Needs `node server/test/local.js` running.
 
 Does the teacher's half with the release build and the server that is really online, as far as it
 goes without money, and takes the class off again."""
-import datetime, json, re, subprocess, sys, time
+import datetime, json, re, secrets, subprocess, sys, time
 import phone
 from phone import *
 
@@ -90,6 +90,8 @@ def first_claim(reference):
     d = fresh("I teach")
     # Someone who has not paid this month.
     paid = {p["studentId"] for p in d["payments"] if p["date"][:7] == f"{datetime.date.today():%Y-%m}"}
+    # The sample's secrets are the same everywhere, and two emulators may be on the real server at once.
+    for x in d["students"]: x["secret"] = secrets.token_hex(8)
     s = next(x for x in d["students"] if x["id"] not in paid); who = f"{s['id']}:{s['secret']}"
     d["payments"] = [p for p in d["payments"] if p.get("status") != "Claimed"]
     seed("Teacher", "Mine", d, s)

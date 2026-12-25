@@ -1,9 +1,9 @@
 {
-  "versionCode": 6,
-  "versionName": "0.3.1",
-  "sizeBytes": 4018959,
+  "versionCode": 7,
+  "versionName": "0.4.0",
+  "sizeBytes": 4035343,
   "changes": [
-    "Say how many students a batch has and see what it brings in each month",
-    "Pay monthly, quarterly, for 6 months or for a year"
+    "Fees, receipts, notices and cancelled classes reach families' phones by themselves",
+    "Teachers can connect Razorpay, so families pay online and it marks itself paid"
   ]
 }
