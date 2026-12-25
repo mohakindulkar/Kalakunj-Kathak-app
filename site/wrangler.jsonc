@@ -1,6 +1,6 @@
 {
   // The class's website: plain files on Cloudflare's free plan. The name is the first part of its address.
-  "name": "kalakunj",
+  "name": "kathak",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "assets": { "directory": "out", "not_found_handling": "404-page" }

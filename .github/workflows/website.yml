@@ -15,7 +15,7 @@ jobs:
   publish:
     name: Put the website online
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +27,13 @@ jobs:
           SITE_ADDRESS: ${{ secrets.SITE_ADDRESS }}
       - run: npm ci
         working-directory: server
-      - run: server/node_modules/.bin/wrangler deploy --config site/wrangler.jsonc
+      - name: Send it
+        run: |
+          set -o pipefail
+          server/node_modules/.bin/wrangler deploy --config site/wrangler.jsonc | tee sent.txt
+          echo "SITE=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' sent.txt | head -1)" >> "$GITHUB_ENV"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Check every page
+        run: node site/check.mjs "$SITE"
