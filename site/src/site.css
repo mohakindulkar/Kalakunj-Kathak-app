@@ -44,5 +44,5 @@ footer{background:var(--wine-deep);color:#fff;padding:3rem var(--pad)}footer .na
 .dated{color:var(--soft);margin-top:3rem}
 .scroll{overflow-x:auto;margin:0 0 1.75rem}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.9rem 1.25rem .9rem 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--soft);font-weight:500;white-space:nowrap}tbody th{font-weight:650}
 .facts th{width:42%}.facts.big{font-size:1.3rem}.facts.big th{width:7rem;font-weight:500;color:var(--soft)}.facts td{overflow-wrap:anywhere}
-@media(max-width:800px){.hero,.row{grid-template-columns:minmax(0,1fr)}.hero{padding-top:.5rem;padding-bottom:3rem;min-height:0}.play{width:min(100%,30rem)}.on-hero .name{display:none}.bar nav{gap:1.25rem}.row div{font-size:1.125rem}}
+@media(max-width:800px){.hero,.row{grid-template-columns:minmax(0,1fr)}.hero{padding-top:.5rem;padding-bottom:3rem;min-height:0}.play{width:min(100%,30rem)}.on-hero .name{display:none}.bar nav{gap:1.25rem}.row div{font-size:1.125rem}.scroll table{font-size:.95rem}.scroll th,.scroll td{padding-right:.55rem}.scroll th:last-child,.scroll td:last-child{padding-right:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
