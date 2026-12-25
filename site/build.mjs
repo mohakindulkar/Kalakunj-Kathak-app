@@ -4,7 +4,7 @@
 // What the class is comes from class.json. How to reach the teacher is never kept in this public
 // repository: it comes from SITE_PHONE, SITE_EMAIL and (optional) SITE_ADDRESS when the site is made.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { PHOTOS, pages } from './src/pages.mjs';
+import { PHOTOS, SPRITE, pages, ring } from './src/pages.mjs';
 
 const here = (p) => new URL(p, import.meta.url);
 const preview = process.argv.includes('--preview');
@@ -17,7 +17,7 @@ const missing = [];
 if (!/^[6-9]\d{9}$/.test(c.phone)) missing.push('SITE_PHONE, a ten-digit mobile number');
 if (!/^\S+@\S+\.\S+$/.test(c.email)) missing.push('SITE_EMAIL');
 if (!c.fees.length || !c.fees.every((f) => f.batch && Number.isInteger(f.month) && f.month > 0)) missing.push('fees in class.json, such as {"batch": "Praveshika", "month": 1500}');
-const files = [...Object.keys(PHOTOS).map((id) => `${id}.webp`), 'dance.mp4'].filter((f) => !existsSync(here(`photos/${f}`)));
+const files = [...Object.keys(PHOTOS).map((id) => `${id}.webp`), 'dance.mp4', 'share.jpg'].filter((f) => !existsSync(here(`photos/${f}`)));
 if (files.length) missing.push(`photos/: ${files.join(', ')}`);
 if (!c.photosAgreed) missing.push('a yes from everyone in the photographs, and from a parent for each child, then "photosAgreed": true in class.json');
 if (!c.refundsApproved) missing.push('the teacher\'s yes to the refund rules in src/pages.mjs, then "refundsApproved": true in class.json');
@@ -35,13 +35,14 @@ const foot = [['fees', 'Fees'], ['refunds', 'Cancellation and refunds'], ['terms
 all['404'] = { title: 'This page is not here', about: 'Page not found.', body: '<p class="lead">The address may have a typing mistake.</p><p><a href="/">Go to the first page</a></p>' };
 const url = (id) => (id === 'index' ? '/' : `/${id}`);
 
-const shell = (id, { title, body }) => `<a class="skip" href="#main">Skip to the page</a>
-<header class="bar${id === 'index' ? ' on-hero' : ''}"><a class="logo" href="/"><img src="/photos/logo.webp" width="520" height="520" alt="${c.name}"></a><nav aria-label="Main">${nav.map(([i, t]) => `<a href="${url(i)}"${i === id ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
-<main id="main">${id === 'index' ? body : `<div class="title hem"><h1>${title}</h1></div><div class="plain">${body}</div>`}</main>
+const shell = (id, { title, body, aside, wide }) => `<a class="skip" href="#main">Skip to the page</a>${SPRITE}
+<header class="bar"><a class="logo" href="/"><img src="/photos/logo.webp" width="520" height="520" alt="${c.name}"></a><nav aria-label="Main">${nav.map(([i, t]) => `<a href="${url(i)}"${i === id ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
+<main id="main">${id === 'index' ? body : `<div class="title hem"><div class="behind">${ring('far')}</div><h1>${title}</h1></div>${aside ? `<div class="beside"><div class="plain">${body}</div>${aside}</div>` : `<div class="plain${wide ? ' wider' : ''}">${body}</div>`}`}</main>
 <footer><img src="/photos/logo.webp" width="520" height="520" alt="" loading="lazy"><p>${c.name}, run by ${c.teacher}</p><nav aria-label="Policies">${foot.map(([i, t]) => `<a href="${url(i)}"${i === id ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></footer>`;
 const head = (title, about, extra) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${about}"><meta name="theme-color" content="#6a0b86">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:image" content="${c.site}/photos/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/photos/logo.webp">${extra}</head>`;
 
 rmSync(here('out'), { recursive: true, force: true }); mkdirSync(here('out'));

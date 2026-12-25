@@ -6,13 +6,16 @@ const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 /** The logo's lace: one of its twenty repeats, traced from the logo and turned round the circle. */
 const LACE = readFileSync(new URL('lace.txt', import.meta.url), 'utf8').trim();
 const twenty = (r) => Array.from({ length: 20 }, (_, i) => { const a = (i * Math.PI) / 10; return `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`; }).join(' ');
-const lace = (id) => `<defs><path id="${id}" d="${LACE}"/></defs>${Array.from({ length: 20 }, (_, i) => `<use href="#${id}" transform="rotate(${i * 18})"/>`).join('')}`;
+const RING = '<g class="lace"><use href="#ring"/></g>';
+const SUN = `${RING}<polygon class="sun" points="${twenty(369)}"/><polygon class="line" points="${twenty(352)}"/>`;
+/** The whole ring by itself, for behind things. */
+export const ring = (name) => `<svg class="${name}" viewBox="-480 -480 960 960" aria-hidden="true">${RING}<polygon class="line" points="${twenty(352)}"/></svg>`;
 
 /** Every photograph, what it shows, and whether there are children in it. */
 export const PHOTOS = {
   teacher: { w: 869, h: 1076, alt: '' },
   logo: { w: 520, h: 520, alt: '' },
-  pose: { w: 1500, h: 758, children: true, alt: 'Ten dancers in gold, white and purple costumes, all reaching the same way with one arm raised' },
+  dancers: { w: 1500, h: 748, children: true, alt: 'Ten dancers in gold, white and purple costumes, all reaching the same way with one arm raised' },
   hands: { w: 1180, h: 900, children: true, alt: 'A woman in purple and four girls in costume, each holding out an open hand' },
   laughing: { w: 1500, h: 725, children: true, alt: 'Women and children in white kurtas and red dupattas, laughing together in the hall' },
   'white-and-red': { w: 744, h: 490, alt: 'Nine women in white with red dupattas and ghungroo, holding out their skirts' },
@@ -28,50 +31,64 @@ const TATKAR = [['ता', 'ta', 'R'], ['थेई', 'thei', 'L'], ['थेई',
 const FOOT = '<path d="M20 95C10 95 6 85 8 73C10 61 4 51 5 36C6 24 13 19 21 20C31 21 37 28 36 41C35 54 30 63 32 75C34 87 30 95 20 95z"/><ellipse cx="30.5" cy="10.5" rx="5.6" ry="7.6"/><ellipse cx="20.5" cy="9" rx="3.7" ry="5"/><ellipse cx="13.2" cy="12" rx="3.3" ry="4.4"/><ellipse cx="7.6" cy="17" rx="2.9" ry="3.8"/><ellipse cx="3.6" cy="23.5" rx="2.5" ry="3.2"/>';
 /** A string of ghungroo. Dancers tie on more bells as they go further, so each batch has a longer string than the one before. */
 const strand = (i) => { const n = 4 + 2 * i; return `<svg class="strand" viewBox="0 0 572 40" aria-hidden="true"><path class="cord" d="M0 8H${n * 26}"/>${Array.from({ length: n }, (_, k) => `<use href="#bell" x="${k * 26}"/>`).join('')}</svg>`; };
-const BELL = '<svg class="sprite" aria-hidden="true"><symbol id="bell" viewBox="0 0 26 40" width="26" height="40"><path class="cord" d="M13 6v6"/><circle class="brass" cx="13" cy="23" r="11"/><path class="slit" d="M4.5 25.5h17M13 25.5v6"/><circle class="hole" cx="5.6" cy="25.5" r="1.7"/><circle class="hole" cx="20.4" cy="25.5" r="1.7"/></symbol></svg>';
+const BELL = '<radialGradient id="brass" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff59a"/><stop offset=".38" stop-color="#ffa04a"/><stop offset="1" stop-color="#b8480c"/></radialGradient><symbol id="bell" viewBox="0 0 26 40" width="26" height="40"><path class="cord" d="M13 6v7"/><circle fill="url(#brass)" cx="13" cy="24" r="11.4"/><path class="slit" d="M3 27.2C8 29.6 18 29.6 23 27.2M13 29v5.4"/><circle class="hole" cx="4.6" cy="26.8" r="1.6"/><circle class="hole" cx="21.4" cy="26.8" r="1.6"/><circle class="hole" cx="13" cy="33.6" r="1.6"/></symbol>';
+/** Drawn once on each page, and used wherever the lace or a bell is wanted. */
+export const SPRITE = `<svg class="sprite" aria-hidden="true"><defs><path id="lace" d="${LACE}"/><g id="ring">${Array.from({ length: 20 }, (_, i) => `<use href="#lace" transform="rotate(${i * 18})"/>`).join('')}</g>${BELL}</defs></svg>`;
 /** A cusped arch, as in a jharokha, cut from arcs. */
-const ARCH = 'M30 1160V330C30 300 14 296 14 262A70 70 0 0 1 84 192A88 88 0 0 1 172 108A104 104 0 0 1 282 62C322 58 350 30 360-14C370 30 398 58 438 62A104 104 0 0 1 548 108A88 88 0 0 1 636 192A70 70 0 0 1 706 262C706 296 690 300 690 330V1160z';
+const arch = (foot) => `M30 ${foot}V330C30 300 14 296 14 262A70 70 0 0 1 84 192A88 88 0 0 1 172 108A104 104 0 0 1 282 62C322 58 350 30 360-14C370 30 398 58 438 62A104 104 0 0 1 548 108A88 88 0 0 1 636 192A70 70 0 0 1 706 262C706 296 690 300 690 330V${foot}z`;
+const rose = (x, y, size) => `<g transform="translate(${x} ${y}) scale(${size})">${RING}<polygon class="line" points="${twenty(352)}"/><circle class="sun" r="150"/></g>`;
+/** A window in a purple wall, with someone in it. */
+export const jharokha = (id, label, inside) => `<svg class="arch" viewBox="-44 -96 808 1300" role="img" aria-label="${label}"><clipPath id="arch-${id}"><path d="${arch(1160)}"/></clipPath><rect class="wall" x="-44" y="-96" width="808" height="1300"/><g clip-path="url(#arch-${id})">${inside}</g><path class="rim" d="${arch(1160)}"/>${rose(56, 10, 0.165)}${rose(664, 10, 0.165)}<rect class="edge" x="-30" y="-82" width="780" height="1272"/></svg>`;
+/** The dancers on a terrace: five arches, under a row of kangura, the leaf-shaped battlements of old palaces. */
+const STAGE = `<svg class="terrace" viewBox="0 0 1500 880" role="img" aria-label="${'%ALT%'}"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c0342"/><stop offset=".55" stop-color="#7d0d84"/><stop offset="1" stop-color="#c2410c"/></linearGradient><linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d0d84"/><stop offset="1" stop-color="#560a92"/></linearGradient><path id="opening" d="${arch(2100)}"/></defs>
+<path fill="url(#stone)" d="M0 880V40${Array.from({ length: 50 }, (_, i) => `V24C${i * 30} 15 ${i * 30 + 8} 16 ${i * 30 + 9} 10C${i * 30 + 10} 6 ${i * 30 + 13} 4 ${i * 30 + 15} 0C${i * 30 + 17} 4 ${i * 30 + 20} 6 ${i * 30 + 21} 10C${i * 30 + 22} 16 ${i * 30 + 30} 15 ${i * 30 + 30} 24V40`).join('')}V880z"/><path class="string" d="M0 50H1500M0 58H1500"/>
+${Array.from({ length: 5 }, (_, i) => `<g transform="translate(${i * 300 + 6} 104) scale(.4)"><use href="#opening" fill="url(#dusk)"/><use href="#opening" class="rim"/></g>`).join('')}${Array.from({ length: 6 }, (_, i) => rose(i * 300, 112, 0.085)).join('')}
+<image class="company" href="/photos/dancers.webp" y="132" width="1500" height="748"/></svg>`;
 
 export function pages(c) {
   const pic = (id, extra = '') => `<img src="/photos/${id}.webp" width="${PHOTOS[id].w}" height="${PHOTOS[id].h}" alt="${PHOTOS[id].alt}" ${extra || 'loading="lazy"'}>`;
-  const rows = [['hands', 'laughing'], ['white-and-red', 'after-class'], ['everyone']];
+  const rows = [['film', 'hands', 'white-and-red'], ['laughing', 'after-class'], ['everyone']];
+  const film = '<figure class="film"><video src="/photos/dance.mp4" poster="/photos/dance.webp" width="478" height="398" muted loop playsinline preload="none" aria-label="Five women in white and red turning together in a slow dance"></video><button type="button" class="play" aria-label="Play the video">Play</button></figure>';
   const gap = (what) => `<mark>${what}</mark>`;
   const phone = c.phone ? `<a href="tel:+91${c.phone}">+91 ${c.phone.slice(0, 5)} ${c.phone.slice(5)}</a>` : gap('Phone number to come');
   const email = c.email ? `<a href="mailto:${c.email}">${c.email}</a>` : gap('Email to come');
+  const aim = c.aim.replace(/[^\s]+–[^\s]+/g, (pair) => `<span class="whole">${pair}</span>`);
   const dated = `<p class="dated">Last updated ${c.updated}</p>`;
   const reach = `Call ${phone} or write to ${email}.`;
   const table = c.fees.length
-    ? `<div class="scroll"><table><thead><tr><th scope="col">Batch</th>${['Monthly', 'Quarterly', '6 months', 'Yearly'].map((t) => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${c.fees.map((f) => `<tr><th scope="row">${f.batch}</th>${[1, 3, 6, 12].map((n) => `<td>${rupees(f.month * n)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    ? `<div class="scroll"><table class="prices"><thead><tr><th scope="col">Batch</th>${['Monthly', 'Quarterly', '6 months', 'Yearly'].map((t) => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${c.fees.map((f) => `<tr><th scope="row">${f.batch}</th>${[1, 3, 6, 12].map((n) => `<td>${rupees(f.month * n)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
     : `<p>${gap('Each batch’s fee to come')}</p>`;
 
   return {
     index: {
       title: c.name, about: `${c.subject} classes with ${c.teacher}.`,
-      body: `<section class="hero hem"><div class="say"><h1><span>${c.name.split(' ')[0]}</span> ${c.name.split(' ').slice(1).join(' ')}</h1>${c.local ? `<p class="local" lang="mr">${c.local}</p>` : ''}<p class="lead">${c.subject} classes for children and adults, taught by ${c.teacher}.</p>
+      body: `<section class="hero hem"><div class="behind">${ring('far')}</div><div class="say"><h1><span>${c.name.split(' ')[0]}</span> ${c.name.split(' ').slice(1).join(' ')}</h1>${c.local ? `<p class="local" lang="mr">${c.local}</p>` : ''}<p class="lead">${c.subject} classes for children and adults, taught by ${c.teacher}.</p>
 <p class="acts">${c.phone ? `<a class="btn" href="tel:+91${c.phone}">Call about joining</a>` : '<a class="btn" href="/contact">Ask about joining</a>'}<a class="btn quiet" href="/fees">See the fees</a></p></div>
 <svg class="stage" viewBox="-480 -480 960 960" role="img" aria-label="${c.teacher} in white with a red printed dupatta, hands in a ${c.subject} gesture"><clipPath id="disc"><path d="M-600-700H600V60H358A363 363 0 0 1-358 60H-600z"/></clipPath>
-<g class="scroll-turn"><g class="turn"><g class="lace">${lace('lace')}</g><polygon class="sun" points="${twenty(369)}"/><polygon class="line" points="${twenty(352)}"/></g></g>
+<g class="scroll-turn"><g class="turn">${SUN}</g></g>
 <g clip-path="url(#disc)"><image class="dancer" href="/photos/teacher.webp" x="-352" y="-446" width="664" height="822"/></g></svg></section>
-<section class="teacher"><div><h2>${c.teacher}</h2><blockquote><p>“${c.aim}”</p></blockquote></div><div>${c.about.map((p) => `<p>${p}</p>`).join('')}<p><a href="/about">Her teachers and performances</a></p></div></section>
-<figure class="wide">${pic('pose', 'fetchpriority="low"')}</figure>
+<section class="teacher"><div><h2>${c.teacher}</h2><blockquote><p>“${aim}”</p></blockquote></div><div>${c.about.map((p) => `<p>${p}</p>`).join('')}<p><a href="/about">Her teachers and performances</a></p></div></section>
+${STAGE.replace('%ALT%', PHOTOS.dancers.alt)}
 <section class="tatkar"><div class="intro"><h2>First, the feet</h2><p>Everyone begins with tatkar: eight steps, each with its own syllable. Say it aloud and try it.</p></div>
 <ol class="beats">${TATKAR.map(([w, say, f]) => `<li><svg viewBox="0 0 40 97" aria-hidden="true"><g${f === 'R' ? ' transform="matrix(-1 0 0 1 40 0)"' : ''}>${FOOT}</g></svg><b lang="hi">${w}</b><span>${say}</span><i>${f === 'R' ? 'right' : 'left'}</i></li>`).join('')}</ol>
 <div class="speeds" role="group" aria-label="Play the count"><button type="button" data-times="1">Barabar, one step a beat</button><button type="button" data-times="2">Dugun, twice as fast</button><button type="button" data-times="4">Chaugun, four times as fast</button></div></section>
-<section class="row grove"><svg class="arch" viewBox="-44 -96 808 1300" role="img" aria-label="${PHOTOS.three.alt}"><clipPath id="arch"><path d="${ARCH}"/></clipPath><rect class="wall" x="-44" y="-96" width="808" height="1300"/><g clip-path="url(#arch)"><rect y="-20" width="720" height="60" fill="#3a3230"/><image href="/photos/three.webp" y="-20" width="720" height="1180" preserveAspectRatio="xMidYMax slice"/></g><path class="rim" d="${ARCH}"/><defs><g id="rose"><g class="lace">${lace('lace3')}</g><polygon class="line" points="${twenty(352)}"/><circle class="sun" r="150"/></g></defs>${[56, 664].map((x) => `<use href="#rose" transform="translate(${x} 10) scale(.165)"/>`).join('')}<rect class="edge" x="-30" y="-82" width="780" height="1272"/></svg><div><h2>A grove for the arts</h2><p>Kala means art. A kunj is a grove, a shady place where people gather.</p><p>At Kalakunj, children and adults learn Kathak from the first step: footwork, hands, expression, and the stories they tell together.</p></div></section>
-${c.fees.length ? `<section class="levels hem">${BELL}<div class="intro"><h2>From ${c.fees[0].batch} to ${c.fees.at(-1).batch}</h2><p>Dancers tie more ghungroo to their ankles as they go further. There are ${c.fees.length} batches, each a step on from the last.</p></div>
-<ol>${c.fees.map((f, i) => `<li><h3>${f.batch}</h3>${strand(Math.round((i * 9) / Math.max(1, c.fees.length - 1)))}<p>${rupees(f.month)} <span>a month</span></p></li>`).join('')}</ol><p><a class="btn" href="/fees">See every fee</a></p></section>` : ''}
-<section class="album"><div class="row top"><h2>${c.short} and her students</h2><div class="film"><video src="/photos/dance.mp4" poster="/photos/dance.webp" width="478" height="398" muted loop playsinline preload="none" aria-label="Five women in white and red turning together in a slow dance"></video><button type="button" class="play" aria-label="Play the video">Play</button></div></div>${rows.map((r) => `<div class="photos">${r.map((id) => `<figure class="${id}">${pic(id)}</figure>`).join('')}</div>`).join('')}</section>
-<section class="row parents"><h2>For parents</h2><div><p>Each family gets the class app, with the timetable, attendance, notices and what is due.</p><p>Pay there by UPI, card or netbanking, for a month or up to a year. The receipt comes to the app.</p><p><a href="/fees">Fees for each batch</a></p></div></section>
-<section class="ask"><svg viewBox="-480 -480 960 960" aria-hidden="true"><g class="lace">${lace('lace2')}</g><polygon class="line" points="${twenty(352)}"/></svg><h2>Come and dance</h2><p>${reach}</p></section>`,
+<section class="row grove">${jharokha('three', PHOTOS.three.alt, '<rect y="-20" width="720" height="60" fill="#3a3230"/><image href="/photos/three.webp" y="-20" width="720" height="1180" preserveAspectRatio="xMidYMax slice"/>')}<div><h2>A grove for the arts</h2><p>Kala means art. A kunj is a grove, a shady place where people gather.</p><p>At Kalakunj, children and adults learn Kathak from the first step: footwork, hands, expression, and the stories they tell together.</p></div></section>
+${c.fees.length ? `<section class="levels hem"><div class="intro"><h2>From ${c.fees[0].batch} to ${c.fees.at(-1).batch}</h2><p>Dancers tie more ghungroo to their ankles as they go further. There are ${c.fees.length} batches, each a step on from the last.</p></div>
+<ol>${c.fees.map((f, i) => `<li><h3>${f.batch}</h3>${strand(Math.round((i * 9) / Math.max(1, c.fees.length - 1)))}<p>${rupees(f.month)} <span>a month</span></p></li>`).join('')}</ol><p><a class="btn" href="/fees">See quarterly and yearly fees</a></p></section>` : ''}
+<section class="album"><h2>${c.short} and her students</h2>${rows.map((r) => `<div class="photos">${r.map((id) => (id === 'film' ? film : `<figure class="${id}">${pic(id)}</figure>`)).join('')}</div>`).join('')}</section>
+<section class="row parents"><h2>For parents</h2><div><p>Each family gets the class app, with the timetable, attendance, notices and what is due.</p><p>Pay there by UPI, card or netbanking, for a month or up to a year. The receipt comes to the app.</p></div></section>
+<section class="ask"><svg viewBox="-480 -480 960 960" aria-hidden="true">${SUN}</svg><div><h2>Come and dance</h2>${c.phone ? `<p>Call ${c.short}</p><p class="number">${phone}</p>` : `<p>${phone}</p>`}<p>or write to<br>${email}</p></div></section>`,
     },
     about: {
       title: c.teacher, about: `${c.teacher}, who teaches ${c.subject} at ${c.name}.`,
-      body: `<blockquote><p>“${c.aim}”</p></blockquote>${c.about.map((p) => `<p>${p}</p>`).join('')}
+      aside: jharokha('teacher', `${c.teacher}, hands in a ${c.subject} gesture`, '<rect y="-20" width="720" height="1180" fill="#ffa04a"/><image href="/photos/teacher.webp" x="-60" y="216" width="763" height="945"/>'),
+      body: `<blockquote><p>“${aim}”</p></blockquote>${c.about.map((p) => `<p>${p}</p>`).join('')}
 <h2>Her teachers</h2><table class="facts"><tbody>${c.gurus.map((g) => `<tr><th scope="row">${g.name}</th><td>${g.of}</td></tr>`).join('')}</tbody></table>
 <h2>On stage</h2><table class="facts"><tbody>${c.stage.map(([where, what]) => `<tr><th scope="row">${where}</th><td>${what}</td></tr>`).join('')}</tbody></table>`,
     },
     fees: {
       title: 'Fees', about: `What classes at ${c.name} cost.`,
+      wide: true,
       body: `<p class="lead">You can pay for one month at a time, or for several together.</p>${table}
 <p>All fees are in Indian rupees. Paying for longer costs the same for each month. If the fee goes up later, months you have already paid for stay paid.</p>
 <h2>How to pay</h2><p>Open the class app, choose monthly, quarterly, 6 months or yearly, and pay by UPI, card, netbanking or wallet. Payments are handled by Razorpay. The payment is marked by itself and your receipt appears in the app.</p>
@@ -116,6 +133,7 @@ ${c.fees.length ? `<section class="levels hem">${BELL}<div class="intro"><h2>Fro
     },
     contact: {
       title: 'Contact us', about: `How to reach ${c.name}.`,
+      aside: jharokha('three', PHOTOS.three.alt, '<rect y="-20" width="720" height="60" fill="#3a3230"/><image href="/photos/three.webp" y="-20" width="720" height="1180" preserveAspectRatio="xMidYMax slice"/>'),
       body: `<p class="lead">For joining, fees, refunds or anything else, ask for ${c.teacher}.</p><table class="facts big"><tbody><tr><th scope="row">Phone</th><td>${phone}</td></tr><tr><th scope="row">Email</th><td>${email}</td></tr>${c.address ? `<tr><th scope="row">Address</th><td>${c.address}</td></tr>` : ''}</tbody></table>`,
     },
   };
