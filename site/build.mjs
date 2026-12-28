@@ -15,7 +15,7 @@ c.address = (process.env.SITE_ADDRESS ?? '').trim();
 
 // The class app itself, handed out from here so that families never have to visit GitHub.
 const apk = here('../dist/Avartan.apk');
-c.app = { version: JSON.parse(readFileSync(here('../dist/version.json'), 'utf8')).versionName, size: `${Math.ceil(statSync(apk).size / 1e6)} MB` };
+c.app = { version: JSON.parse(readFileSync(here('../dist/version.json'), 'utf8')).versionName, size: `${Math.round(statSync(apk).size / 1e6)} MB` };
 
 const missing = [];
 if (!/^[6-9]\d{9}$/.test(c.phone)) missing.push('SITE_PHONE, a ten-digit mobile number');

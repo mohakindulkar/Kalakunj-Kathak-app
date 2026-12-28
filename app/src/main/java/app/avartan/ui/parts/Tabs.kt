@@ -92,11 +92,11 @@ fun TabShell(
                 tabs.forEach { t ->
                     ShortNavigationBarItem(
                         selected = t.key == picked, onClick = { onPick(t.key) }, modifier = Modifier.spot("tab-${t.key}", pinned = true),
-                        colors = ShortNavigationBarItemDefaults.colors(selectedIconColor = t.block.on, selectedIndicatorColor = t.block.bg, selectedTextColor = MaterialTheme.colorScheme.onSurface),
+                        colors = ShortNavigationBarItemDefaults.colors(selectedIconColor = t.block.on, selectedIndicatorColor = t.block.bg),
                         icon = {
                             BadgedBox(badge = { if (t.badge > 0) CompositionLocalProvider(LocalDensity provides labels) { Badge(Modifier.offset(x = 7.dp)) { Text("${t.badge}") } } }) { FillingSymbol(t.sym, t.key == picked) }
                         },
-                        label = { CompositionLocalProvider(LocalDensity provides labels) { Text(t.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) } },
+                        label = { CompositionLocalProvider(LocalDensity provides labels) { Text(t.label, color = if (t.key == picked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1) } },
                     )
                 }
             }
