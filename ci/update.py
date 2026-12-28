@@ -29,8 +29,10 @@ sh("settings put global animator_duration_scale 0"); sh("logcat -c")
 sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
 tap("I teach"); tap("Look around a sample class first")
 skip_tips()
-expect(f"Version {want} is ready", exact=True); shot("offered")
+# The app looks for an update each time it opens. The first time here is seconds after the phone itself
+# started, when it may not be online yet, so this asks of an ordinary opening.
 opening(before)
+expect(f"Version {want} is ready", exact=True); shot("offered")
 tap("Settings"); skip_tips(); shot("update-card"); tap("Update now", scroll=1)
 for _ in range(30):
     if installed() == want: break
