@@ -1,9 +1,9 @@
 {
-  "versionCode": 7,
-  "versionName": "0.4.0",
-  "sizeBytes": 4035343,
+  "versionCode": 8,
+  "versionName": "0.5.0",
+  "sizeBytes": 4018959,
   "changes": [
-    "Fees, receipts, notices and cancelled classes reach families' phones by themselves",
-    "Teachers can connect Razorpay, so families pay online and it marks itself paid"
+    "Simpler: four tabs, shorter forms and settings, and what is rarely needed is folded away",
+    "New colours: blue for classes, green for fees, sky for people, yellow for news"
   ]
 }
