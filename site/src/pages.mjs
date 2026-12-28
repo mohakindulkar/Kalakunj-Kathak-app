@@ -1,8 +1,6 @@
 // The words on every page. Plain ones: a parent reads this on a phone, and Razorpay's reviewer reads it too.
 import { readFileSync } from 'node:fs';
 
-const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
-
 /** The logo's lace: one of its twenty repeats, traced from the logo and turned round the circle. */
 const LACE = readFileSync(new URL('lace.txt', import.meta.url), 'utf8').trim();
 const twenty = (r) => Array.from({ length: 20 }, (_, i) => { const a = (i * Math.PI) / 10; return `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`; }).join(' ');
@@ -55,27 +53,27 @@ export function pages(c) {
   const aim = c.aim.replace(/[^\s]+–[^\s]+/g, (pair) => `<span class="whole">${pair}</span>`);
   const dated = `<p class="dated">Last updated ${c.updated}</p>`;
   const reach = `Call ${phone} or write to ${email}.`;
-  const table = c.fees.length
-    ? `<div class="scroll"><table class="prices"><thead><tr><th scope="col">Batch</th>${['Monthly', 'Quarterly', '6 months', 'Yearly'].map((t) => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${c.fees.map((f) => `<tr><th scope="row">${f.batch}</th>${[1, 3, 6, 12].map((n) => `<td>${rupees(f.month * n)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
-    : `<p>${gap('Each batch’s fee to come')}</p>`;
+  const call = c.phone ? `<a class="btn" href="tel:+91${c.phone}">Call ${c.short}</a><a class="btn second" href="sms:+91${c.phone}">Send a message</a>` : gap('Phone number to come');
+  const where = c.places.map((p) => `<li><h3>${p.name}</h3><p>${p.where}</p><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(p.map.replaceAll('&amp;', '&'))}">Find ${p.name} on Google Maps</a></li>`).join('');
 
   return {
     index: {
       title: c.name, about: `${c.subject} classes with ${c.teacher}.`,
       body: `<section class="hero hem"><div class="behind">${ring('far')}</div><div class="say"><h1><span>${c.name.split(' ')[0]}</span> ${c.name.split(' ').slice(1).join(' ')}</h1>${c.local ? `<p class="local" lang="mr">${c.local}</p>` : ''}<p class="lead">${c.subject} classes for children and adults, taught by ${c.teacher}.</p>
-<p class="acts">${c.phone ? `<a class="btn" href="tel:+91${c.phone}">Call about joining</a>` : '<a class="btn" href="/contact">Ask about joining</a>'}<a class="btn quiet" href="/fees">See the fees</a></p></div>
+<p class="acts">${c.phone ? `<a class="btn" href="tel:+91${c.phone}">Call about joining</a>` : '<a class="btn" href="/contact">Ask about joining</a>'}<a class="btn quiet" href="#places">See where we dance</a></p></div>
 <svg class="stage" viewBox="-480 -480 960 960" role="img" aria-label="${c.teacher} in white with a red printed dupatta, hands in a ${c.subject} gesture"><clipPath id="disc"><path d="M-600-700H600V60H358A363 363 0 0 1-358 60H-600z"/></clipPath>
 <g class="scroll-turn"><g class="turn">${SUN}</g></g>
 <g clip-path="url(#disc)"><image class="dancer" href="/photos/teacher.webp" x="-352" y="-446" width="664" height="822"/></g></svg></section>
-<section class="teacher"><div><h2>${c.teacher}</h2><blockquote><p>“${aim}”</p></blockquote></div><div>${c.about.map((p) => `<p>${p}</p>`).join('')}<p><a href="/about">Her teachers and performances</a></p></div></section>
+<section class="teacher"><div><h2>${c.teacher}</h2><blockquote><p>“${aim}”</p></blockquote></div><div>${c.about.map((p) => `<p>${p}</p>`).join('')}<p>Her Kathak teacher is ${c.guru}.</p><p><a href="/about">Her teachers and performances</a></p></div></section>
 ${STAGE.replace('%ALT%', PHOTOS.dancers.alt)}
 <section class="tatkar"><div class="intro"><h2>First, the feet</h2><p>Everyone begins with tatkar: eight steps, each with its own syllable. Say it aloud and try it.</p></div>
 <ol class="beats">${TATKAR.map(([w, say, f]) => `<li><svg viewBox="0 0 40 97" aria-hidden="true"><g${f === 'R' ? ' transform="matrix(-1 0 0 1 40 0)"' : ''}>${FOOT}</g></svg><b lang="hi">${w}</b><span>${say}</span><i>${f === 'R' ? 'right' : 'left'}</i></li>`).join('')}</ol>
 <div class="speeds" role="group" aria-label="Play the count"><button type="button" data-times="1">Barabar, one step a beat</button><button type="button" data-times="2">Dugun, twice as fast</button><button type="button" data-times="4">Chaugun, four times as fast</button></div></section>
 <section class="row grove">${jharokha('three', PHOTOS.three.alt, '<rect y="-20" width="720" height="60" fill="#3a3230"/><image href="/photos/three.webp" y="-20" width="720" height="1180" preserveAspectRatio="xMidYMax slice"/>')}<div><h2>A grove for the arts</h2><p>Kala means art. A kunj is a grove, a shady place where people gather.</p><p>At Kalakunj, children and adults learn Kathak from the first step: footwork, hands, expression, and the stories they tell together.</p></div></section>
-${c.fees.length ? `<section class="levels hem"><div class="intro"><h2>From ${c.fees[0].batch} to ${c.fees.at(-1).batch}</h2><p>Dancers tie more ghungroo to their ankles as they go further. There are ${c.fees.length} batches, each a step on from the last.</p></div>
-<ol>${c.fees.map((f, i) => `<li><h3>${f.batch}</h3>${strand(Math.round((i * 9) / Math.max(1, c.fees.length - 1)))}<p>${rupees(f.month)} <span>a month</span></p></li>`).join('')}</ol><p><a class="btn" href="/fees">See quarterly and yearly fees</a></p></section>` : ''}
-<section class="album"><h2>${c.short} and her students</h2>${rows.map((r) => `<div class="photos">${r.map((id) => (id === 'film' ? film : `<figure class="${id}">${pic(id)}</figure>`)).join('')}</div>`).join('')}</section>
+<section class="levels hem"><div class="intro"><h2>From ${c.batches[0]} to ${c.batches.at(-1)}</h2><p>Dancers tie more ghungroo to their ankles as they go further. There are ${c.batches.length} batches, each a step on from the last.</p></div>
+<ol>${c.batches.map((b, i) => `<li><h3>${b}</h3>${strand(Math.round((i * 9) / Math.max(1, c.batches.length - 1)))}</li>`).join('')}</ol><p><a class="btn" href="/fees">Ask about fees</a></p></section>
+<section class="places" id="places"><h2>Where we dance</h2><ul>${where}</ul></section>
+<section class="album"><h2>${c.short} and her students</h2>${rows.map((r) => `<div class="photos">${r.map((id) => (id === 'film' ? film : `<figure class="${id}">${pic(id)}</figure>`)).join('')}</div>`).join('')}<p class="after">Do you dance with ${c.short}, or does your child? <a href="/reviews">Read reviews and write yours</a></p></section>
 <section class="row parents"><h2>For parents</h2><div><p>Each family gets the class app, with the timetable, attendance, notices and what is due.</p><p>Pay there by UPI, card or netbanking, for a month or up to a year. The receipt comes to the app.</p></div></section>
 <section class="ask"><svg viewBox="-480 -480 960 960" aria-hidden="true">${SUN}</svg><div><h2>Come and dance</h2>${c.phone ? `<p>Call ${c.short}</p><p class="number">${phone}</p>` : `<p>${phone}</p>`}<p>or write to<br>${email}</p></div></section>`,
     },
@@ -87,10 +85,11 @@ ${c.fees.length ? `<section class="levels hem"><div class="intro"><h2>From ${c.f
 <h2>On stage</h2><table class="facts"><tbody>${c.stage.map(([where, what]) => `<tr><th scope="row">${where}</th><td>${what}</td></tr>`).join('')}</tbody></table>`,
     },
     fees: {
-      title: 'Fees', about: `What classes at ${c.name} cost.`,
-      wide: true,
-      body: `<p class="lead">You can pay for one month at a time, or for several together.</p>${table}
-<p>All fees are in Indian rupees. Paying for longer costs the same for each month. If the fee goes up later, months you have already paid for stay paid.</p>
+      title: 'Fees', about: `How to ask about fees at ${c.name}, and how to pay.`,
+      aside: jharokha('teacher', `${c.teacher}, hands in a ${c.subject} gesture`, '<rect y="-20" width="720" height="1180" fill="#ffa04a"/><image href="/photos/teacher.webp" x="-60" y="216" width="763" height="945"/>'),
+      body: `<p class="lead">Each batch has its own monthly fee. Call or send a message, and ${c.short} will tell you.</p><p class="acts">${call}</p>
+<p>It helps to say how old the student is and how much Kathak they have learned, so that she can suggest a batch.</p>
+<h2>Paying for longer</h2><p>You can pay for one month, three months, six months or a year. Paying for longer costs the same for each month. If the fee goes up later, months you have already paid for stay paid. All fees are in Indian rupees.</p>
 <h2>How to pay</h2><p>Open the class app, choose monthly, quarterly, 6 months or yearly, and pay by UPI, card, netbanking or wallet. Payments are handled by Razorpay. The payment is marked by itself and your receipt appears in the app.</p>
 <p>See also <a href="/refunds">cancellation and refunds</a>.</p>`,
     },
@@ -108,9 +107,9 @@ ${c.fees.length ? `<section class="levels hem"><div class="intro"><h2>From ${c.f
     terms: {
       title: 'Terms and conditions', about: `The terms for learning at ${c.name}.`,
       body: `<p class="lead">These terms are between you and ${c.teacher}, who runs ${c.name}. By joining a class or paying a fee you agree to them.</p>
-<h2>Classes</h2><p>Classes are taught in person. The days, time and place of each batch are given when a student joins and are shown in the class app. If a class is cancelled or moved, a notice is sent in the app.</p>
+<h2>Classes</h2><p>Classes are taught in person. The days, time and place of each batch are given when a student joins and are shown in the class app. The places are listed under <a href="/contact">contact us</a>. If a class is cancelled or moved, a notice is sent in the app.</p>
 <h2>Students under 18</h2><p>A parent or guardian enrols the student, agrees to these terms and pays the fees.</p>
-<h2>Fees</h2><p>Fees are for a calendar month and are due on the date shown in the app. They are listed on the <a href="/fees">fees page</a>. A new fee applies only to months that have not been paid for.</p>
+<h2>Fees</h2><p>Fees are for a calendar month and are due on the date shown in the app. ${c.teacher} tells you the fee of your batch before you join, and the class app shows it. A new fee applies only to months that have not been paid for.</p>
 <h2>Payments</h2><p>Online payments are handled by Razorpay under its own terms. We never see or keep your card, bank or UPI PIN details.</p>
 <h2>Stopping</h2><p>You can stop at any time. What is paid back is explained under <a href="/refunds">cancellation and refunds</a>.</p>
 <h2>Law</h2><p>The laws of India apply to these terms.</p>
@@ -124,7 +123,8 @@ ${c.fees.length ? `<section class="levels hem"><div class="intro"><h2>From ${c.f
 <h2>Who else is involved</h2><ul><li>Razorpay handles online payments. It receives the student’s name, the phone number in the app and the amount. We receive the amount, the time and a reference number, never your card or bank details.</li><li>Cloudflare hosts this website and passes on the app’s updates. It cannot read the locked details.</li><li>Google delivers the app’s notifications.</li></ul>
 <h2>Children</h2><p>Many students are under 18. We record a child’s details only when a parent or guardian enrols them.</p>
 <h2>Your choices</h2><p>You can ask to see, correct or delete what we hold about you or your child. Records of payments may be kept for as long as tax law requires.</p>
-<h2>This website</h2><p>It uses no cookies, forms or tracking.</p>
+<h2>Reviews</h2><p>If you write a review here, we keep your name, whether you are a student or a parent, your words and the date. ${c.teacher} reads it first and decides whether to show it. Once shown, anyone can read it. To have it taken off, tell us. Cloudflare stores the reviews for us.</p>
+<h2>This website</h2><p>It has no tracking or advertising. It sets no cookies for visitors.</p>
 <h2>Questions and complaints</h2><p>Contact ${c.teacher}. ${reach}</p>${dated}`,
     },
     delivery: {
@@ -134,7 +134,32 @@ ${c.fees.length ? `<section class="levels hem"><div class="intro"><h2>From ${c.f
     contact: {
       title: 'Contact us', about: `How to reach ${c.name}.`,
       aside: jharokha('three', PHOTOS.three.alt, '<rect y="-20" width="720" height="60" fill="#3a3230"/><image href="/photos/three.webp" y="-20" width="720" height="1180" preserveAspectRatio="xMidYMax slice"/>'),
-      body: `<p class="lead">For joining, fees, refunds or anything else, ask for ${c.teacher}.</p><table class="facts big"><tbody><tr><th scope="row">Phone</th><td>${phone}</td></tr><tr><th scope="row">Email</th><td>${email}</td></tr>${c.address ? `<tr><th scope="row">Address</th><td>${c.address}</td></tr>` : ''}</tbody></table>`,
+      body: `<p class="lead">For joining, fees, refunds or anything else, ask for ${c.teacher}.</p><table class="facts big"><tbody><tr><th scope="row">Phone</th><td>${phone}</td></tr><tr><th scope="row">Email</th><td>${email}</td></tr>${c.address ? `<tr><th scope="row">Address</th><td>${c.address}</td></tr>` : ''}</tbody></table>
+<h2 id="places">Where we dance</h2><p>Ask which place your batch meets at before you come.</p><ul class="places">${where}</ul>`,
+    },
+    reviews: {
+      title: 'Reviews', about: `What students and parents say about learning at ${c.name}.`,
+      aside: jharokha('three', PHOTOS.three.alt, '<rect y="-20" width="720" height="60" fill="#3a3230"/><image href="/photos/three.webp" y="-20" width="720" height="1180" preserveAspectRatio="xMidYMax slice"/>'),
+      body: `<p class="lead">Students and parents on learning with ${c.short}.</p>
+<div id="said"><p>There are no reviews here yet. Yours can be the first.</p></div>
+<h2 id="write">Write a review</h2><p>${c.short} reads every review before it appears here.</p>
+<form class="review" method="post" action="/reviews#write"><p class="wrong" id="wrong" role="alert" hidden></p>
+<label for="name">Your name</label><input id="name" name="name" autocomplete="given-name" required minlength="2" maxlength="40" aria-describedby="name-help"><small id="name-help">A first name is enough. Everyone will see it.</small>
+<fieldset><legend>You are a</legend>${['Student', 'Parent', 'Former student'].map((w) => `<label><input type="radio" name="who" value="${w}" required> ${w}</label>`).join('')}</fieldset>
+<label for="text">Your review</label><textarea id="text" name="text" rows="7" required minlength="10" maxlength="1000" aria-describedby="text-help"></textarea><small id="text-help">In English, <span lang="mr">मराठी</span> or <span lang="hi">हिन्दी</span>. Please leave out phone numbers and addresses.</small>
+<label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+<label class="tick"><input type="checkbox" name="agree" value="yes" required> <span>My name and review can be shown on this website. If I am under 18, a parent or guardian agrees.</span></label>
+<button class="btn">Send the review</button></form>`,
+    },
+    'reviews-thanks': {
+      title: 'Thank you', about: 'Your review has been sent.', hidden: true,
+      body: `<p class="lead">Your review has been sent. It will appear on the reviews page once ${c.short} has read it.</p><p><a href="/reviews">Back to the reviews</a></p>`,
+    },
+    'reviews-manage': {
+      title: 'Your reviews', about: 'For the teacher only.', hidden: true,
+      body: `<form id="enter" class="review" method="post" action="/reviews/manage/enter"><p class="lead">This page is only for ${c.teacher}.</p><p class="wrong" id="wrong" role="alert" hidden>That is not the code.</p><label for="code">Private code</label><input id="code" name="code" type="password" autocomplete="current-password" required><button class="btn">Open</button></form>
+<div id="sorting"><p class="lead">Choose which reviews people can see. <span lang="mr">कोणते अभिप्राय दिसावेत ते निवडा.</span></p>
+<h2>New <span lang="mr">नवीन</span></h2><div id="new"></div><h2>On the website <span lang="mr">वेबसाइटवर</span></h2><div id="shown"></div><h2>Not shown <span lang="mr">न दाखवलेले</span></h2><div id="hidden"></div></div>`,
     },
   };
 }

@@ -8,23 +8,22 @@
     "Vishakha founded Kalakunj and has taught here for three and a half years. She completed her Nritya Visharad in Kathak in 2023 and Alankar Pratham after it, and is now studying for Alankar Poorn.",
     "She prepares her students for the examinations of the Akhil Bharatiya Gandharva Mahavidyalaya Mandal, which they take through Swanand Kala Kendra."
   ],
-  "fees": [
-    { "batch": "Tiny Dancers", "month": 1200 },
-    { "batch": "Prarambhik", "month": 1600 },
-    { "batch": "Praveshika Pratham", "month": 1800 },
-    { "batch": "Praveshika Poorn", "month": 2000 },
-    { "batch": "Madhyama Pratham", "month": 2200 },
-    { "batch": "Madhyama Poorn", "month": 2500 },
-    { "batch": "Visharad Pratham", "month": 3000 },
-    { "batch": "Visharad Poorn", "month": 3500 },
-    { "batch": "Alankar Pratham", "month": 4000 },
-    { "batch": "Alankar Poorn", "month": 5000 }
+  "batches": ["Tiny Dancers", "Prarambhik", "Praveshika Pratham", "Praveshika Poorn", "Madhyama Pratham", "Madhyama Poorn", "Visharad Pratham", "Visharad Poorn", "Alankar Pratham", "Alankar Poorn"],
+  "places": [
+    { "name": "Tink Wink", "where": "Siddharth Nagar, Borivali East", "map": "Tink Wink, Dheeraj Savera, Siddharth Nagar, Borivali East, Mumbai" },
+    { "name": "Dancepiration", "where": "Asha Nagar, Thakur Complex, Kandivali East", "map": "Dancepiration, Asha Nagar, Thakur Complex, Kandivali East, Mumbai" },
+    { "name": "Vaishya Samaj", "where": "Rajendra Nagar, Borivali East", "map": "Vaishya Samaj Hall, Rajendra Nagar, Borivali East, Mumbai" }
   ],
   "refundsApproved": true,
-  "updated": "25 December 2026",
+  "updated": "28 December 2026",
   "photosAgreed": true,
   "local": "कलाकुंज कथक केंद्र",
+  "guru": "Guru Smt. Vaishali Bhende",
   "gurus": [
+    {
+      "of": "Kathak",
+      "name": "Guru Smt. Vaishali Bhende"
+    },
     {
       "of": "Kathak",
       "name": "Smt. Swati Kolle"

@@ -1,7 +1,14 @@
 {
-  // The class's website: plain files on Cloudflare's free plan. The name is the first part of its address.
+  // The class's website: plain files, and a small Worker for the reviews, on Cloudflare's free plan.
+  // The name is the first part of its address.
   "name": "kathak",
+  "main": "src/reviews.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "assets": { "directory": "out", "not_found_handling": "404-page" }
+  "assets": { "directory": "out", "binding": "PAGES", "not_found_handling": "404-page", "run_worker_first": ["/reviews", "/reviews/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "kalakunj-reviews", "database_id": "set-by-deploy" }],
+  // Three reviews a minute from one connection. Nobody's address is written down for it.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "2601", "simple": { "limit": 3, "period": 60 } }],
+  // The fingerprint of the teacher's private code, not the code. README.md says how to make a new one.
+  "vars": { "CODE": "167437505b3aaedd70f04635327929a67ffadcc0700f94bafbbb689fe6dc46f8" }
 }

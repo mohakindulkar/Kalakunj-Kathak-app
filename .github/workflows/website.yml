@@ -27,11 +27,9 @@ jobs:
           SITE_ADDRESS: ${{ secrets.SITE_ADDRESS }}
       - run: npm ci
         working-directory: server
+      - run: node --test site/test.mjs
       - name: Send it
-        run: |
-          set -o pipefail
-          server/node_modules/.bin/wrangler deploy --config site/wrangler.jsonc | tee sent.txt
-          echo "SITE=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' sent.txt | head -1)" >> "$GITHUB_ENV"
+        run: node site/deploy.mjs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

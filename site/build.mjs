@@ -16,7 +16,8 @@ c.address = (process.env.SITE_ADDRESS ?? '').trim();
 const missing = [];
 if (!/^[6-9]\d{9}$/.test(c.phone)) missing.push('SITE_PHONE, a ten-digit mobile number');
 if (!/^\S+@\S+\.\S+$/.test(c.email)) missing.push('SITE_EMAIL');
-if (!c.fees.length || !c.fees.every((f) => f.batch && Number.isInteger(f.month) && f.month > 0)) missing.push('fees in class.json, such as {"batch": "Praveshika", "month": 1500}');
+if (!c.batches.length) missing.push('batches in class.json, such as "Praveshika"');
+if (!c.places.length || !c.places.every((p) => p.name && p.where && p.map)) missing.push('places in class.json, each with a name, where it is, and what to look for on Google Maps');
 const files = [...Object.keys(PHOTOS).map((id) => `${id}.webp`), 'dance.mp4', 'share.jpg'].filter((f) => !existsSync(here(`photos/${f}`)));
 if (files.length) missing.push(`photos/: ${files.join(', ')}`);
 if (!c.photosAgreed) missing.push('a yes from everyone in the photographs, and from a parent for each child, then "photosAgreed": true in class.json');
@@ -30,14 +31,14 @@ Object.assign(c, clean(c));
 const css = readFileSync(here('src/site.css'), 'utf8');
 const js = readFileSync(here('src/moves.js'), 'utf8');
 const all = pages(c);
-const nav = [['index', 'Classes'], ['about', 'Teacher'], ['fees', 'Fees'], ['contact', 'Contact']];
+const nav = [['index', 'Classes'], ['about', 'Teacher'], ['fees', 'Fees'], ['reviews', 'Reviews'], ['contact', 'Contact']];
 const foot = [['fees', 'Fees'], ['refunds', 'Cancellation and refunds'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['delivery', 'Shipping and delivery'], ['contact', 'Contact us']];
 all['404'] = { title: 'This page is not here', about: 'Page not found.', body: '<p class="lead">The address may have a typing mistake.</p><p><a href="/">Go to the first page</a></p>' };
 const url = (id) => (id === 'index' ? '/' : `/${id}`);
 
-const shell = (id, { title, body, aside, wide }) => `<a class="skip" href="#main">Skip to the page</a>${SPRITE}
+const shell = (id, { title, body, aside }) => `<a class="skip" href="#main">Skip to the page</a>${SPRITE}
 <header class="bar"><a class="logo" href="/"><img src="/photos/logo.webp" width="520" height="520" alt="${c.name}"></a><nav aria-label="Main">${nav.map(([i, t]) => `<a href="${url(i)}"${i === id ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
-<main id="main">${id === 'index' ? body : `<div class="title hem"><div class="behind">${ring('far')}</div><h1>${title}</h1></div>${aside ? `<div class="beside"><div class="plain">${body}</div>${aside}</div>` : `<div class="plain${wide ? ' wider' : ''}">${body}</div>`}`}</main>
+<main id="main">${id === 'index' ? body : `<div class="title hem"><div class="behind">${ring('far')}</div><h1>${title}</h1></div>${aside ? `<div class="beside"><div class="plain">${body}</div>${aside}</div>` : `<div class="plain">${body}</div>`}`}</main>
 <footer><img src="/photos/logo.webp" width="520" height="520" alt="" loading="lazy"><p>${c.name}, run by ${c.teacher}</p><nav aria-label="Policies">${foot.map(([i, t]) => `<a href="${url(i)}"${i === id ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></footer>`;
 const head = (title, about, extra) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -52,7 +53,7 @@ writeFileSync(here('out/_headers'), "/*\n  Content-Security-Policy: default-src 
 writeFileSync(here('out/site.css'), css); cpSync(here('src/hem.svg'), here('out/hem.svg')); writeFileSync(here('out/moves.js'), js);
 for (const [id, p] of Object.entries(all)) {
   const title = id === 'index' ? `${c.name}, ${c.subject} classes` : `${p.title}, ${c.name}`;
-  writeFileSync(here(`out/${id}.html`), `${head(title, p.about, '<link rel="preload" href="/fonts/salsa.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css">')}<body>${shell(id, p)}${id === 'index' ? '<script src="/moves.js" defer></script>' : ''}</body></html>`);
+  writeFileSync(here(`out/${id}.html`), `${head(title, p.about, (p.hidden ? '<meta name="robots" content="noindex">' : '') + '<link rel="preload" href="/fonts/salsa.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css">')}<body>${shell(id, p)}${id === 'index' ? '<script src="/moves.js" defer></script>' : ''}</body></html>`);
 }
 if (preview) {
   const font = (f) => `data:font/woff2;base64,${readFileSync(here(`src/fonts/${f}`)).toString('base64')}`;

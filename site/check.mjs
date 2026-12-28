@@ -9,17 +9,22 @@ if (!/^https?:\/\//.test(at ?? '')) { console.error('Which address?'); process.e
 
 const files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
   .map((f) => join(f.parentPath, f.name).slice(out.length + 1).replaceAll('\\', '/'))
-  .filter((f) => f !== 'preview.html' && f !== '404.html' && !f.startsWith('_'));
+  .filter((f) => f !== 'preview.html' && f !== '404.html' && !f.startsWith('_') && f !== 'reviews.html');
 const wanted = [
   ...files.map((f) => ({ path: '/' + f.replace(/(^index)?\.html$/, ''), file: f, status: 200 })),
   { path: '/not-a-page', file: '404.html', status: 404 },
+  // These come out of the database, so they only have to answer and hold the right thing.
+  { path: '/reviews', holds: 'Write a review', status: 200 },
+  { path: '/reviews/thanks', holds: 'Your review has been sent', status: 200 },
+  { path: '/reviews/manage', holds: 'Private code', status: 401 },
 ];
 
-const wrong = async ({ path, file, status }) => {
+const wrong = async ({ path, file, holds, status }) => {
   try {
     const r = await fetch(at + path, { signal: AbortSignal.timeout(20000) });
     const got = Buffer.from(await r.arrayBuffer());
     if (r.status !== status) return `${path} answers ${r.status}`;
+    if (holds) return !got.includes(holds) || !r.headers.get('content-security-policy') ? `${path} is not what was built` : null;
     if (!got.equals(readFileSync(join(out, file)))) return `${path} is not what was built`;
     if (file.endsWith('.html') && !r.headers.get('content-security-policy')) return `${path} has no security headers`;
   } catch (e) { return `${path} does not answer (${e.cause?.code ?? e.name})`; }
