@@ -28,6 +28,10 @@ node -e 'const c=crypto.randomUUID().replaceAll("-","");console.log("code",c,"\n
 
 The reviews are in a Cloudflare database called `kalakunj-reviews`, made the first time the website is sent. Sending it again never empties it.
 
+## The app
+
+The page `/app` hands out `dist/Avartan.apk`. Releasing a new version of the app sends the website again by itself.
+
 ## Trying it
 
 `node site/build.mjs --preview` makes `site/out/preview.html`, the whole site in one file, with whatever is missing marked in yellow. The reviews need the real thing: `node --test site/test.mjs` runs the built site on your computer and tries them.

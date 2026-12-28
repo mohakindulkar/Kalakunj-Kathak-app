@@ -74,7 +74,7 @@ ${STAGE.replace('%ALT%', PHOTOS.dancers.alt)}
 <ol>${c.batches.map((b, i) => `<li><h3>${b}</h3>${strand(Math.round((i * 9) / Math.max(1, c.batches.length - 1)))}</li>`).join('')}</ol><p><a class="btn" href="/fees">Ask about fees</a></p></section>
 <section class="places" id="places"><h2>Where we dance</h2><ul>${where}</ul></section>
 <section class="album"><h2>${c.short} and her students</h2>${rows.map((r) => `<div class="photos">${r.map((id) => (id === 'film' ? film : `<figure class="${id}">${pic(id)}</figure>`)).join('')}</div>`).join('')}<p class="after">Do you dance with ${c.short}, or does your child? <a href="/reviews">Read reviews and write yours</a></p></section>
-<section class="row parents"><h2>For parents</h2><div><p>Each family gets the class app, with the timetable, attendance, notices and what is due.</p><p>Pay there by UPI, card or netbanking, for a month or up to a year. The receipt comes to the app.</p></div></section>
+<section class="row parents"><h2>For parents</h2><div><p>Each family gets the class app, with the timetable, attendance, notices and what is due.</p><p>Pay there by UPI, card or netbanking, for a month or up to a year. The receipt comes to the app.</p><p class="acts"><a class="btn dark" href="/app">Get the class app</a></p></div></section>
 <section class="ask"><svg viewBox="-480 -480 960 960" aria-hidden="true">${SUN}</svg><div><h2>Come and dance</h2>${c.phone ? `<p>Call ${c.short}</p><p class="number">${phone}</p>` : `<p>${phone}</p>`}<p>or write to<br>${email}</p></div></section>`,
     },
     about: {
@@ -90,8 +90,17 @@ ${STAGE.replace('%ALT%', PHOTOS.dancers.alt)}
       body: `<p class="lead">Each batch has its own monthly fee. Call or send a message, and ${c.short} will tell you.</p><p class="acts">${call}</p>
 <p>It helps to say how old the student is and how much Kathak they have learned, so that she can suggest a batch.</p>
 <h2>Paying for longer</h2><p>You can pay for one month, three months, six months or a year. Paying for longer costs the same for each month. If the fee goes up later, months you have already paid for stay paid. All fees are in Indian rupees.</p>
-<h2>How to pay</h2><p>Open the class app, choose monthly, quarterly, 6 months or yearly, and pay by UPI, card, netbanking or wallet. Payments are handled by Razorpay. The payment is marked by itself and your receipt appears in the app.</p>
+<h2>How to pay</h2><p>Open <a href="/app">the class app</a>, choose monthly, quarterly, 6 months or yearly, and pay by UPI, card, netbanking or wallet. Payments are handled by Razorpay. The payment is marked by itself and your receipt appears in the app.</p>
 <p>See also <a href="/refunds">cancellation and refunds</a>.</p>`,
+    },
+    app: {
+      title: 'Avartan, the class app', about: `Download Avartan, the app ${c.name} uses for fees, attendance and notices.`,
+      body: `<p class="lead">Fees, receipts, attendance, class times and notices, on your phone.</p>
+<p class="acts"><a class="btn" href="/avartan.apk" download="Avartan.apk">Download Avartan</a></p>
+<p>Free, for Android phones with Android 8 or newer. Version ${c.app.version}, ${c.app.size}. There is no iPhone app.</p>
+<h2>How to install it</h2><ol class="steps"><li>Tap <b>Download Avartan</b>. If your phone says the file might be harmful, choose <b>Download anyway</b>. It says this about every app that is not from the Play Store.</li><li>Open the downloaded file. If your phone asks, allow your browser to install apps, then go back and tap <b>Install</b>.</li><li>Open Avartan and choose <b>I learn</b>.</li><li>If ${c.short} is with you, scan the code on her phone. If she sent you a WhatsApp message, copy the whole message and tap <b>Paste the copied message</b>.</li></ol>
+<p>After that, Avartan tells you when there is a new version.</p>
+<h2>If you get stuck</h2><p>${reach}</p>`,
     },
     refunds: {
       title: 'Cancellation and refunds', about: `How to stop classes at ${c.name}, and what is paid back.`,

@@ -1,10 +1,13 @@
 name: Website
 
-# Puts the class's website online or brings it up to date. Only ever by hand: Actions, Website, Run workflow.
+# Puts the class's website online or brings it up to date. By hand: Actions, Website, Run workflow.
+# By itself: when a new version of the app is released, so that the website always hands out the newest.
 # site/README.md says what it needs first.
 
 on:
   workflow_dispatch:
+  push:
+    paths: [dist/Avartan.apk]
 
 concurrency: website
 

@@ -82,7 +82,7 @@ test('machines and floods do not get through', async () => {
 });
 
 test('every other page is still the file that was built, and no fee is on any of them', async () => {
-  for (const p of ['index', 'about', 'fees', 'contact', 'terms', 'privacy', 'refunds', 'delivery']) {
+  for (const p of ['index', 'app', 'about', 'fees', 'contact', 'terms', 'privacy', 'refunds', 'delivery']) {
     const html = readFileSync(here(`out/${p}.html`), 'utf8');
     assert.ok(!html.includes('₹'), p);
     assert.equal((await read(p === 'index' ? '/' : `/${p}`)).html, html);

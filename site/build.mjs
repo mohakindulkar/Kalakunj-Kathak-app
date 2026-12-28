@@ -3,7 +3,7 @@
 //   --preview     also out/preview.html, the whole site in one file, with gaps marked instead of refused
 // What the class is comes from class.json. How to reach the teacher is never kept in this public
 // repository: it comes from SITE_PHONE, SITE_EMAIL and (optional) SITE_ADDRESS when the site is made.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { PHOTOS, SPRITE, pages, ring } from './src/pages.mjs';
 
 const here = (p) => new URL(p, import.meta.url);
@@ -12,6 +12,10 @@ const c = JSON.parse(readFileSync(here('class.json'), 'utf8'));
 c.phone = (process.env.SITE_PHONE ?? '').replace(/\D/g, '').slice(-10);
 c.email = (process.env.SITE_EMAIL ?? '').trim();
 c.address = (process.env.SITE_ADDRESS ?? '').trim();
+
+// The class app itself, handed out from here so that families never have to visit GitHub.
+const apk = here('../dist/Avartan.apk');
+c.app = { version: JSON.parse(readFileSync(here('../dist/version.json'), 'utf8')).versionName, size: `${Math.ceil(statSync(apk).size / 1e6)} MB` };
 
 const missing = [];
 if (!/^[6-9]\d{9}$/.test(c.phone)) missing.push('SITE_PHONE, a ten-digit mobile number');
@@ -32,7 +36,7 @@ const css = readFileSync(here('src/site.css'), 'utf8');
 const js = readFileSync(here('src/moves.js'), 'utf8');
 const all = pages(c);
 const nav = [['index', 'Classes'], ['about', 'Teacher'], ['fees', 'Fees'], ['reviews', 'Reviews'], ['contact', 'Contact']];
-const foot = [['fees', 'Fees'], ['refunds', 'Cancellation and refunds'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['delivery', 'Shipping and delivery'], ['contact', 'Contact us']];
+const foot = [['app', 'Class app'], ['fees', 'Fees'], ['refunds', 'Cancellation and refunds'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['delivery', 'Shipping and delivery'], ['contact', 'Contact us']];
 all['404'] = { title: 'This page is not here', about: 'Page not found.', body: '<p class="lead">The address may have a typing mistake.</p><p><a href="/">Go to the first page</a></p>' };
 const url = (id) => (id === 'index' ? '/' : `/${id}`);
 
@@ -49,7 +53,8 @@ const head = (title, about, extra) => `<!doctype html>
 rmSync(here('out'), { recursive: true, force: true }); mkdirSync(here('out'));
 cpSync(here('src/fonts'), here('out/fonts'), { recursive: true });
 if (existsSync(here('photos'))) cpSync(here('photos'), here('out/photos'), { recursive: true });
-writeFileSync(here('out/_headers'), "/*\n  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n");
+writeFileSync(here('out/_headers'), "/*\n  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/avartan.apk\n  Content-Type: application/vnd.android.package-archive\n  Content-Disposition: attachment; filename=Avartan.apk\n  Cache-Control: no-cache\n");
+cpSync(apk, here('out/avartan.apk'));
 writeFileSync(here('out/site.css'), css); cpSync(here('src/hem.svg'), here('out/hem.svg')); writeFileSync(here('out/moves.js'), js);
 for (const [id, p] of Object.entries(all)) {
   const title = id === 'index' ? `${c.name}, ${c.subject} classes` : `${p.title}, ${c.name}`;
