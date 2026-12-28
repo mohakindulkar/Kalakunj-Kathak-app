@@ -199,11 +199,15 @@ private fun TurningBeads(color: Color, modifier: Modifier, scrolled: () -> Float
     }
 }
 
+/** Very large text: whatever only decorates makes room for the words. */
+@Composable
+fun bigText() = LocalDensity.current.fontScale > 1.3f
+
 /** The page that goes with this tab, or the settings: a quiet button at the end of the title. */
 @Composable
 fun CornerButton(sym: Sym, text: String, block: Block, modifier: Modifier = Modifier, wide: Boolean = true, onClick: () -> Unit) {
     // With very large text there is no room for the words next to the title.
-    val wide = wide && LocalDensity.current.fontScale <= 1.3f
+    val wide = wide && !bigText()
     Surface(onClick = onClick, shape = CircleShape, color = block.on.copy(alpha = 0.14f), contentColor = block.on, modifier = if (wide) modifier else modifier.semantics { contentDescription = text }) {
         Row(Modifier.heightIn(min = 48.dp).padding(horizontal = if (wide) 16.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Symbol(sym, fill = 1f)

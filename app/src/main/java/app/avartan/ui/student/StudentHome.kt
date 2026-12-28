@@ -304,7 +304,7 @@ private fun ClassesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student
 @Composable
 private fun DateTile(d: LocalDate, off: Boolean) {
     val c = MaterialTheme.colorScheme
-    Surface(shape = MaterialTheme.shapes.medium, color = if (off) c.surfaceContainerHighest else c.primaryContainer, contentColor = if (off) c.onSurfaceVariant else c.onPrimaryContainer, modifier = Modifier.size(50.dp)) {
+    Surface(shape = MaterialTheme.shapes.medium, color = if (off) c.surfaceContainerHighest else blocks.classes.bg, contentColor = if (off) c.onSurfaceVariant else blocks.classes.on, modifier = Modifier.size(50.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text("${d.dayOfMonth}", style = MaterialTheme.typography.titleMedium)
             Text(app.avartan.ui.dayShort(d.dayOfWeek), style = MaterialTheme.typography.labelSmall)

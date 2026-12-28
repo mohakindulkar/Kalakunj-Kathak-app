@@ -23,6 +23,7 @@ import app.avartan.net.News
 import app.avartan.notify.ActionReceiver
 import app.avartan.notify.Notifier
 import app.avartan.update.Release
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,7 +34,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDisplayManager
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class PhoneTest {
@@ -190,7 +190,7 @@ class PhoneTest {
         app.avartan.pay.Receipts.draw(ctx, c, data.institute!!, s, p, Ledger.account(data, s, WEDNESDAY.toLocalDate()).coverage[p.id].orEmpty())
         File("build/outputs/roborazzi").mkdirs()
         File("build/outputs/roborazzi/receipt_pdf.png").outputStream().use { sheet.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-        assertEquals(0xFF00574C.toInt(), sheet.getPixel(4, 4))
+        assertEquals(0xFF1746D1.toInt(), sheet.getPixel(4, 4))
     }
 
     @Test fun `the published version file is one the updater can read`() {

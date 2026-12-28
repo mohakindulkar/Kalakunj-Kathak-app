@@ -86,9 +86,10 @@ fun NoticeCard(n: Notice, today: LocalDate, modifier: Modifier = Modifier, to: S
     val c = MaterialTheme.colorScheme
     val at = Instant.ofEpochMilli(n.postedAt).atZone(ZoneId.systemDefault())
     val loud = n.kind == NoticeKind.Cancelled
-    Surface(modifier.fillMaxWidth().padding(bottom = 10.dp), shape = MaterialTheme.shapes.large, color = if (loud) c.errorContainer else if (unread) c.primaryContainer else c.surfaceContainer, contentColor = if (loud) c.onErrorContainer else if (unread) c.onPrimaryContainer else c.onSurface) {
+    val b = blocks.news
+    Surface(modifier.fillMaxWidth().padding(bottom = 10.dp), shape = MaterialTheme.shapes.large, color = if (loud) c.errorContainer else if (unread) b.bg else c.surfaceContainer, contentColor = if (loud) c.onErrorContainer else if (unread) b.on else c.onSurface) {
         Row(Modifier.padding(start = 18.dp, top = 18.dp, end = 10.dp, bottom = if (actions == null) 18.dp else 6.dp)) {
-            SymTile(n.kind.sym, bg = if (loud) c.error else blocks.news.bg, fg = if (loud) c.onError else blocks.news.on)
+            SymTile(n.kind.sym, bg = if (loud) c.error else if (unread) b.act else b.bg, fg = if (loud) c.onError else if (unread) b.onAct else b.on)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(n.title, style = MaterialTheme.typography.titleMedium)

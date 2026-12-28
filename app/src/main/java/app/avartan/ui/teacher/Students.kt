@@ -91,6 +91,7 @@ import app.avartan.ui.parts.StatePill
 import app.avartan.ui.parts.SymTile
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.parts.TabPage
+import app.avartan.ui.parts.bigText
 import app.avartan.ui.settings.online
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
@@ -134,7 +135,7 @@ fun StudentsTab(nav: Nav, pad: PaddingValues) {
                 val a = accounts[s.id] ?: return@item
                 GroupRow(
                     i, shown.size, s.name, if (i == 0) Modifier.animateItem().spot("first") else Modifier.animateItem(), sub = data.batchOf(s)?.name,
-                    leading = { Avatar(s, 46.dp, Modifier.carried("avatar-${s.id}")) },
+                    leading = if (bigText()) null else ({ Avatar(s, 46.dp, Modifier.carried("avatar-${s.id}")) }),
                     trailing = { Owing(a) },
                     onClick = { nav.go(Route.StudentPage(s.id)) },
                 )
@@ -199,7 +200,7 @@ fun StudentPage(nav: Nav, id: String) {
 
     Page("", nav::back, actions = {
         IconButton({ nav.go(Route.EditStudent(id)) }) { Symbol(Sym.Edit, label = stringResource(R.string.edit)) }
-    }, bottom = { MainButton(stringResource(R.string.record_payment), { nav.go(Route.RecordPayment(id)) }, sym = Sym.CurrencyRupee) }) {
+    }, bottom = { MainButton(stringResource(R.string.record_payment), { nav.go(Route.RecordPayment(id)) }, sym = Sym.CurrencyRupee, block = blocks.fees) }) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(s, 88.dp, Modifier.carried("avatar-$id"))

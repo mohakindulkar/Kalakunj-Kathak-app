@@ -9,6 +9,15 @@ def installed():
     # Android 8 adds a complaint of its own when the reader stops early.
     m = re.search(r"versionName=(\S+)", sh(f"dumpsys package {PKG}")); return m[1] if m else None
 
+def opening(version):
+    """How long a cold start takes once Android has prepared the app, as it does overnight. The middle of nine."""
+    print(sh(f"cmd package compile -m speed-profile -f {PKG}").strip())
+    times = []
+    for _ in range(9):
+        sh(f"am force-stop {PKG}"); time.sleep(0.7)
+        times.append(int(re.search(r"TotalTime: (\d+)", sh(f"am start -W -n {PKG}/.MainActivity"))[1])); time.sleep(0.8)
+    print(f"::notice title=Android {api}::{version} opens in {sorted(times)[4]} ms {sorted(times)}")
+
 ready()
 print(adb("install", "-r", old, timeout=180))
 before = installed()
@@ -21,6 +30,7 @@ sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
 tap("I teach"); tap("Look around a sample class first")
 skip_tips()
 expect(f"Version {want} is ready", exact=True); shot("offered")
+opening(before)
 tap("Settings"); skip_tips(); shot("update-card"); tap("Update now", scroll=1)
 for _ in range(30):
     if installed() == want: break
@@ -36,5 +46,6 @@ if after != want: problems.append(f"still on {after}, not {want}"); shot("stuck"
 time.sleep(2); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
 skip_tips()  # New in this version for someone who has just updated.
 expect("Kalakunj Kathak Kendra", exact=True); shot("after")
+opening(after)
 tap("Settings"); skip_tips(); tap("Check for updates", scroll=4); time.sleep(4); expect(f"Avartan {want} is the latest"); shot("up-to-date")
 finish(api)

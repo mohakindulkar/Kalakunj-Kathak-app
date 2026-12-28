@@ -82,6 +82,7 @@ import app.avartan.ui.parts.SoftButton
 import app.avartan.ui.parts.StatePill
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.parts.TabPage
+import app.avartan.ui.parts.bigText
 import app.avartan.ui.student.plans
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
@@ -139,7 +140,7 @@ fun FeesTab(nav: Nav, pad: PaddingValues) {
 @Composable
 private fun FeeRow(nav: Nav, r: MonthRow, i: Int, n: Int, paid: Boolean) {
     GroupRow(
-        i, n, r.student.name, leading = { Avatar(r.student, 46.dp) },
+        i, n, r.student.name, leading = if (bigText()) null else ({ Avatar(r.student, 46.dp) }),
         sub = when {
             paid -> r.account.paidThrough?.let { stringResource(R.string.paid_through, monthYear(it)) }
             r.account.open.size > 1 -> monthList(r.account.open.map { it.month })
@@ -244,7 +245,7 @@ fun RecordPaymentPage(nav: Nav, studentId: String?) {
             val p = repo.recordPayment(s.id, amount, mode, LocalDate.parse(date), ref)
             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
             nav.swap(Route.Receipt(p.id))
-        }, sym = Sym.Check, enabled = amount > 0)
+        }, sym = Sym.Check, enabled = amount > 0, block = blocks.fees)
     }) {
         item {
             GroupRow(0, 1, s.name, sub = if (a.outstanding > 0) stringResource(R.string.owes, money(a.outstanding), monthList(a.open.map { it.month })) else a.paidThrough?.let { stringResource(R.string.paid_through, monthYear(it)) },

@@ -12,7 +12,10 @@ Kendra. An avartan is one full cycle of a taal.
 
 ## What it does
 
-**Teacher portal** (green)
+One colour for each job, on both sides of the app: blue is classes, green is fees, sky is people and
+yellow is news. Red only ever means late, cancelled or wrong.
+
+**Teacher portal**
 - Batches: days, time, fee and number of students, with the monthly total worked out
 - Today: the next class, attendance not taken yet, this month's fees, students who have stopped coming
 - Fees: who has paid and who hasn't, reminders over WhatsApp, receipts as PDF
@@ -20,7 +23,7 @@ Kendra. An avartan is one full cycle of a taal.
 - Notices, study material, exams and marks
 - Backup, and the fee register as a spreadsheet
 
-**Student portal** (pink)
+**Student portal**
 - What is owed, paid monthly, quarterly, for 6 months or for a year, with the amount filled in
 - A reminder every day from the due date until the fee is paid
 - An attendance pass, timetable, receipts, notices and study material

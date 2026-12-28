@@ -243,10 +243,11 @@ fun DeleteButton(what: String, onDelete: () -> Unit) {
 
 /** The one thing this screen is for. */
 @Composable
-fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, sym: Sym? = null, enabled: Boolean = true, busy: Boolean = false) {
+fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, sym: Sym? = null, enabled: Boolean = true, busy: Boolean = false, block: Block? = null) {
     Button(
         onClick = { if (!busy) onClick() }, modifier = modifier.fillMaxWidth().heightIn(min = 58.dp), enabled = enabled,
         shapes = ButtonDefaults.shapes(), contentPadding = PaddingValues(horizontal = 22.dp, vertical = 14.dp),
+        colors = if (block == null) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(containerColor = block.act, contentColor = block.onAct),
     ) {
         AnimatedContent(busy, label = "busy") { b ->
             if (b) LoadingIndicator(Modifier.size(28.dp), color = LocalContentColor.current)
