@@ -51,7 +51,7 @@ def teacher():
     pdf = adb("shell", f"cat /data/data/{PKG}/cache/receipts/*.pdf", binary=True)
     if not pdf.startswith(b"%PDF-"): problems.append(f"no receipt PDF: {pdf[:200]}")
     back(); back()
-    tap("Settings"); tips("settings"); shot("settings")
+    tap("Today"); tap("Settings"); tips("settings"); shot("settings")
     tap("Check for updates", scroll=4); time.sleep(4); shot("update-check"); back(); tap("Settings")
     tap("See what students see"); time.sleep(1.5); skip_tips(); expect("Namaste, Aarohi")
 
@@ -70,7 +70,7 @@ def student():
     if api >= 33:
         sh(f"cmd locale set-app-locales {PKG} --locales mr"); time.sleep(2.5); shot("student-marathi")
     else:
-        tap("Settings"); skip_tips(); tap("मराठी", scroll=6); time.sleep(2.5); expect("सेटिंग"); shot("settings-marathi")
+        tap("Home"); tap("Settings"); skip_tips(); tap("मराठी", scroll=6); time.sleep(2.5); expect("सेटिंग"); shot("settings-marathi")
 
 def reminded(day):
     """Whether today's reminder is up: yesterday's may still be in the shade, so its own time is what counts."""
