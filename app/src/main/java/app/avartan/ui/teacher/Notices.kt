@@ -1,7 +1,6 @@
 package app.avartan.ui.teacher
 
 import androidx.compose.foundation.layout.Box
-import app.avartan.ui.guide.spot
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,14 +28,14 @@ import app.avartan.data.Notice
 import app.avartan.data.NoticeKind
 import app.avartan.ui.LocalRepo
 import app.avartan.ui.Nav
-import app.avartan.ui.Route
 import app.avartan.ui.Send
 import app.avartan.ui.classData
 import app.avartan.ui.clockTime
 import app.avartan.ui.dayLabel
+import app.avartan.ui.guide.spot
 import app.avartan.ui.label
-import app.avartan.ui.parts.DeleteButton
 import app.avartan.ui.parts.Chips
+import app.avartan.ui.parts.DeleteButton
 import app.avartan.ui.parts.EmptyNote
 import app.avartan.ui.parts.Field
 import app.avartan.ui.parts.FormLabel
@@ -47,6 +46,7 @@ import app.avartan.ui.parts.SymTile
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.parts.TabPage
 import app.avartan.ui.theme.Sym
+import app.avartan.ui.theme.blocks
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -65,7 +65,7 @@ fun NoticesTab(nav: Nav, pad: PaddingValues) {
     val data = classData()
     val repo = LocalRepo.current
     val list = data.notices.sortedWith(compareByDescending<Notice> { it.pinned }.thenByDescending { it.postedAt })
-    TabPage(pad, stringResource(R.string.tab_notices), onSettings = { nav.go(Route.Settings) }, extraBottom = true) {
+    TabPage(pad, blocks.news, stringResource(R.string.tab_notices), action = { StudyButton(nav) }, extraBottom = true) {
         if (list.isEmpty()) item { EmptyNote(Sym.Campaign, stringResource(R.string.no_notices), stringResource(R.string.no_notices_teacher)) }
         list.forEach { n ->
             item(key = n.id) {
@@ -88,7 +88,7 @@ fun NoticeCard(n: Notice, today: LocalDate, modifier: Modifier = Modifier, to: S
     val loud = n.kind == NoticeKind.Cancelled
     Surface(modifier.fillMaxWidth().padding(bottom = 10.dp), shape = MaterialTheme.shapes.large, color = if (loud) c.errorContainer else if (unread) c.primaryContainer else c.surfaceContainer, contentColor = if (loud) c.onErrorContainer else if (unread) c.onPrimaryContainer else c.onSurface) {
         Row(Modifier.padding(start = 18.dp, top = 18.dp, end = 10.dp, bottom = if (actions == null) 18.dp else 6.dp)) {
-            SymTile(n.kind.sym, bg = if (loud) c.error else c.primary, fg = if (loud) c.onError else c.onPrimary)
+            SymTile(n.kind.sym, bg = if (loud) c.error else blocks.news.bg, fg = if (loud) c.onError else blocks.news.on)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(n.title, style = MaterialTheme.typography.titleMedium)

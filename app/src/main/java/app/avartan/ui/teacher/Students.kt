@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +18,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -44,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import app.avartan.R
 import app.avartan.data.Account
 import app.avartan.data.Attendance
+import app.avartan.data.ClassData
 import app.avartan.data.Classes
 import app.avartan.data.DueState
 import app.avartan.data.Ledger
@@ -69,15 +73,17 @@ import app.avartan.ui.monthYear
 import app.avartan.ui.parts.Avatar
 import app.avartan.ui.parts.Bead
 import app.avartan.ui.parts.BeadRing
-import app.avartan.ui.parts.Chip
 import app.avartan.ui.parts.Chips
+import app.avartan.ui.parts.CornerButton
 import app.avartan.ui.parts.EmptyNote
 import app.avartan.ui.parts.FactRow
 import app.avartan.ui.parts.Field
+import app.avartan.ui.parts.Fold
 import app.avartan.ui.parts.FormLabel
 import app.avartan.ui.parts.GroupRow
 import app.avartan.ui.parts.Heading
 import app.avartan.ui.parts.MainButton
+import app.avartan.ui.parts.MoreDetails
 import app.avartan.ui.parts.Page
 import app.avartan.ui.parts.QrImage
 import app.avartan.ui.parts.SoftButton
@@ -88,6 +94,7 @@ import app.avartan.ui.parts.TabPage
 import app.avartan.ui.settings.online
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
+import app.avartan.ui.theme.blocks
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -96,33 +103,30 @@ import java.time.ZoneOffset
 @Composable
 fun StudentsTab(nav: Nav, pad: PaddingValues) {
     val data = classData()
-    val repo = LocalRepo.current
-    val today = repo.today()
+    val today = LocalRepo.current.today()
     var query by rememberSaveable { mutableStateOf("") }
     var batch by rememberSaveable { mutableStateOf<String?>(null) }
     val accounts = remember(data, today) { data.active.associate { it.id to Ledger.account(data, it, today) } }
-    val shown = data.active.filter { (batch == null || it.batchId == batch) && (query.isBlank() || it.name.contains(query.trim(), true) || it.code.contains(query.trim(), true)) }
-    val past = data.students.filter { !it.active }
+    val shown = remember(data, query, batch) { data.active.filter { (batch == null || it.batchId == batch) && (query.isBlank() || it.name.contains(query.trim(), true) || it.code.contains(query.trim(), true)) } }
+    val past = remember(data) { data.students.filter { !it.active } }
+    val b = blocks.people
 
-    TabPage(pad, stringResource(R.string.tab_students), pluralStringResource(R.plurals.students, data.active.size, data.active.size), { nav.go(Route.Settings) }, extraBottom = true) {
-        item(key = "find") {
+    TabPage(
+        pad, b, stringResource(R.string.tab_students), pluralStringResource(R.plurals.students, data.active.size, data.active.size),
+        { CornerButton(Sym.CalendarMonth, stringResource(R.string.batches), b) { nav.go(Route.Batches) } }, extraBottom = true,
+    ) {
+        if (data.active.size > 5) item(key = "find") {
             OutlinedTextField(
                 query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.find_student)) },
                 leadingIcon = { Symbol(Sym.Search) }, singleLine = true, shape = MaterialTheme.shapes.large,
                 trailingIcon = if (query.isEmpty()) null else ({ IconButton({ query = "" }) { Symbol(Sym.Close, label = stringResource(R.string.clear)) } }),
             )
-            Spacer(Modifier.height(12.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (data.batches.size > 1) {
-                    Chip(stringResource(R.string.everyone), batch == null) { batch = null }
-                    data.batches.forEach { b -> Chip(b.name, batch == b.id) { batch = if (batch == b.id) null else b.id } }
-                }
-                SoftButton(stringResource(R.string.batches), { nav.go(Route.Batches) }, sym = Sym.CalendarMonth)
-            }
-            Spacer(Modifier.height(18.dp))
         }
+        if (data.batches.size > 1) item(key = "batch") { BatchPicker(data, batch) { batch = it } }
+        item(key = "gap") { Spacer(Modifier.height(12.dp)) }
         if (shown.isEmpty()) item(key = "none") {
             if (query.isNotBlank()) EmptyNote(Sym.Search, stringResource(R.string.nobody_found, query.trim()), stringResource(R.string.nobody_found_body))
+            else if (batch != null) EmptyNote(Sym.PersonAdd, stringResource(R.string.batch_empty), stringResource(R.string.batch_empty_body))
             else EmptyNote(Sym.PersonAdd, stringResource(R.string.no_students), stringResource(R.string.no_students_body))
         }
         shown.forEachIndexed { i, s ->
@@ -131,7 +135,7 @@ fun StudentsTab(nav: Nav, pad: PaddingValues) {
                 GroupRow(
                     i, shown.size, s.name, if (i == 0) Modifier.animateItem().spot("first") else Modifier.animateItem(), sub = data.batchOf(s)?.name,
                     leading = { Avatar(s, 46.dp, Modifier.carried("avatar-${s.id}")) },
-                    trailing = { if (a.outstanding > 0) StatePill(a.state, money(a.outstanding)) else StatePill(DueState.Paid) },
+                    trailing = { Owing(a) },
                     onClick = { nav.go(Route.StudentPage(s.id)) },
                 )
             }
@@ -145,6 +149,38 @@ fun StudentsTab(nav: Nav, pad: PaddingValues) {
     }
 }
 
+/** Only what is owed gets a label. Whoever has paid gets a tick, so the rest stand out. */
+@Composable
+fun Owing(a: Account) =
+    if (a.outstanding > 0) StatePill(a.state, money(a.outstanding))
+    else Symbol(Sym.CheckCircle, tint = LocalStatus.current.paid, fill = 1f, label = stringResource(R.string.state_paid))
+
+/** One line, however many batches there are. */
+@Composable
+private fun BatchPicker(data: ClassData, picked: String?, onPick: (String?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val c = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Surface(onClick = { open = true }, shape = MaterialTheme.shapes.large, color = c.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.heightIn(min = 54.dp).padding(start = 16.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Symbol(Sym.Groups2, tint = c.onSurfaceVariant)
+                Spacer(Modifier.width(14.dp))
+                Text(picked?.let(data::batch)?.name ?: stringResource(R.string.all_batches), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Symbol(Sym.KeyboardArrowDown)
+            }
+        }
+        DropdownMenu(open, { open = false }) {
+            (listOf(null to stringResource(R.string.all_batches)) + data.batches.map { it.id to it.name }).forEach { (id, name) ->
+                DropdownMenuItem(
+                    { Text(name, style = MaterialTheme.typography.titleMedium) }, { onPick(id); open = false }, Modifier.heightIn(min = 52.dp),
+                    trailingIcon = if (id == picked) ({ Symbol(Sym.Check) }) else null,
+                )
+            }
+        }
+    }
+}
+
+/** What they owe and the three things to do about it come first. The rest is one tap away. */
 @Composable
 fun StudentPage(nav: Nav, id: String) {
     val repo = LocalRepo.current
@@ -155,7 +191,9 @@ fun StudentPage(nav: Nav, id: String) {
     val batch = data.batchOf(s)
     val a = remember(data, today, id) { Ledger.account(data, s, today) }
     val att = remember(data, id) { Classes.attendance(data, s) }
+    val pays = remember(data, id) { data.payments.filter { it.studentId == id && it.status == PayStatus.Confirmed }.sortedByDescending { it.receipt ?: 0 } }
     val c = MaterialTheme.colorScheme
+    var open by rememberSaveable { mutableStateOf("") }
     var month by remember { mutableStateOf<MonthDue?>(null) }
     var leaving by remember { mutableStateOf(false) }
 
@@ -171,44 +209,47 @@ fun StudentPage(nav: Nav, id: String) {
                     Text(listOfNotNull(s.code, batch?.name).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(20.dp))
+            FeeSummary(a)
+            Spacer(Modifier.height(14.dp))
             FlowRow(Modifier.spot("actions"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (s.phone.isNotBlank()) SoftButton(stringResource(R.string.call), { Send.call(ctx, s.phone) }, sym = Sym.Call)
                 val reminder = feeMessage(s, a)
                 if (reminder != null || s.phone.isNotBlank()) SoftButton(stringResource(if (reminder != null) R.string.remind else R.string.message), { Send.message(ctx, s.phone, reminder.orEmpty()) }, sym = Sym.Chat)
                 SoftButton(stringResource(R.string.connect_app), { nav.go(Route.Invite(id)) }, sym = Sym.QrCode2)
             }
+            Spacer(Modifier.height(24.dp))
         }
-        item { Heading(stringResource(R.string.tab_fees)) }
-        item { FeeSummary(a) }
-        item {
-            Spacer(Modifier.height(14.dp))
-            Box(Modifier.spot("months")) { MonthGrid(a.months.takeLast(12)) { month = it } }
-            Text(stringResource(R.string.month_grid_hint), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        val n = if (pays.isEmpty()) 3 else 4
+        fun toggle(key: String) { open = if (open == key) "" else key }
+        item(key = "months") {
+            Fold(0, n, Sym.CalendarMonth, stringResource(R.string.month_by_month), a.paidThrough?.let { stringResource(R.string.paid_through, monthYear(it)) }, open == "months", { toggle("months") }, Modifier.spot("months")) {
+                MonthGrid(a.months.takeLast(12)) { month = it }
+                Text(stringResource(R.string.month_grid_hint), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
         }
-        item { Heading(stringResource(R.string.attendance)) }
-        item { AttendanceSummary(s, att) }
-        val pays = data.payments.filter { it.studentId == id && it.status == PayStatus.Confirmed }.sortedByDescending { it.receipt ?: 0 }
-        if (pays.isNotEmpty()) {
-            item { Heading(stringResource(R.string.payments)) }
-            pays.take(12).forEachIndexed { i, p ->
-                item(key = p.id) {
+        item(key = "attendance") {
+            Fold(1, n, Sym.HowToReg, stringResource(R.string.attendance), stringResource(R.string.came_to, att.came, att.held), open == "attendance", { toggle("attendance") }) { AttendanceSummary(s, att) }
+        }
+        if (pays.isNotEmpty()) item(key = "payments") {
+            Fold(2, n, Sym.ReceiptLong, stringResource(R.string.payments), "${money(pays.first().amount)}, ${mediumDate(pays.first().date)}", open == "payments", { toggle("payments") }) {
+                pays.take(12).forEachIndexed { i, p ->
                     GroupRow(i, minOf(pays.size, 12), money(p.amount), sub = monthList(a.coverage[p.id].orEmpty()) + "\n" + mediumDate(p.date) + ", " + stringResource(p.mode.label),
-                        leading = { SymTile(Sym.ReceiptLong) }, trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Receipt(p.id)) })
+                        trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.Receipt(p.id)) })
                 }
             }
         }
-        item {
-            Heading(stringResource(R.string.about_student))
-            val rows = listOfNotNull(
-                stringResource(R.string.joined) to mediumDate(s.joined),
-                s.guardian.takeIf { it.isNotBlank() }?.let { stringResource(R.string.guardian) to it },
-                s.phone.takeIf { it.isNotBlank() }?.let { stringResource(R.string.phone) to it },
-                s.notes.takeIf { it.isNotBlank() }?.let { stringResource(R.string.notes) to it },
-            )
-            rows.forEachIndexed { i, (k, v) -> FactRow(i, rows.size, k, v) }
-            Spacer(Modifier.height(16.dp))
-            TextButton({ if (s.active) leaving = true else repo.setActive(id, true) }) { Text(stringResource(if (s.active) R.string.left_class else R.string.back_in_class)) }
+        item(key = "about") {
+            Fold(n - 1, n, Sym.Person, stringResource(R.string.about_student), s.phone.ifBlank { null }, open == "about", { toggle("about") }) {
+                val rows = listOfNotNull(
+                    stringResource(R.string.joined) to mediumDate(s.joined),
+                    s.guardian.takeIf { it.isNotBlank() }?.let { stringResource(R.string.guardian) to it },
+                    s.phone.takeIf { it.isNotBlank() }?.let { stringResource(R.string.phone) to it },
+                    s.notes.takeIf { it.isNotBlank() }?.let { stringResource(R.string.notes) to it },
+                )
+                rows.forEachIndexed { i, (k, v) -> FactRow(i, rows.size, k, v) }
+                TextButton({ if (s.active) leaving = true else repo.setActive(id, true) }, Modifier.heightIn(min = 52.dp)) { Text(stringResource(if (s.active) R.string.left_class else R.string.back_in_class)) }
+            }
         }
     }
 
@@ -360,6 +401,7 @@ fun EditStudentPage(nav: Nav, id: String?, batchId: String?) {
     var paidUpTo by rememberSaveable { mutableStateOf(0) }
     var ownFee by rememberSaveable { mutableStateOf(old?.rates?.maxByOrNull { it.from }?.amount?.toString().orEmpty()) }
     var tried by rememberSaveable { mutableStateOf(false) }
+    var more by rememberSaveable { mutableStateOf(old != null) }
     val need = stringResource(R.string.needed)
     val thisMonth = YearMonth.from(today)
     val badPhone = phone.isNotBlank() && phone.count { it.isDigit() } < 10
@@ -395,12 +437,13 @@ fun EditStudentPage(nav: Nav, id: String?, batchId: String?) {
         item {
             Field(name, { name = it }, stringResource(R.string.student_name), error = need.takeIf { tried && name.isBlank() }, caps = KeyboardCapitalization.Words)
             Field(phone, { phone = it }, stringResource(R.string.whatsapp_number), hint = stringResource(R.string.whatsapp_number_hint), error = stringResource(R.string.phone_wrong).takeIf { tried && badPhone }, type = KeyboardType.Phone)
-            Field(guardian, { guardian = it }, stringResource(R.string.guardian_optional), caps = KeyboardCapitalization.Words)
             FormLabel(stringResource(R.string.batch))
             if (data.batches.isEmpty()) SoftButton(stringResource(R.string.add_batch), { nav.go(Route.EditBatch()) }, sym = Sym.Add)
             else Chips(data.batches.map { it.id to it.name }, { it == batch }, { batch = it })
             if (tried && batch.isEmpty()) Text(stringResource(R.string.pick_batch), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(16.dp))
+            MoreDetails(more, { more = true }) {
+            Field(guardian, { guardian = it }, stringResource(R.string.guardian_optional), caps = KeyboardCapitalization.Words)
             DateField(stringResource(R.string.joined_on), LocalDate.parse(joined), latest = today) { joined = it.toString() }
             if (old == null && YearMonth.from(LocalDate.parse(joined)) < thisMonth) {
                 FormLabel(stringResource(R.string.fees_so_far))
@@ -408,10 +451,12 @@ fun EditStudentPage(nav: Nav, id: String?, batchId: String?) {
                 Chips(opts.map { n -> n to if (n == 0) stringResource(R.string.paid_till_last, monthShort(thisMonth.minusMonths(1))) else pluralStringResource(R.plurals.months_behind, n, n) }, { it == paidUpTo }, { paidUpTo = it })
                 Spacer(Modifier.height(16.dp))
             }
+            Spacer(Modifier.height(16.dp))
             val batchFee = data.batch(batch)?.let { Ledger.rateIn(it.rates, thisMonth) }
             Field(ownFee, { ownFee = it.filter(Char::isDigit).take(6) }, stringResource(R.string.own_fee), prefix = "₹", type = KeyboardType.Number,
                 hint = if (batchFee != null) stringResource(R.string.own_fee_hint, money(batchFee)) else null)
             Field(notes, { notes = it }, stringResource(R.string.notes_optional), lines = 2)
+            }
         }
     }
 }
@@ -438,7 +483,6 @@ fun DateField(label: String, date: LocalDate, latest: LocalDate? = null, onPick:
     }
 }
 
-/** Hands a student their slice of the class: scan it here, or send it as a message. */
 /** Sends a student who has already joined everything that changed, as one WhatsApp message. */
 @Composable
 fun UpdateButton(s: Student) {
@@ -453,6 +497,7 @@ fun UpdateButton(s: Student) {
     }, Modifier.fillMaxWidth().height(54.dp), Sym.Refresh)
 }
 
+/** Hands a student their slice of the class: scan it here, or send it as a message. */
 @Composable
 fun InvitePage(nav: Nav, id: String) {
     val repo = LocalRepo.current

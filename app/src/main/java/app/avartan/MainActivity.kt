@@ -29,6 +29,7 @@ import app.avartan.net.Online
 import app.avartan.ui.AppRoot
 import app.avartan.ui.LocalRepo
 import app.avartan.ui.parts.LocalStill
+import app.avartan.ui.parts.TopBar
 import app.avartan.ui.theme.AvartanTheme
 import app.avartan.update.Updater
 import kotlinx.coroutines.delay
@@ -60,10 +61,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val prefs by repo.prefs.collectAsStateWithLifecycle()
             val dark = when (prefs.theme) { ThemeMode.System -> isSystemInDarkTheme(); ThemeMode.Light -> false; ThemeMode.Dark -> true }
-            LaunchedEffect(dark) {
+            LaunchedEffect(dark, TopBar.deep) {
                 val clear = android.graphics.Color.TRANSPARENT
                 val style = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
-                bars = { enableEdgeToEdge(style, style) }
+                // A deep blue page top needs white icons over it, whatever the rest of the page is.
+                bars = { enableEdgeToEdge(if (TopBar.deep) SystemBarStyle.dark(clear) else style, style) }
                 bars()
             }
             LaunchedEffect(Unit) { Updater.check(quiet = true) }
@@ -71,7 +73,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { while (online.exists) { online.sync(); delay(60_000) } } }
             val still = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
             CompositionLocalProvider(LocalRepo provides repo, LocalOnline provides online, LocalStill provides still) {
-                AvartanTheme(prefs.role, prefs.theme, prefs.dynamicColor) { AppRoot(dest) }
+                AvartanTheme(prefs.role, prefs.theme) { AppRoot(dest) }
             }
         }
     }

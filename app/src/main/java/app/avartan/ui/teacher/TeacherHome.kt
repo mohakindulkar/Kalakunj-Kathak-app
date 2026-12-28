@@ -1,17 +1,14 @@
 package app.avartan.ui.teacher
 
-import androidx.compose.foundation.layout.Box
-import app.avartan.ui.guide.spot
-import app.avartan.ui.theme.onHero
-import app.avartan.ui.theme.hero
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,10 +33,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.avartan.R
 import app.avartan.data.Classes
 import app.avartan.data.DueState
 import app.avartan.data.Ledger
+import app.avartan.data.MonthSummary
 import app.avartan.data.Notice
 import app.avartan.data.NoticeKind
 import app.avartan.data.Slot
@@ -50,12 +49,15 @@ import app.avartan.ui.Send
 import app.avartan.ui.classData
 import app.avartan.ui.clockTime
 import app.avartan.ui.dayLabel
+import app.avartan.ui.guide.spot
 import app.avartan.ui.longDay
 import app.avartan.ui.money
 import app.avartan.ui.monthName
 import app.avartan.ui.parts.Avatar
 import app.avartan.ui.parts.Bead
 import app.avartan.ui.parts.BeadRing
+import app.avartan.ui.parts.BlockButton
+import app.avartan.ui.parts.CornerButton
 import app.avartan.ui.parts.EmptyNote
 import app.avartan.ui.parts.GroupRow
 import app.avartan.ui.parts.Heading
@@ -66,36 +68,37 @@ import app.avartan.ui.parts.Symbol
 import app.avartan.ui.parts.TabPage
 import app.avartan.ui.parts.TabShell
 import app.avartan.ui.parts.TabSpec
+import app.avartan.ui.theme.Block
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
+import app.avartan.ui.theme.blocks
 import app.avartan.update.UpdateState
 import app.avartan.update.Updater
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.YearMonth
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 
+/** Four places, each in its own colour. What is needed less often opens from the corner of the tab it belongs to. */
 @Composable
 fun TeacherHome(nav: Nav, jump: MutableStateFlow<String?>) {
     val data = classData()
+    val b = blocks
     var tab by rememberSaveable { mutableStateOf("home") }
     TabShell(
         listOf(
-            TabSpec("home", stringResource(R.string.tab_today), Sym.Today),
-            TabSpec("students", stringResource(R.string.tab_students), Sym.Groups),
-            TabSpec("fees", stringResource(R.string.tab_fees), Sym.Payments, data.claims.size),
-            TabSpec("notices", stringResource(R.string.tab_notices), Sym.Campaign),
-            TabSpec("study", stringResource(R.string.tab_study), Sym.MenuBook),
+            TabSpec("home", stringResource(R.string.tab_today), Sym.Today, b.classes),
+            TabSpec("students", stringResource(R.string.tab_students), Sym.Groups, b.people),
+            TabSpec("fees", stringResource(R.string.tab_fees), Sym.Payments, b.fees, data.claims.size),
+            TabSpec("notices", stringResource(R.string.tab_notices), Sym.Campaign, b.news),
         ),
         tab, { tab = it }, jump,
         fab = { t ->
             when (t) {
-                "students" -> Fab(stringResource(R.string.add_student), Sym.PersonAdd) { nav.go(Route.EditStudent()) }
-                "fees" -> Fab(stringResource(R.string.record_payment), Sym.CurrencyRupee) { nav.go(Route.RecordPayment()) }
-                "notices" -> Fab(stringResource(R.string.new_notice), Sym.Campaign) { nav.go(Route.NewNotice()) }
-                "study" -> Fab(stringResource(R.string.share_something), Sym.Add) { nav.go(Route.NewMaterial) }
+                "students" -> Fab(stringResource(R.string.add_student), Sym.PersonAdd, b.people) { nav.go(Route.EditStudent()) }
+                "fees" -> Fab(stringResource(R.string.record_payment), Sym.CurrencyRupee, b.fees) { nav.go(Route.RecordPayment()) }
+                "notices" -> Fab(stringResource(R.string.new_notice), Sym.Campaign, b.news) { nav.go(Route.NewNotice()) }
             }
         },
     ) { t, pad ->
@@ -103,17 +106,20 @@ fun TeacherHome(nav: Nav, jump: MutableStateFlow<String?>) {
             "students" -> StudentsTab(nav, pad)
             "fees" -> FeesTab(nav, pad)
             "notices" -> NoticesTab(nav, pad)
-            "study" -> StudyTab(nav, pad)
             else -> TodayTab(nav, pad) { tab = it }
         }
     }
 }
 
 @Composable
-private fun Fab(text: String, sym: Sym, onClick: () -> Unit) =
-    SmallExtendedFloatingActionButton(onClick, Modifier.spot("fab", pinned = true), containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
+private fun Fab(text: String, sym: Sym, block: Block, onClick: () -> Unit) =
+    SmallExtendedFloatingActionButton(onClick, Modifier.spot("fab", pinned = true), containerColor = block.act, contentColor = block.onAct) {
         Symbol(sym, size = 24.dp, fill = 1f); Spacer(Modifier.width(10.dp)); Text(text, style = MaterialTheme.typography.labelLarge)
     }
+
+@Composable
+fun SettingsButton(nav: Nav, block: Block) =
+    CornerButton(Sym.Settings, stringResource(R.string.settings), block, Modifier.spot("settings"), wide = false) { nav.go(Route.Settings) }
 
 /** The time, kept fresh while a screen that shows it is open. */
 @Composable
@@ -141,14 +147,16 @@ private fun TodayTab(nav: Nav, pad: PaddingValues, onTab: (String) -> Unit) {
     }
     var cancelling by remember { mutableStateOf<Slot?>(null) }
 
-    TabPage(pad, data.institute?.name.orEmpty(), longDay(today), { nav.go(Route.Settings) }) {
+    val b = blocks
+    TabPage(
+        pad, b.classes, data.institute?.name.orEmpty(), longDay(today), { SettingsButton(nav, b.classes) },
+        top = if (next == null) null else ({ NextClass(nav, next, now) { cancelling = next } }),
+    ) {
         item(key = "update") { UpdateNote(nav) }
         if (data.institute?.sample == true) item(key = "sample") { SampleNote(nav) }
-        item(key = "next") {
-            Box(Modifier.spot("next")) { when {
-                data.batches.isEmpty() -> EmptyNote(Sym.Groups2, stringResource(R.string.no_batches), stringResource(R.string.no_batches_body), action = stringResource(R.string.add_batch)) { nav.go(Route.EditBatch()) }
-                next != null -> NextClass(nav, next, now) { cancelling = next }
-            } }
+        if (data.claims.isNotEmpty()) item(key = "claims") { ClaimsWaiting(data.claims.size) { onTab("fees") } }
+        if (data.batches.isEmpty()) item(key = "next") {
+            EmptyNote(Sym.Groups2, stringResource(R.string.no_batches), stringResource(R.string.no_batches_body), Modifier.spot("next"), action = stringResource(R.string.add_batch)) { nav.go(Route.EditBatch()) }
         }
         if (data.active.isEmpty() && data.batches.isNotEmpty()) item(key = "nobody") {
             EmptyNote(Sym.PersonAdd, stringResource(R.string.no_students), stringResource(R.string.no_students_body), action = stringResource(R.string.add_student)) { nav.go(Route.EditStudent()) }
@@ -167,7 +175,7 @@ private fun TodayTab(nav: Nav, pad: PaddingValues, onTab: (String) -> Unit) {
                 }
             }
         }
-        if (data.active.isNotEmpty()) item(key = "fees") { FeesCard(nav, summary, data.claims.size) { onTab("fees") } }
+        if (data.active.isNotEmpty()) item(key = "fees") { FeesCard(summary) { onTab("fees") } }
         if (slipping.isNotEmpty()) {
             item(key = "slipping") { Heading(stringResource(R.string.worth_a_call)) }
             slipping.take(3).forEachIndexed { i, (s, n) ->
@@ -203,30 +211,24 @@ fun Strip(sym: Sym, text: String, color: androidx.compose.ui.graphics.Color, onC
     }
 }
 
+/** The headline of the day, written straight onto the top of the page. */
 @Composable
 private fun NextClass(nav: Nav, slot: Slot, now: LocalDateTime, onCancel: () -> Unit) {
     val data = classData()
-    val c = MaterialTheme.colorScheme
+    val b = blocks.classes
     val total = data.inBatch(slot.batch.id).size
     val on = now >= slot.startsAt
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = c.hero, contentColor = c.onHero, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(24.dp)) {
-            Text(whenText(slot, now), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(4.dp))
-            Text(slot.batch.name, style = MaterialTheme.typography.displaySmall)
-            Spacer(Modifier.height(6.dp))
-            val place = slot.batch.place.takeIf { it.isNotBlank() }?.let { ", $it" }.orEmpty()
-            Text(stringResource(R.string.class_line, clockTime(slot.batch.start), clockTime(slot.batch.end)) + place, style = MaterialTheme.typography.bodyLarge)
-            Text(if (slot.taken) stringResource(R.string.n_of_m_here, slot.here, total) else pluralStringResource(R.plurals.students, total, total), style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(20.dp))
-            val today = slot.date == now.toLocalDate()
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (today) Button(
-                    { nav.go(Route.Roll(slot.batch.id, slot.date.toString())) }, modifier = Modifier.height(54.dp), shapes = ButtonDefaults.shapes(),
-                    colors = ButtonDefaults.buttonColors(containerColor = c.tertiaryContainer, contentColor = c.onTertiaryContainer),
-                ) { Symbol(Sym.HowToReg, size = 22.dp, fill = 1f); Spacer(Modifier.width(8.dp)); Text(stringResource(if (slot.taken) R.string.change_attendance else R.string.take_attendance)) }
-                if (!on && !slot.taken) TextButton(onCancel, Modifier.height(54.dp), colors = ButtonDefaults.textButtonColors(contentColor = c.onHero)) { Text(stringResource(R.string.cancel_class)) }
-            }
+    val today = slot.date == now.toLocalDate()
+    Column(Modifier.fillMaxWidth().padding(top = 18.dp).spot("next")) {
+        Text(whenText(slot, now), style = MaterialTheme.typography.titleMedium)
+        Text(slot.batch.name, style = MaterialTheme.typography.displaySmall)
+        val place = slot.batch.place.takeIf { it.isNotBlank() }?.let { ", $it" }.orEmpty()
+        Text(stringResource(R.string.class_line, clockTime(slot.batch.start), clockTime(slot.batch.end)) + place, style = MaterialTheme.typography.bodyLarge)
+        Text(if (slot.taken) stringResource(R.string.n_of_m_here, slot.here, total) else pluralStringResource(R.plurals.students, total, total), style = MaterialTheme.typography.bodyLarge)
+        val cancel = !on && !slot.taken
+        if (today || cancel) FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (today) BlockButton(b, stringResource(if (slot.taken) R.string.change_attendance else R.string.take_attendance), { nav.go(Route.Roll(slot.batch.id, slot.date.toString())) }, sym = Sym.HowToReg)
+            if (cancel) TextButton(onCancel, Modifier.heightIn(min = 54.dp), colors = ButtonDefaults.textButtonColors(contentColor = b.on)) { Text(stringResource(R.string.cancel_class)) }
         }
     }
 }
@@ -261,54 +263,45 @@ private fun SlotRow(nav: Nav, s: Slot, i: Int, n: Int, total: Int) {
     )
 }
 
+/** Someone says they have paid. It waits for the teacher, so it comes before everything else. */
 @Composable
-private fun FeesCard(nav: Nav, m: app.avartan.data.MonthSummary, claims: Int, onOpen: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Column(Modifier.padding(top = 24.dp)) {
-        SpringCard(onOpen, Modifier.fillMaxWidth().spot("fees")) {
-            Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                FeeRing(m, Modifier.size(132.dp), backing = c.surfaceContainer) {
-                    Text(stringResource(R.string.n_slash_m, m.settled.size, m.rows.size), style = MaterialTheme.typography.titleLarge)
-                }
-                Spacer(Modifier.width(20.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.month_fees, monthName(m.month)), style = MaterialTheme.typography.titleMedium)
-                    Text(money(m.collected), style = MaterialTheme.typography.headlineMedium)
-                    Text(if (m.toCome == 0) stringResource(R.string.all_in) else stringResource(R.string.to_come, money(m.toCome)), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                }
-            }
+private fun ClaimsWaiting(claims: Int, onOpen: () -> Unit) {
+    val b = blocks.fees
+    Surface(onClick = onOpen, shape = MaterialTheme.shapes.large, color = b.act, contentColor = b.onAct, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+        Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Symbol(Sym.HourglassTop, fill = 1f); Spacer(Modifier.width(12.dp))
+            Text(pluralStringResource(R.plurals.claims_waiting, claims, claims), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Symbol(Sym.ChevronRight)
         }
-        if (claims > 0) {
-            Spacer(Modifier.height(8.dp))
-            Surface(onClick = onOpen, shape = MaterialTheme.shapes.large, color = c.tertiaryContainer, contentColor = c.onTertiaryContainer, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Symbol(Sym.HourglassTop, fill = 1f); Spacer(Modifier.width(12.dp))
-                    Text(pluralStringResource(R.plurals.claims_waiting, claims, claims), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                    Symbol(Sym.ChevronRight)
-                }
-            }
-        }
+    }
+}
+
+@Composable
+private fun FeesCard(m: MonthSummary, onOpen: () -> Unit) {
+    val b = blocks.fees
+    SpringCard(onOpen, Modifier.fillMaxWidth().padding(top = 16.dp).spot("fees"), color = b.bg, on = b.on) {
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) { FeesSoFar(m, b, stringResource(R.string.month_fees, monthName(m.month))) }
+    }
+}
+
+/** A month in one look: the ring, what has come in, and what has not. */
+@Composable
+fun RowScope.FeesSoFar(m: MonthSummary, block: Block, title: String) {
+    FeeRing(m, Modifier.spot("ring").size(116.dp), block) { Text(stringResource(R.string.n_slash_m, m.settled.size, m.rows.size), style = MaterialTheme.typography.titleLarge) }
+    Spacer(Modifier.width(18.dp))
+    Column(Modifier.weight(1f)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(money(m.collected), style = MaterialTheme.typography.headlineLarge)
+        Text(if (m.toCome == 0) stringResource(R.string.all_in) else stringResource(R.string.to_come, money(m.toCome)), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
 /** One bead per student: solid once they've settled the month, hollow while they haven't. */
 @Composable
-fun FeeRing(m: app.avartan.data.MonthSummary, modifier: Modifier, backing: androidx.compose.ui.graphics.Color, onTap: ((Int) -> Unit)? = null, center: @Composable () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val s = LocalStatus.current
-    val rows = m.settled + m.open
-    BeadRing(
-        rows.map {
-            when {
-                it.due.state == DueState.Waived -> Bead(it.student.id, c.outline, 1f)
-                it.due.state == DueState.Paid -> Bead(it.student.id, c.primary, 1f)
-                it.due.state == DueState.Overdue -> Bead(it.student.id, s.late, if (it.due.partly) 0.5f else 0f)
-                else -> Bead(it.student.id, s.due, if (it.due.partly) 0.5f else 0f)
-            }
-        },
-        stringResource(R.string.n_of_m_paid, m.settled.size, m.rows.size), modifier, backing = backing, onTap = onTap,
-    ) { Column(horizontalAlignment = Alignment.CenterHorizontally) { center() } }
-}
+fun FeeRing(m: MonthSummary, modifier: Modifier, block: Block, center: @Composable () -> Unit) = BeadRing(
+    (m.settled + m.open).map { Bead(it.student.id, block.on, if (it.due.state == DueState.Paid || it.due.state == DueState.Waived) 1f else if (it.due.partly) 0.5f else 0f) },
+    stringResource(R.string.n_of_m_paid, m.settled.size, m.rows.size), modifier, thread = block.on.copy(alpha = 0.35f), backing = block.bg,
+) { center() }
 
 @Composable
 private fun CancelDialog(slot: Slot, onClose: () -> Unit) {

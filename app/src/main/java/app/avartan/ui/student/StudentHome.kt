@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,7 +42,6 @@ import app.avartan.data.Institute
 import app.avartan.data.Ledger
 import app.avartan.data.PayStatus
 import app.avartan.data.Role
-import app.avartan.data.Shelf
 import app.avartan.data.Slot
 import app.avartan.data.Student
 import app.avartan.net.Online
@@ -61,14 +59,13 @@ import app.avartan.ui.mediumDate
 import app.avartan.ui.money
 import app.avartan.ui.monthList
 import app.avartan.ui.monthYear
+import app.avartan.ui.parts.BlockButton
 import app.avartan.ui.parts.Chips
 import app.avartan.ui.parts.DeleteButton
 import app.avartan.ui.parts.EmptyNote
 import app.avartan.ui.parts.GroupRow
 import app.avartan.ui.parts.Heading
-import app.avartan.ui.parts.MainButton
 import app.avartan.ui.parts.Pill
-import app.avartan.ui.parts.SoftButton
 import app.avartan.ui.parts.SymTile
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.parts.TabPage
@@ -77,25 +74,24 @@ import app.avartan.ui.parts.TabSpec
 import app.avartan.ui.settings.lastTalk
 import app.avartan.ui.settings.online
 import app.avartan.ui.teacher.AttendanceSummary
-import app.avartan.ui.teacher.FeeSummary
 import app.avartan.ui.teacher.MonthGrid
 import app.avartan.ui.teacher.NoticeCard
 import app.avartan.ui.teacher.SampleNote
+import app.avartan.ui.teacher.SettingsButton
 import app.avartan.ui.teacher.Strip
+import app.avartan.ui.teacher.StudyButton
 import app.avartan.ui.teacher.UpdateNote
 import app.avartan.ui.teacher.nowTicking
-import app.avartan.ui.teacher.shelf
 import app.avartan.ui.teacher.whenText
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
-import app.avartan.ui.theme.hero
-import app.avartan.ui.theme.onHero
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
+import app.avartan.ui.theme.blocks
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 /** Whoever this phone belongs to. */
 @Composable
@@ -114,14 +110,14 @@ fun StudentHome(nav: Nav, jump: MutableStateFlow<String?>) {
     val today = repo.today()
     val a = remember(data, s.id, today) { Ledger.account(data, s, today) }
     val unread = data.noticesFor(s).count { s.id !in it.readBy }
+    val b = blocks
     var tab by rememberSaveable { mutableStateOf("home") }
     TabShell(
         listOf(
-            TabSpec("home", stringResource(R.string.tab_home), Sym.Home),
-            TabSpec("classes", stringResource(R.string.tab_classes), Sym.CalendarMonth),
-            TabSpec("fees", stringResource(R.string.tab_fees), Sym.Payments, a.open.size),
-            TabSpec("notices", stringResource(R.string.tab_notices), Sym.Campaign, unread),
-            TabSpec("study", stringResource(R.string.tab_study), Sym.MenuBook),
+            TabSpec("home", stringResource(R.string.tab_home), Sym.Home, b.people),
+            TabSpec("classes", stringResource(R.string.tab_classes), Sym.CalendarMonth, b.classes),
+            TabSpec("fees", stringResource(R.string.tab_fees), Sym.Payments, b.fees, a.open.size),
+            TabSpec("notices", stringResource(R.string.tab_notices), Sym.Campaign, b.news, unread),
         ),
         tab, { tab = it }, jump,
     ) { t, pad ->
@@ -129,7 +125,6 @@ fun StudentHome(nav: Nav, jump: MutableStateFlow<String?>) {
             "classes" -> ClassesTab(nav, pad, data, s)
             "fees" -> MyFeesTab(nav, pad, data, s, a)
             "notices" -> MyNoticesTab(nav, pad, data, s)
-            "study" -> MyStudyTab(nav, pad, data, s)
             else -> HomeTab(nav, pad, data, s, a) { tab = it }
         }
     }
@@ -143,15 +138,13 @@ private fun HomeTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a
     val i = data.institute ?: return
     val next = remember(data, now) { Classes.next(data, now, s.batchId) }
     val fresh = data.noticesFor(s).filter { it.pinned || s.id !in it.readBy }.take(2)
-    TabPage(pad, stringResource(R.string.hello_x, s.first), i.name, { nav.go(Route.Settings) }) {
+    TabPage(pad, blocks.people, stringResource(R.string.hello_x, s.first), i.name, { SettingsButton(nav, blocks.people) }) {
         item(key = "update") { UpdateNote(nav) }
         if (i.sample) item(key = "sample") { SampleNote(nav) }
-        if (repo.prefs.value.book == Book.Joined) {
-            if (data.students.size > 1) item(key = "who") {
-                Chips(data.students.sortedBy { it.name }.map { it.id to it.first }, { it == s.id }, repo::lookAt)
-                Spacer(Modifier.height(14.dp))
-            }
-            item(key = "sync") { SyncNote(nav, data, s, today) }
+        val joined = repo.prefs.value.book == Book.Joined
+        if (joined && data.students.size > 1) item(key = "who") {
+            Chips(data.students.sortedBy { it.name }.map { it.id to it.first }, { it == s.id }, repo::lookAt)
+            Spacer(Modifier.height(14.dp))
         }
         item(key = "fee") { Box(Modifier.spot("fee")) { FeeCard(nav, a, i) } }
         if (next != null) item(key = "next") { Spacer(Modifier.height(12.dp)); Box(Modifier.spot("next")) { NextClassCard(nav, next, now) } }
@@ -164,6 +157,7 @@ private fun HomeTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student, a
             AttendanceSummary(s, remember(data, s.id) { Classes.attendance(data, s) })
         }
         item(key = "where") { ClassInfo(i) }
+        if (joined) item(key = "sync") { Spacer(Modifier.height(24.dp)); SyncNote(nav, data, s, today) }
     }
 }
 
@@ -186,12 +180,11 @@ private fun SyncNote(nav: Nav, data: ClassData, s: Student, today: LocalDate) {
 
 @Composable
 private fun FeeCard(nav: Nav, a: Account, i: Institute) {
-    val c = MaterialTheme.colorScheme
-    val st = LocalStatus.current
+    val b = blocks.fees
     val teacher = i.teacher.substringBefore(' ')
     val waiting = a.claimed > 0 && a.claimed >= a.outstanding
     when {
-        waiting -> Surface(shape = MaterialTheme.shapes.extraLarge, color = c.tertiaryContainer, contentColor = c.onTertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+        waiting -> Surface(shape = MaterialTheme.shapes.extraLarge, color = blocks.news.bg, contentColor = blocks.news.on, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Symbol(Sym.HourglassTop, size = 28.dp, fill = 1f)
                 Spacer(Modifier.width(16.dp))
@@ -201,7 +194,7 @@ private fun FeeCard(nav: Nav, a: Account, i: Institute) {
                 }
             }
         }
-        a.outstanding > 0 -> Surface(shape = MaterialTheme.shapes.extraLarge, color = c.hero, contentColor = c.onHero, modifier = Modifier.fillMaxWidth()) {
+        a.outstanding > 0 -> Surface(shape = MaterialTheme.shapes.extraLarge, color = b.bg, contentColor = b.on, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(24.dp)) {
                 Text(stringResource(R.string.fees_for, monthList(a.open.map { it.month })), style = MaterialTheme.typography.titleMedium)
                 Text(money(a.outstanding), style = MaterialTheme.typography.displayMedium)
@@ -212,15 +205,13 @@ private fun FeeCard(nav: Nav, a: Account, i: Institute) {
                 )
                 Spacer(Modifier.height(18.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Button({ nav.go(Route.Pay()) }, modifier = Modifier.height(54.dp), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = c.tertiaryContainer, contentColor = c.onTertiaryContainer)) {
-                        Symbol(Sym.CurrencyRupee, size = 22.dp, fill = 1f); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.pay_now))
-                    }
+                    BlockButton(b, stringResource(R.string.pay_now), { nav.go(Route.Pay()) }, sym = Sym.CurrencyRupee)
                     // An online payment marks itself: a second button would only make people wonder.
-                    if (online()?.state?.collectAsState()?.value?.gateway != "live") TextButton({ nav.go(Route.Pay(claim = true)) }, Modifier.height(54.dp), colors = ButtonDefaults.textButtonColors(contentColor = c.onHero)) { Text(stringResource(R.string.already_paid)) }
+                    if (online()?.state?.collectAsState()?.value?.gateway != "live") TextButton({ nav.go(Route.Pay(claim = true)) }, Modifier.heightIn(min = 54.dp), colors = ButtonDefaults.textButtonColors(contentColor = b.on)) { Text(stringResource(R.string.already_paid)) }
                 }
             }
         }
-        else -> Surface(shape = MaterialTheme.shapes.extraLarge, color = st.paidBg, contentColor = st.paid, modifier = Modifier.fillMaxWidth()) {
+        else -> Surface(shape = MaterialTheme.shapes.extraLarge, color = b.bg, contentColor = b.on, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Symbol(Sym.CheckCircle, size = 28.dp, fill = 1f)
                 Spacer(Modifier.width(16.dp))
@@ -232,17 +223,17 @@ private fun FeeCard(nav: Nav, a: Account, i: Institute) {
 
 @Composable
 private fun NextClassCard(nav: Nav, slot: Slot, now: LocalDateTime) {
-    val c = MaterialTheme.colorScheme
+    val b = blocks.classes
     val today = slot.date == now.toLocalDate()
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = c.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = b.bg, contentColor = b.on, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(22.dp)) {
-            Text(whenText(slot, now), style = MaterialTheme.typography.titleSmall, color = c.primary)
+            Text(whenText(slot, now), style = MaterialTheme.typography.titleMedium)
             Text(slot.batch.name, style = MaterialTheme.typography.headlineSmall)
             val place = slot.batch.place.takeIf { it.isNotBlank() }?.let { ", $it" }.orEmpty()
-            Text(stringResource(R.string.class_line, clockTime(slot.batch.start), clockTime(slot.batch.end)) + place, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
+            Text(stringResource(R.string.class_line, clockTime(slot.batch.start), clockTime(slot.batch.end)) + place, style = MaterialTheme.typography.bodyLarge)
             if (today) {
                 Spacer(Modifier.height(16.dp))
-                SoftButton(stringResource(R.string.show_pass), { nav.go(Route.MyPass) }, Modifier.heightIn(min = 52.dp), Sym.QrCode2)
+                BlockButton(b, stringResource(R.string.show_pass), { nav.go(Route.MyPass) }, sym = Sym.QrCode2)
             }
         }
     }
@@ -273,9 +264,11 @@ private fun ClassesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student
     val st = LocalStatus.current
     val coming = remember(data, today) { (0L..13L).flatMap { d -> Classes.on(data, today.plusDays(d)).filter { it.batch.id == s.batchId } } }
     val exams = data.examsFor(s)
-    TabPage(pad, stringResource(R.string.tab_classes), data.batchOf(s)?.name, { nav.go(Route.Settings) }) {
-        item(key = "pass") { MainButton(stringResource(R.string.show_pass), { nav.go(Route.MyPass) }, Modifier.spot("pass"), sym = Sym.QrCode2) }
-        item(key = "coming") { Heading(stringResource(R.string.next_two_weeks)) }
+    val b = blocks.classes
+    TabPage(pad, b, stringResource(R.string.tab_classes), data.batchOf(s)?.name, top = {
+        BlockButton(b, stringResource(R.string.show_pass), { nav.go(Route.MyPass) }, Modifier.padding(top = 16.dp).spot("pass"), Sym.QrCode2)
+    }) {
+        item(key = "coming") { Heading(stringResource(R.string.next_two_weeks), first = true) }
         if (coming.isEmpty()) item(key = "none") { EmptyNote(Sym.CalendarMonth, stringResource(R.string.no_classes), stringResource(R.string.no_classes_body)) }
         coming.forEachIndexed { i, slot ->
             item(key = "c-${slot.date}") {
@@ -326,20 +319,29 @@ private fun MyFeesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student,
     val repo = LocalRepo.current
     val pays = data.payments.filter { it.studentId == s.id && it.status == PayStatus.Confirmed }.sortedByDescending { it.receipt ?: 0 }
     val waiting = data.payments.filter { it.studentId == s.id && it.status == PayStatus.Claimed }
-    TabPage(pad, stringResource(R.string.tab_fees), stringResource(R.string.fee_a_month, money(a.monthlyFee)), { nav.go(Route.Settings) }) {
-        item(key = "sum") {
-            FeeSummary(a)
-            Spacer(Modifier.height(12.dp))
-            MainButton(stringResource(if (a.outstanding > 0) R.string.pay_now else R.string.pay_ahead), { nav.go(Route.Pay()) }, sym = Sym.CurrencyRupee)
-        }
+    val b = blocks.fees
+    TabPage(pad, b, stringResource(R.string.tab_fees), stringResource(R.string.fee_a_month, money(a.monthlyFee)), top = {
+        Spacer(Modifier.height(16.dp))
+        Text(if (a.outstanding > 0) money(a.outstanding) else stringResource(R.string.all_paid), style = MaterialTheme.typography.displaySmall)
+        Text(
+            when {
+                a.outstanding > 0 -> stringResource(R.string.owed_for, monthList(a.open.map { it.month }))
+                a.paidThrough != null -> stringResource(R.string.paid_through, monthYear(a.paidThrough))
+                else -> stringResource(R.string.nothing_due)
+            },
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Spacer(Modifier.height(16.dp))
+        BlockButton(b, stringResource(if (a.outstanding > 0) R.string.pay_now else R.string.pay_ahead), { nav.go(Route.Pay()) }, sym = Sym.CurrencyRupee)
+    }) {
         if (waiting.isNotEmpty()) {
-            item(key = "wait") { Heading(stringResource(R.string.waiting_for_ok)) }
+            item(key = "wait") { Heading(stringResource(R.string.waiting_for_ok), first = true) }
             waiting.forEachIndexed { i, p ->
                 item(key = p.id) { GroupRow(i, waiting.size, money(p.amount), sub = "${mediumDate(p.date)}, ${stringResource(p.mode.label)}", leading = { SymTile(Sym.HourglassTop) }, trailing = { DeleteButton(money(p.amount)) { repo.deletePayment(p.id) } }) }
             }
         }
         item(key = "year") {
-            Heading(stringResource(R.string.month_by_month))
+            Heading(stringResource(R.string.month_by_month), first = waiting.isEmpty())
             Box(Modifier.spot("months")) { MonthGrid(a.months.takeLast(12), null) }
         }
         item(key = "receipts") { Heading(stringResource(R.string.receipts)) }
@@ -355,7 +357,7 @@ private fun MyFeesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student,
     }
 }
 
-// ---- Notices and study
+// ---- Notices
 
 @Composable
 private fun MyNoticesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student) {
@@ -364,21 +366,8 @@ private fun MyNoticesTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Stude
     // Keep what was new highlighted while the page is open, even though opening it marks it read.
     val fresh = remember { list.filter { s.id !in it.readBy }.map { it.id }.toSet() }
     LaunchedEffect(list.size) { repo.markRead(s.id, list.map { it.id }) }
-    TabPage(pad, stringResource(R.string.tab_notices), onSettings = { nav.go(Route.Settings) }) {
+    TabPage(pad, blocks.news, stringResource(R.string.tab_notices), action = { StudyButton(nav) }) {
         if (list.isEmpty()) item { EmptyNote(Sym.Campaign, stringResource(R.string.no_notices), stringResource(R.string.no_notices_student)) }
         list.forEach { n -> item(key = n.id) { NoticeCard(n, repo.today(), unread = n.id in fresh) } }
-    }
-}
-
-@Composable
-private fun MyStudyTab(nav: Nav, pad: PaddingValues, data: ClassData, s: Student) {
-    var shelf by rememberSaveable { mutableStateOf(Shelf.Lessons) }
-    val today = LocalRepo.current.today()
-    TabPage(pad, stringResource(R.string.tab_study), onSettings = { nav.go(Route.Settings) }) {
-        item(key = "shelves") {
-            Chips(Shelf.entries.map { it to stringResource(it.label) }, { it == shelf }, { shelf = it }, Modifier.spot("shelves"))
-            Spacer(Modifier.height(16.dp))
-        }
-        shelf(data, data.materialsFor(s), shelf, today, false) { }
     }
 }

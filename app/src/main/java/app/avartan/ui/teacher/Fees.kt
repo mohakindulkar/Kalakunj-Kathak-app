@@ -1,20 +1,20 @@
 package app.avartan.ui.teacher
 
-import app.avartan.ui.guide.spot
-import app.avartan.ui.parts.FactRow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -57,6 +58,7 @@ import app.avartan.ui.Nav
 import app.avartan.ui.Route
 import app.avartan.ui.Send
 import app.avartan.ui.classData
+import app.avartan.ui.guide.spot
 import app.avartan.ui.label
 import app.avartan.ui.mediumDate
 import app.avartan.ui.money
@@ -65,12 +67,14 @@ import app.avartan.ui.monthYear
 import app.avartan.ui.parts.Avatar
 import app.avartan.ui.parts.Chips
 import app.avartan.ui.parts.EmptyNote
+import app.avartan.ui.parts.FactRow
 import app.avartan.ui.parts.Field
 import app.avartan.ui.parts.FormLabel
 import app.avartan.ui.parts.GroupRow
 import app.avartan.ui.parts.Heading
 import app.avartan.ui.parts.LocalStill
 import app.avartan.ui.parts.MainButton
+import app.avartan.ui.parts.MoreDetails
 import app.avartan.ui.parts.Page
 import app.avartan.ui.parts.Segments
 import app.avartan.ui.parts.ShapeBadge
@@ -81,6 +85,7 @@ import app.avartan.ui.parts.TabPage
 import app.avartan.ui.student.plans
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
+import app.avartan.ui.theme.blocks
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -95,37 +100,26 @@ fun FeesTab(nav: Nav, pad: PaddingValues) {
     val m = remember(data, month, today) { Ledger.month(data, month, today) }
     val earliest = remember(data) { data.active.minOfOrNull { it.feesFrom } ?: now }
     var reminding by remember { mutableStateOf<List<MonthRow>?>(null) }
-    val c = MaterialTheme.colorScheme
+    val b = blocks.fees
     val rows = if (paidSide) m.settled else m.open
 
-    TabPage(pad, stringResource(R.string.tab_fees), onSettings = { nav.go(Route.Settings) }, extraBottom = true) {
+    TabPage(pad, b, stringResource(R.string.tab_fees), extraBottom = true, top = {
+        // An outlined pill, so the arrows and the month they turn read as one thing.
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 14.dp).clip(CircleShape).background(b.on.copy(alpha = 0.1f)), verticalAlignment = Alignment.CenterVertically) {
+            IconButton({ monthText = month.minusMonths(1).toString() }, enabled = month > earliest) { Symbol(Sym.ChevronLeft, label = stringResource(R.string.month_before)) }
+            AnimatedContent(month, Modifier.weight(1f), label = "month") { Text(monthYear(it), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
+            IconButton({ monthText = month.plusMonths(1).toString() }, enabled = month < now.plusMonths(1)) { Symbol(Sym.ChevronRight, label = stringResource(R.string.month_after)) }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) { FeesSoFar(m, b, stringResource(R.string.collected)) }
+    }) {
         if (data.claims.isNotEmpty()) {
-            item(key = "claims") { Heading(stringResource(R.string.to_confirm), Modifier.padding(top = 0.dp)) }
+            item(key = "claims") { Heading(stringResource(R.string.to_confirm), first = true) }
             data.claims.forEach { p -> item(key = "claim-${p.id}") { ClaimCard(p) } }
             item(key = "claims-gap") { Spacer(Modifier.height(20.dp)) }
         }
-        item(key = "month") {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                IconButton({ monthText = month.minusMonths(1).toString() }, enabled = month > earliest) { Symbol(Sym.ChevronLeft, label = stringResource(R.string.month_before)) }
-                AnimatedContent(month, label = "month") { Text(monthYear(it), style = MaterialTheme.typography.titleLarge) }
-                IconButton({ monthText = month.plusMonths(1).toString() }, enabled = month < now.plusMonths(1)) { Symbol(Sym.ChevronRight, label = stringResource(R.string.month_after)) }
-            }
-            Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-                val order = m.settled + m.open
-                FeeRing(m, Modifier.spot("ring").size(272.dp), backing = c.surface, onTap = { i -> order.getOrNull(i)?.let { nav.go(Route.StudentPage(it.student.id)) } }) {
-                    Text(money(m.collected), style = MaterialTheme.typography.headlineLarge)
-                    Text(stringResource(R.string.of_amount, money(m.expected)), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
-                    if (m.toCome > 0) Text(stringResource(R.string.to_come, money(m.toCome)), style = MaterialTheme.typography.titleSmall, color = LocalStatus.current.late)
-                }
-            }
-            Text(stringResource(R.string.ring_hint), Modifier.fillMaxWidth().padding(bottom = 18.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-            Segments(listOf(false to stringResource(R.string.unpaid_n, m.open.size), true to stringResource(R.string.paid_n, m.settled.size)), paidSide, { paidSide = it }, Modifier.spot("unpaid"))
+        item(key = "sides") {
+            Segments(listOf(false to stringResource(R.string.unpaid_n, m.open.size), true to stringResource(R.string.paid_n, m.settled.size)), paidSide, { paidSide = it }, Modifier.spot("unpaid"), b)
             Spacer(Modifier.height(14.dp))
-            val chase = m.rows.filter { it.account.outstanding > 0 }
-            if (!paidSide && month == now && chase.size > 1) {
-                SoftButton(pluralStringResource(R.plurals.remind_all, chase.size, chase.size), { reminding = chase }, Modifier.fillMaxWidth(), Sym.Chat)
-                Spacer(Modifier.height(14.dp))
-            }
         }
         if (rows.isEmpty()) item(key = "none") {
             if (paidSide || m.rows.isEmpty()) EmptyNote(Sym.Payments, stringResource(R.string.nobody_paid), stringResource(R.string.nobody_paid_body))
@@ -134,14 +128,16 @@ fun FeesTab(nav: Nav, pad: PaddingValues) {
         rows.forEachIndexed { i, r ->
             item(key = r.student.id) { FeeRow(nav, r, i, rows.size, paidSide) }
         }
+        val chase = m.rows.filter { it.account.outstanding > 0 }
+        if (!paidSide && month == now && chase.isNotEmpty()) item(key = "chase") {
+            SoftButton(pluralStringResource(R.plurals.remind_all, chase.size, chase.size), { reminding = chase }, Modifier.fillMaxWidth().padding(top = 14.dp).heightIn(min = 54.dp), Sym.Chat)
+        }
     }
     reminding?.let { list -> RemindOneByOne(list) { reminding = null } }
 }
 
 @Composable
 private fun FeeRow(nav: Nav, r: MonthRow, i: Int, n: Int, paid: Boolean) {
-    val ctx = LocalContext.current
-    val text = feeMessage(r.student, r.account)
     GroupRow(
         i, n, r.student.name, leading = { Avatar(r.student, 46.dp) },
         sub = when {
@@ -152,11 +148,9 @@ private fun FeeRow(nav: Nav, r: MonthRow, i: Int, n: Int, paid: Boolean) {
             else -> stringResource(R.string.due_by, mediumDate(r.due.dueOn))
         },
         trailing = {
-            if (paid) StatePill(r.due.state)
-            else {
-                StatePill(r.due.state, money(if (r.account.outstanding > 0) r.account.outstanding else r.due.left))
-                if (text != null) IconButton({ Send.message(ctx, r.student.phone, text) }) { Symbol(Sym.Chat, label = stringResource(R.string.remind_x, r.student.first), tint = MaterialTheme.colorScheme.primary, fill = 1f) }
-            }
+            if (paid && r.due.state == DueState.Paid) Symbol(Sym.CheckCircle, tint = LocalStatus.current.paid, fill = 1f, label = stringResource(R.string.state_paid))
+            else if (paid) StatePill(r.due.state)
+            else StatePill(r.due.state, money(if (r.account.outstanding > 0) r.account.outstanding else r.due.left))
         },
         onClick = { nav.go(Route.StudentPage(r.student.id)) },
     )
@@ -167,9 +161,9 @@ private fun FeeRow(nav: Nav, r: MonthRow, i: Int, n: Int, paid: Boolean) {
 private fun ClaimCard(p: Payment) {
     val repo = LocalRepo.current
     val s = classData().student(p.studentId) ?: return
-    val c = MaterialTheme.colorScheme
+    val b = blocks.news
     val haptic = LocalHapticFeedback.current
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = c.tertiaryContainer, contentColor = c.onTertiaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = b.bg, contentColor = b.on, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -181,10 +175,10 @@ private fun ClaimCard(p: Payment) {
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ repo.confirm(p.id); haptic.performHapticFeedback(HapticFeedbackType.Confirm) }, modifier = Modifier.weight(1f).height(50.dp), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = c.onTertiaryContainer, contentColor = c.tertiaryContainer)) {
+                Button({ repo.confirm(p.id); haptic.performHapticFeedback(HapticFeedbackType.Confirm) }, modifier = Modifier.weight(1f).height(50.dp), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = b.act, contentColor = b.onAct)) {
                     Symbol(Sym.Check, size = 20.dp); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.got_it))
                 }
-                TextButton({ repo.reject(p.id) }, Modifier.height(50.dp), colors = ButtonDefaults.textButtonColors(contentColor = c.onTertiaryContainer)) { Text(stringResource(R.string.not_received)) }
+                TextButton({ repo.reject(p.id) }, Modifier.height(50.dp), colors = ButtonDefaults.textButtonColors(contentColor = b.on)) { Text(stringResource(R.string.not_received)) }
             }
         }
     }
@@ -228,7 +222,7 @@ fun RecordPaymentPage(nav: Nav, studentId: String?) {
             rows.forEachIndexed { i, (st, a) ->
                 item(key = st.id) {
                     GroupRow(i, rows.size, st.name, sub = data.batchOf(st)?.name, leading = { Avatar(st, 46.dp) },
-                        trailing = { if (a.outstanding > 0) StatePill(a.state, money(a.outstanding)) else StatePill(DueState.Paid) }, onClick = { picked = st.id })
+                        trailing = { Owing(a) }, onClick = { picked = st.id })
                 }
             }
         }
@@ -241,6 +235,7 @@ fun RecordPaymentPage(nav: Nav, studentId: String?) {
     var mode by rememberSaveable { mutableStateOf(PayMode.Upi) }
     var ref by rememberSaveable { mutableStateOf("") }
     var date by rememberSaveable { mutableStateOf(today.toString()) }
+    var more by rememberSaveable { mutableStateOf(false) }
     val (quote, months) = a.quote(count)
     val amount = if (other) amountText.toIntOrNull() ?: 0 else quote
 
@@ -260,7 +255,7 @@ fun RecordPaymentPage(nav: Nav, studentId: String?) {
             }, Modifier.spot("amount"))
             Spacer(Modifier.height(14.dp))
             if (other) Field(amountText, { amountText = it.filter(Char::isDigit).take(7) }, stringResource(R.string.amount), prefix = "₹", type = KeyboardType.Number, hint = stringResource(R.string.other_amount_hint))
-            else Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxWidth()) {
+            else Surface(shape = MaterialTheme.shapes.extraLarge, color = blocks.fees.bg, contentColor = blocks.fees.on, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(22.dp)) {
                     AnimatedContent(quote, label = "quote") { Text(money(it), style = MaterialTheme.typography.displaySmall) }
                     Text(stringResource(R.string.covers, monthList(months)), style = MaterialTheme.typography.bodyLarge)
@@ -269,8 +264,10 @@ fun RecordPaymentPage(nav: Nav, studentId: String?) {
             FormLabel(stringResource(R.string.how_paid))
             Segments(listOf(PayMode.Upi, PayMode.Cash, PayMode.Bank).map { it to stringResource(it.label) }, mode, { mode = it })
             Spacer(Modifier.height(16.dp))
+            MoreDetails(more, { more = true }) {
             if (mode != PayMode.Cash) Field(ref, { ref = it }, stringResource(R.string.reference_optional), hint = stringResource(R.string.reference_hint), caps = KeyboardCapitalization.Characters)
             DateField(stringResource(R.string.paid_on), LocalDate.parse(date), latest = today) { date = it.toString() }
+            }
         }
     }
 }

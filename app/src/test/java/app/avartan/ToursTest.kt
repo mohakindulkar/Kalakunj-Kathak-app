@@ -115,6 +115,8 @@ class ToursTest {
         compose.onNodeWithContentDescription("Settings").performClick(); settle()
         compose.onNodeWithText("Start here").assertDoesNotExist()
 
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("More"))
+        compose.onNodeWithText("More").performClick(); settle()
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Show me around"))
         compose.onNodeWithText("Show me around").performClick(); settle()
         compose.onNodeWithText("A quick look around").assertIsDisplayed()

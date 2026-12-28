@@ -18,14 +18,10 @@ object Tours {
     val teacher = Tour("teacher", listOf(
         Step(null, R.string.g_hi, R.string.g_hi_body, "home", next = R.string.g_show),
         Step("next", R.string.g_next, R.string.g_next_body, "home"),
-        Step("fees", R.string.g_fees, R.string.g_fees_body, "home", or = "tab-fees"),
         Step("first", R.string.g_students, R.string.g_students_body, "students"),
-        Step("fab", R.string.add_student, R.string.g_add_body, "students"),
         Step("ring", R.string.g_ring, R.string.g_ring_body, "fees"),
-        Step("unpaid", R.string.g_unpaid, R.string.g_unpaid_body, "fees"),
         Step("fab", R.string.record_payment, R.string.g_record_body, "fees"),
         Step("fab", R.string.g_notice, R.string.g_notice_body, "notices"),
-        Step("shelves", R.string.g_study, R.string.g_study_body, "study"),
         Step("settings", R.string.settings, R.string.g_settings_body, "home"),
     ))
 
@@ -34,12 +30,8 @@ object Tours {
         Step("fee", R.string.g_fee_mine, R.string.g_fee_mine_body, "home", or = "tab-fees"),
         Step("next", R.string.g_next, R.string.g_next_mine_body, "home", or = "tab-classes"),
         Step("pass", R.string.g_pass, R.string.g_pass_body, "classes"),
-        Step("coming", R.string.g_coming, R.string.g_coming_body, "classes"),
-        Step("months", R.string.month_by_month, R.string.g_months_body, "fees"),
-        Step("receipts", R.string.g_receipts, R.string.g_receipts_body, "fees"),
         // Opening the tab would mark every notice as read, so only point at it.
-        Step("tab-notices", R.string.tab_notices, R.string.g_notices_body, "fees"),
-        Step("shelves", R.string.g_shelf, R.string.g_shelf_body, "study"),
+        Step("tab-notices", R.string.tab_notices, R.string.g_notices_body, "home"),
         Step("settings", R.string.settings, R.string.g_settings_mine_body, "home"),
     ))
 
@@ -50,7 +42,7 @@ object Tours {
     ))
     private val studentPage = Tour("student-page", listOf(
         Step("actions", R.string.g_connect, R.string.g_connect_body),
-        Step("months", R.string.g_month_tap, R.string.g_month_tap_body),
+        Step("months", R.string.month_by_month, R.string.g_month_tap_body),
     ))
     private val record = Tour("record", listOf(Step("amount", R.string.g_amount, R.string.g_amount_body)))
     private val receipt = Tour("receipt", listOf(Step("bottom", R.string.receipt_share, R.string.g_receipt_body)))
@@ -72,7 +64,6 @@ object Tours {
         Step("language", R.string.g_language, R.string.g_language_body),
     ))
     private val studentSettings = Tour("settings-student", listOf(
-        Step("time", R.string.g_time, R.string.g_time_body),
         Step("language", R.string.g_language, R.string.g_language_body),
     ))
 

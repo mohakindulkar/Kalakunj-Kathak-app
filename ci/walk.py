@@ -43,7 +43,8 @@ def teacher():
         sh("cmd statusbar expand-notifications"); time.sleep(1.5); shot("live-update"); sh("cmd statusbar collapse"); time.sleep(1)
     if "8 of 9 here" not in notes(): problems.append("no live notification for the class")
     back()
-    for tab in ("Students", "Fees", "Notices", "Study"): tap(tab); shot(tab.lower())
+    for tab in ("Students", "Fees", "Notices"): tap(tab); shot(tab.lower())
+    tap("Study"); shot("study"); back()
     tap("Students"); tap("Gauri Bhosale", scroll=6); tips("student-page"); shot("student-page")
     tap("Record a payment"); tips("record"); tap("Save ₹", exact=False); time.sleep(1); tips("receipt"); expect("Share the receipt"); shot("receipt")
     tap("Share the receipt"); time.sleep(2); shot("share-sheet"); back()
@@ -51,7 +52,7 @@ def teacher():
     if not pdf.startswith(b"%PDF-"): problems.append(f"no receipt PDF: {pdf[:200]}")
     back(); back()
     tap("Settings"); tips("settings"); shot("settings")
-    tap("Check for updates"); time.sleep(4); shot("update-check")
+    tap("Check for updates", scroll=4); time.sleep(4); shot("update-check"); back(); tap("Settings")
     tap("See what students see"); time.sleep(1.5); skip_tips(); expect("Namaste, Aarohi")
 
 def student():

@@ -11,14 +11,11 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
@@ -86,20 +83,17 @@ private val lightStatus = Status(Color(0xFF14663B), Color(0xFFCDEED8), Color(0xF
 private val darkStatus = Status(Color(0xFF8AD8A6), Color(0xFF123F27), Color(0xFFFFC565), Color(0xFF4A3000), Color(0xFFFFB4A8), Color(0xFF5E130B))
 
 val LocalStatus = staticCompositionLocalOf { lightStatus }
+internal val LocalBlocks = staticCompositionLocalOf { LightBlocks }
 
 @Composable
-fun AvartanTheme(role: Role?, mode: ThemeMode = ThemeMode.System, dynamic: Boolean = false, content: @Composable () -> Unit) {
+fun AvartanTheme(role: Role?, mode: ThemeMode = ThemeMode.System, content: @Composable () -> Unit) {
     val dark = when (mode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
     }
-    val scheme = when {
-        dynamic && Build.VERSION.SDK_INT >= 31 -> LocalContext.current.let { if (dark) dynamicDarkColorScheme(it) else dynamicLightColorScheme(it) }
-        role == Role.Student -> if (dark) RaniDark else RaniLight
-        else -> if (dark) PeacockDark else PeacockLight
-    }
-    CompositionLocalProvider(LocalStatus provides if (dark) darkStatus else lightStatus) {
+    val scheme = if (role == Role.Student) (if (dark) StudentDark else StudentLight) else if (dark) TeacherDark else TeacherLight
+    CompositionLocalProvider(LocalStatus provides if (dark) darkStatus else lightStatus, LocalBlocks provides if (dark) DarkBlocks else LightBlocks) {
         MaterialExpressiveTheme(
             colorScheme = scheme.gliding(),
             motionScheme = MotionScheme.expressive(),

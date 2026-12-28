@@ -1,6 +1,5 @@
 package app.avartan.ui.teacher
 
-import app.avartan.ui.guide.spot
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -10,7 +9,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,8 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -42,6 +41,7 @@ import app.avartan.data.ClassData
 import app.avartan.data.Exam
 import app.avartan.data.Material
 import app.avartan.data.MediaType
+import app.avartan.data.Role
 import app.avartan.data.Shelf
 import app.avartan.ui.Gone
 import app.avartan.ui.LocalRepo
@@ -49,11 +49,13 @@ import app.avartan.ui.Nav
 import app.avartan.ui.Route
 import app.avartan.ui.Send
 import app.avartan.ui.classData
+import app.avartan.ui.guide.spot
 import app.avartan.ui.label
 import app.avartan.ui.mediumDate
-import app.avartan.ui.parts.DeleteButton
 import app.avartan.ui.parts.Avatar
 import app.avartan.ui.parts.Chips
+import app.avartan.ui.parts.CornerButton
+import app.avartan.ui.parts.DeleteButton
 import app.avartan.ui.parts.EmptyNote
 import app.avartan.ui.parts.Field
 import app.avartan.ui.parts.FormLabel
@@ -62,18 +64,18 @@ import app.avartan.ui.parts.Heading
 import app.avartan.ui.parts.LocalSnack
 import app.avartan.ui.parts.MainButton
 import app.avartan.ui.parts.Page
-import app.avartan.ui.parts.Segments
 import app.avartan.ui.parts.SoftButton
 import app.avartan.ui.parts.SymTile
 import app.avartan.ui.parts.Symbol
-import app.avartan.ui.parts.TabPage
+import app.avartan.ui.student.me
 import app.avartan.ui.theme.Sym
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import app.avartan.ui.theme.blocks
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 val MediaType.sym: Sym get() = when (this) {
     MediaType.Photo -> Sym.Image
@@ -115,51 +117,61 @@ object Shelves {
     fun forget(ctx: Context, m: Material) { if (!m.isLink) File(folder(ctx), File(m.source).name).delete() }
 }
 
-/** Shelves of things to watch and read, shared by both portals. */
-fun androidx.compose.foundation.lazy.LazyListScope.shelf(data: ClassData, list: List<Material>, shelf: Shelf, today: LocalDate, teacher: Boolean, onDelete: (Material) -> Unit) {
-    val here = list.filter { it.shelf == shelf }.sortedByDescending { it.addedOn }
-    if (here.isEmpty()) item(key = "empty-$shelf") {
-        EmptyNote(if (shelf == Shelf.Gallery) Sym.PhotoLibrary else Sym.MenuBook, stringResource(R.string.shelf_empty), stringResource(if (teacher) R.string.shelf_empty_teacher else R.string.shelf_empty_student))
-    }
-    here.forEachIndexed { i, m ->
-        item(key = m.id) {
-            val ctx = LocalContext.current
-            val snack = LocalSnack.current
-            val scope = rememberCoroutineScope()
-            val lost = stringResource(R.string.cant_open)
-            val to = if (teacher) m.batchIds.mapNotNull { data.batch(it)?.name }.joinToString(", ").ifEmpty { stringResource(R.string.everyone) } else null
-            GroupRow(
-                i, here.size, m.title, Modifier.animateItem(), sub = listOfNotNull(m.note.takeIf { it.isNotBlank() }, to).joinToString("\n"),
-                leading = { SymTile(m.type.sym, bg = MaterialTheme.colorScheme.primaryContainer, fg = MaterialTheme.colorScheme.onPrimaryContainer) },
-                trailing = { if (teacher) DeleteButton(m.title) { onDelete(m) } else Symbol(Sym.OpenInNew, size = 20.dp) },
-                onClick = { if (!Shelves.open(ctx, m)) scope.launch { snack.showSnackbar(lost) } },
-            )
+@Composable
+fun StudyButton(nav: Nav) = CornerButton(Sym.MenuBook, stringResource(R.string.tab_study), blocks.news, Modifier.spot("study")) { nav.go(Route.Study) }
+
+/** Everything to watch and read, and the exams, on one page. A shelf shows up once something is on it. */
+@Composable
+fun StudyPage(nav: Nav) {
+    val data = classData()
+    val repo = LocalRepo.current
+    val ctx = LocalContext.current
+    val teacher = repo.prefs.collectAsState().value.role == Role.Teacher
+    val me = me()
+    val list = if (teacher) data.materials else me?.let(data::materialsFor).orEmpty()
+    Page(stringResource(R.string.tab_study), nav::back, block = blocks.news, bottom = if (!teacher) null else ({
+        MainButton(stringResource(R.string.share_something), { nav.go(Route.NewMaterial) }, sym = Sym.Add)
+    })) {
+        if (list.isEmpty()) item(key = "empty") {
+            EmptyNote(Sym.MenuBook, stringResource(R.string.shelf_empty), stringResource(if (teacher) R.string.shelf_empty_teacher else R.string.shelf_empty_student))
+        }
+        Shelf.entries.forEach { shelf ->
+            val here = list.filter { it.shelf == shelf }.sortedByDescending { it.addedOn }
+            if (here.isNotEmpty()) item(key = "shelf-$shelf") { Heading(stringResource(shelf.label), first = true) }
+            here.forEachIndexed { i, m ->
+                item(key = m.id) {
+                    MaterialRow(data, m, i, here.size, teacher) { Shelves.forget(ctx, m); repo.deleteMaterial(m.id) }
+                    if (i == here.lastIndex) Spacer(Modifier.height(8.dp))
+                }
+            }
+        }
+        if (teacher) {
+            item(key = "exams-head") { Heading(stringResource(R.string.exams), action = stringResource(R.string.add_exam), onAction = { nav.go(Route.EditExam()) }) }
+            val exams = data.exams.sortedByDescending { it.date }
+            if (exams.isEmpty()) item(key = "no-exams") { Text(stringResource(R.string.no_exams), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            exams.forEachIndexed { i, e ->
+                item(key = e.id) {
+                    GroupRow(i, exams.size, e.title, sub = mediumDate(e.date), leading = { SymTile(Sym.Trophy) },
+                        trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.ExamPage(e.id)) })
+                }
+            }
         }
     }
 }
 
 @Composable
-fun StudyTab(nav: Nav, pad: PaddingValues) {
-    val data = classData()
-    val repo = LocalRepo.current
+private fun MaterialRow(data: ClassData, m: Material, i: Int, n: Int, teacher: Boolean, onDelete: () -> Unit) {
     val ctx = LocalContext.current
-    var shelf by rememberSaveable { mutableStateOf(Shelf.Lessons) }
-    TabPage(pad, stringResource(R.string.tab_study), onSettings = { nav.go(Route.Settings) }, extraBottom = true) {
-        item(key = "shelves") {
-            Chips(Shelf.entries.map { it to stringResource(it.label) }, { it == shelf }, { shelf = it }, Modifier.spot("shelves"))
-            Spacer(Modifier.height(16.dp))
-        }
-        shelf(data, data.materials, shelf, repo.today(), true) { Shelves.forget(ctx, it); repo.deleteMaterial(it.id) }
-        item(key = "exams-head") { Heading(stringResource(R.string.exams), action = stringResource(R.string.add_exam), onAction = { nav.go(Route.EditExam()) }) }
-        val exams = data.exams.sortedByDescending { it.date }
-        if (exams.isEmpty()) item(key = "no-exams") { Text(stringResource(R.string.no_exams), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        exams.forEachIndexed { i, e ->
-            item(key = e.id) {
-                GroupRow(i, exams.size, e.title, sub = mediumDate(e.date), leading = { SymTile(Sym.Trophy) },
-                    trailing = { Symbol(Sym.ChevronRight) }, onClick = { nav.go(Route.ExamPage(e.id)) })
-            }
-        }
-    }
+    val snack = LocalSnack.current
+    val scope = rememberCoroutineScope()
+    val lost = stringResource(R.string.cant_open)
+    val to = if (teacher) m.batchIds.mapNotNull { data.batch(it)?.name }.joinToString(", ").ifEmpty { stringResource(R.string.everyone) } else null
+    GroupRow(
+        i, n, m.title, sub = listOfNotNull(m.note.takeIf { it.isNotBlank() }, to).joinToString("\n"),
+        leading = { SymTile(m.type.sym, bg = blocks.news.bg, fg = blocks.news.on) },
+        trailing = { if (teacher) DeleteButton(m.title, onDelete) else Symbol(Sym.OpenInNew, size = 20.dp) },
+        onClick = { if (!Shelves.open(ctx, m)) scope.launch { snack.showSnackbar(lost) } },
+    )
 }
 
 @Composable

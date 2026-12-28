@@ -1,11 +1,8 @@
 package app.avartan.ui.parts
 
-import androidx.compose.ui.semantics.contentDescription
-import app.avartan.ui.guide.GuideList
-import app.avartan.ui.guide.spot
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -72,9 +69,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -83,7 +82,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.avartan.R
 import app.avartan.data.DueState
+import app.avartan.ui.guide.GuideList
+import app.avartan.ui.guide.spot
 import app.avartan.ui.label
+import app.avartan.ui.theme.Block
 import app.avartan.ui.theme.LocalStatus
 import app.avartan.ui.theme.Sym
 
@@ -102,8 +104,11 @@ fun Page(
     actions: @Composable RowScope.() -> Unit = {},
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
     list: LazyListState = rememberLazyListState(),
+    /** The colour of the job this page belongs to. */
+    block: Block? = null,
     content: LazyListScope.() -> Unit,
 ) {
+    TopBar.Behind(block)
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     GuideList(list)
     Scaffold(
@@ -116,8 +121,11 @@ fun Page(
                 actions = actions,
                 scrollBehavior = scroll,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = block?.bg ?: MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = block?.bg ?: MaterialTheme.colorScheme.surfaceContainer,
+                    navigationIconContentColor = block?.on ?: MaterialTheme.colorScheme.onSurface,
+                    titleContentColor = block?.on ?: MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = block?.on ?: MaterialTheme.colorScheme.onSurface,
                 ),
             )
         },
@@ -137,7 +145,7 @@ fun Page(
             LazyColumn(
                 state = list,
                 modifier = Modifier.widthIn(max = MaxWidth).fillMaxSize().padding(bottom = if (bottom != null) under else 0.dp),
-                contentPadding = PaddingValues(start = Gutter, end = Gutter, top = pad.calculateTopPadding() + 4.dp, bottom = (if (bottom != null) 0.dp else under) + 24.dp),
+                contentPadding = PaddingValues(start = Gutter, end = Gutter, top = pad.calculateTopPadding() + if (block != null) 20.dp else 4.dp, bottom = (if (bottom != null) 0.dp else under) + 24.dp),
                 content = content,
             )
         }
@@ -148,8 +156,8 @@ fun Page(
 fun BackButton(onBack: () -> Unit) = IconButton(onClick = onBack) { Symbol(Sym.ArrowBack, label = stringResource(R.string.back)) }
 
 @Composable
-fun Heading(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
-    Row(modifier.fillMaxWidth().padding(top = 28.dp, bottom = 8.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+fun Heading(text: String, modifier: Modifier = Modifier, action: String? = null, first: Boolean = false, onAction: () -> Unit = {}) {
+    Row(modifier.fillMaxWidth().padding(top = if (first) 0.dp else 28.dp, bottom = 8.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         if (action != null) TextButton(onClick = onAction) { Text(action) }
     }
@@ -278,6 +286,37 @@ fun Pill(text: String, fg: Color, bg: Color, sym: Sym? = null) {
     }
 }
 
+/** The button on a block of colour. */
+@Composable
+fun BlockButton(block: Block, text: String, onClick: () -> Unit, modifier: Modifier = Modifier, sym: Sym? = null) =
+    Button(onClick, modifier = modifier.heightIn(min = 54.dp), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = block.act, contentColor = block.onAct)) {
+        if (sym != null) { Symbol(sym, size = 22.dp, fill = 1f); Spacer(Modifier.width(8.dp)) }
+        Text(text, textAlign = TextAlign.Center)
+    }
+
+/** The boxes most people never need, folded away until someone asks for them. */
+@Composable
+fun MoreDetails(open: Boolean, onOpen: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    if (!open) TextButton(onOpen, Modifier.heightIn(min = 52.dp)) {
+        Symbol(Sym.KeyboardArrowDown); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.more_details))
+    }
+    AnimatedVisibility(open) { Column(Modifier.padding(top = 4.dp), content = content) }
+}
+
+/** A row that opens to show what belongs to it, right where it is. */
+@Composable
+fun Fold(index: Int, count: Int, sym: Sym, title: String, sub: String?, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val turn by animateFloatAsState(if (open) 180f else 0f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "arrow")
+    val state = stringResource(if (open) R.string.shown else R.string.folded)
+    Column {
+        GroupRow(
+            index, count, title, modifier.semantics(mergeDescendants = true) { stateDescription = state }, sub = sub, leading = { SymTile(sym) },
+            trailing = { Symbol(Sym.KeyboardArrowDown, Modifier.graphicsLayer { rotationZ = turn }) }, onClick = onToggle,
+        )
+        AnimatedVisibility(open) { Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 18.dp), content = content) }
+    }
+}
+
 /** Nothing here yet: what will be, and how to make it so. */
 @Composable
 fun EmptyNote(sym: Sym, title: String, body: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
@@ -313,9 +352,9 @@ fun Field(
 
 /** Two to four choices side by side; the picked one rounds off. */
 @Composable
-fun <T> Segments(options: List<Pair<T, String>>, picked: T, onPick: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> Segments(options: List<Pair<T, String>>, picked: T, onPick: (T) -> Unit, modifier: Modifier = Modifier, block: Block? = null) {
     val c = MaterialTheme.colorScheme
-    val colors = ToggleButtonColors(c.surfaceContainerHigh, c.onSurface, c.surfaceContainer, c.onSurfaceVariant, c.primary, c.onPrimary)
+    val colors = ToggleButtonColors(c.surfaceContainerHigh, c.onSurface, c.surfaceContainer, c.onSurfaceVariant, block?.act ?: c.primary, block?.onAct ?: c.onPrimary)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
         options.forEachIndexed { i, (value, text) ->
             ToggleButton(
@@ -376,9 +415,9 @@ fun Modifier.springy(source: MutableInteractionSource): Modifier {
 }
 
 @Composable
-fun SpringCard(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainer, shape: Shape = MaterialTheme.shapes.extraLarge, border: BorderStroke? = null, content: @Composable () -> Unit) {
+fun SpringCard(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainer, shape: Shape = MaterialTheme.shapes.extraLarge, on: Color = MaterialTheme.colorScheme.onSurface, content: @Composable () -> Unit) {
     val source = remember { MutableInteractionSource() }
-    Surface(onClick = onClick, modifier = modifier.springy(source), shape = shape, color = color, border = border, interactionSource = source, content = content)
+    Surface(onClick = onClick, modifier = modifier.springy(source), shape = shape, color = color, contentColor = on, interactionSource = source, content = content)
 }
 
 @Composable

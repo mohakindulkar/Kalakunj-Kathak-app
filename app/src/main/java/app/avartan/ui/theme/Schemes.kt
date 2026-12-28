@@ -1,170 +1,85 @@
 package app.avartan.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 
-// Generated in HCT colour space from two seeds. Peacock is the teacher's portal, Rani the
-// student's, so it's always clear which side of the app you're on. Text pairs are at least 4.5:1.
+/**
+ * One job, one colour, on both sides of the app: blue is classes, green is fees, sky is people and
+ * yellow is news. "Tap the green one" is then all the help anyone needs. Red is kept for late and
+ * for mistakes. [bg] is the block, [on] what is written on it, [act] and [onAct] its button.
+ */
+@Immutable
+data class Block(val bg: Color, val on: Color, val act: Color, val onAct: Color)
 
-internal val PeacockLight = lightColorScheme(
-    primary = Color(0xFF006054),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFACECDE),
-    onPrimaryContainer = Color(0xFF00251F),
-    inversePrimary = Color(0xFF56DBC5),
-    secondary = Color(0xFF31606E),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFBDEDFD),
-    onSecondaryContainer = Color(0xFF002831),
-    tertiary = Color(0xFF7C5000),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFFB952),
-    onTertiaryContainer = Color(0xFF341F00),
-    background = Color(0xFFF3F9F6),
-    onBackground = Color(0xFF101E1B),
-    surface = Color(0xFFF3F9F6),
-    onSurface = Color(0xFF101E1B),
-    surfaceVariant = Color(0xFFD9E5E1),
-    onSurfaceVariant = Color(0xFF424E4B),
-    surfaceTint = Color(0xFF006054),
-    inverseSurface = Color(0xFF253330),
-    inverseOnSurface = Color(0xFFE4F4EF),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDEDA),
-    onErrorContainer = Color(0xFF580003),
-    outline = Color(0xFF697571),
-    outlineVariant = Color(0xFFC2CFCB),
-    scrim = Color(0xFF000000),
-    surfaceBright = Color(0xFFF3FFFB),
-    surfaceDim = Color(0xFFCDDED8),
-    surfaceContainer = Color(0xFFDEEFE9),
-    surfaceContainerHigh = Color(0xFFD8E9E4),
-    surfaceContainerHighest = Color(0xFFD3E3DE),
-    surfaceContainerLow = Color(0xFFE5F6F0),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
+@Immutable
+data class Blocks(val classes: Block, val fees: Block, val people: Block, val news: Block, val faces: List<Pair<Color, Color>>)
+
+private val Cobalt = Color(0xFF1746D1)
+private val Parrot = Color(0xFFB6E840)
+private val Sky = Color(0xFF9FDCFF)
+private val Lemon = Color(0xFFFFE14D)
+private val Leaf = Color(0xFF17330A)
+private val Navy = Color(0xFF06304A)
+private val Bark = Color(0xFF3B2F00)
+
+internal val LightBlocks = Blocks(
+    classes = Block(Cobalt, Color.White, Lemon, Bark),
+    fees = Block(Parrot, Leaf, Leaf, Color(0xFFDDF9A0)),
+    people = Block(Sky, Navy, Navy, Color(0xFFD3EFFF)),
+    news = Block(Lemon, Bark, Bark, Color(0xFFFFF0A8)),
+    faces = listOf(Parrot to Leaf, Sky to Navy, Lemon to Bark, Color(0xFFFFB9AD) to Color(0xFF5A1208), Color(0xFFC6D3FF) to Color(0xFF0A2270)),
 )
 
-internal val PeacockDark = darkColorScheme(
-    primary = Color(0xFF56DBC5),
-    onPrimary = Color(0xFF003730),
-    primaryContainer = Color(0xFF005046),
-    onPrimaryContainer = Color(0xFF7CFEE7),
-    inversePrimary = Color(0xFF006B5E),
-    secondary = Color(0xFF9FCEDE),
-    onSecondary = Color(0xFF003642),
-    secondaryContainer = Color(0xFF154855),
-    onSecondaryContainer = Color(0xFFBDEDFD),
-    tertiary = Color(0xFFFFC169),
-    onTertiary = Color(0xFF452B00),
-    tertiaryContainer = Color(0xFFFFAA02),
-    onTertiaryContainer = Color(0xFF341F00),
-    background = Color(0xFF121715),
-    onBackground = Color(0xFFDFE7E4),
-    surface = Color(0xFF121715),
-    onSurface = Color(0xFFDFE7E4),
-    surfaceVariant = Color(0xFF3E4946),
-    onSurfaceVariant = Color(0xFFBDC9C5),
-    surfaceTint = Color(0xFF56DBC5),
-    inverseSurface = Color(0xFFDFE7E4),
-    inverseOnSurface = Color(0xFF2A3230),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFE2DE),
-    outline = Color(0xFF879390),
-    outlineVariant = Color(0xFF3E4946),
-    scrim = Color(0xFF000000),
-    surfaceBright = Color(0xFF373F3D),
-    surfaceDim = Color(0xFF0F1715),
-    surfaceContainer = Color(0xFF1D2523),
-    surfaceContainerHigh = Color(0xFF262E2C),
-    surfaceContainerHighest = Color(0xFF313936),
-    surfaceContainerLow = Color(0xFF171F1D),
-    surfaceContainerLowest = Color(0xFF08100E),
+/** The same four, deep, so that nothing glares at night. */
+internal val DarkBlocks = Blocks(
+    classes = Block(Color(0xFF1B3A9E), Color(0xFFE2E8FF), Color(0xFFFFE670), Bark),
+    fees = Block(Color(0xFF35520B), Color(0xFFDAF895), Color(0xFFC6F05A), Leaf),
+    people = Block(Color(0xFF0B4A6B), Color(0xFFCDECFF), Color(0xFFA9E0FF), Navy),
+    news = Block(Color(0xFF574700), Color(0xFFFFEC8C), Color(0xFFFFE670), Bark),
+    faces = listOf(
+        Color(0xFF35520B) to Color(0xFFDAF895), Color(0xFF0B4A6B) to Color(0xFFCDECFF), Color(0xFF574700) to Color(0xFFFFEC8C),
+        Color(0xFF7A2A1D) to Color(0xFFFFDAD3), Color(0xFF2A3F8F) to Color(0xFFDCE4FF),
+    ),
 )
 
-internal val RaniLight = lightColorScheme(
-    primary = Color(0xFFA60060),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFD5E1),
-    onPrimaryContainer = Color(0xFF450025),
-    inversePrimary = Color(0xFFFFB0CC),
-    secondary = Color(0xFF744D68),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFFFDBF1),
-    onSecondaryContainer = Color(0xFF381830),
-    tertiary = Color(0xFF864B00),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFFB876),
-    onTertiaryContainer = Color(0xFF391D00),
-    background = Color(0xFFFFF6F7),
-    onBackground = Color(0xFF22191C),
-    surface = Color(0xFFFFF6F7),
-    onSurface = Color(0xFF22191C),
-    surfaceVariant = Color(0xFFF3DDE2),
-    onSurfaceVariant = Color(0xFF57474C),
-    surfaceTint = Color(0xFFA60060),
-    inverseSurface = Color(0xFF382E31),
-    inverseOnSurface = Color(0xFFFFECF0),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDEDA),
-    onErrorContainer = Color(0xFF580003),
-    outline = Color(0xFF7F6E72),
-    outlineVariant = Color(0xFFDCC7CC),
-    scrim = Color(0xFF000000),
-    surfaceBright = Color(0xFFFFFBFF),
-    surfaceDim = Color(0xFFE7D6DA),
-    surfaceContainer = Color(0xFFF9E7EB),
-    surfaceContainerHigh = Color(0xFFF3E1E5),
-    surfaceContainerHighest = Color(0xFFEDDBDF),
-    surfaceContainerLow = Color(0xFFFFEEF1),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
+val blocks: Blocks @Composable @ReadOnlyComposable get() = LocalBlocks.current
+
+// What is left for Material: buttons, switches and quiet cards on plain white. A teacher's are blue
+// and a student's green, like the two doors on the first screen.
+
+private fun light(primary: Color, container: Color, onContainer: Color, inverse: Color): ColorScheme = lightColorScheme(
+    primary = primary, onPrimary = Color.White, primaryContainer = container, onPrimaryContainer = onContainer, inversePrimary = inverse,
+    secondary = Color(0xFF1F5F86), onSecondary = Color.White, secondaryContainer = Color(0xFFD3EFFF), onSecondaryContainer = Navy,
+    tertiary = Color(0xFF6B5800), onTertiary = Color.White, tertiaryContainer = Lemon, onTertiaryContainer = Bark,
+    background = Color.White, onBackground = Color(0xFF141824), surface = Color.White, onSurface = Color(0xFF141824),
+    surfaceVariant = Color(0xFFE2E6F0), onSurfaceVariant = Color(0xFF4A5061), surfaceTint = primary,
+    inverseSurface = Color(0xFF2A2F3C), inverseOnSurface = Color(0xFFF1F3FA),
+    error = Color(0xFFB3190F), onError = Color.White, errorContainer = Color(0xFFFFDAD4), onErrorContainer = Color(0xFF560701),
+    outline = Color(0xFF717789), outlineVariant = Color(0xFFCDD2DF), scrim = Color.Black,
+    surfaceBright = Color.White, surfaceDim = Color(0xFFD9DDE8), surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF7F9FD),
+    surfaceContainer = Color(0xFFF1F4FA), surfaceContainerHigh = Color(0xFFE8ECF5), surfaceContainerHighest = Color(0xFFDFE4EF),
 )
 
-internal val RaniDark = darkColorScheme(
-    primary = Color(0xFFFFB0CC),
-    onPrimary = Color(0xFF640038),
-    primaryContainer = Color(0xFF8D0051),
-    onPrimaryContainer = Color(0xFFFFE0E9),
-    inversePrimary = Color(0xFFB4136A),
-    secondary = Color(0xFFE9B8D8),
-    onSecondary = Color(0xFF47253E),
-    secondaryContainer = Color(0xFF5A3750),
-    onSecondaryContainer = Color(0xFFFFDBF1),
-    tertiary = Color(0xFFFFBF86),
-    onTertiary = Color(0xFF4B2800),
-    tertiaryContainer = Color(0xFFFFA852),
-    onTertiaryContainer = Color(0xFF391D00),
-    background = Color(0xFF1A1416),
-    onBackground = Color(0xFFF0E2E4),
-    surface = Color(0xFF1A1416),
-    onSurface = Color(0xFFF0E2E4),
-    surfaceVariant = Color(0xFF524347),
-    onSurfaceVariant = Color(0xFFD7C1C7),
-    surfaceTint = Color(0xFFFFB0CC),
-    inverseSurface = Color(0xFFF0E2E4),
-    inverseOnSurface = Color(0xFF362E30),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFE2DE),
-    outline = Color(0xFF9F8C91),
-    outlineVariant = Color(0xFF524347),
-    scrim = Color(0xFF000000),
-    surfaceBright = Color(0xFF443B3E),
-    surfaceDim = Color(0xFF1A1416),
-    surfaceContainer = Color(0xFF292224),
-    surfaceContainerHigh = Color(0xFF322A2C),
-    surfaceContainerHighest = Color(0xFF3D3537),
-    surfaceContainerLow = Color(0xFF231C1E),
-    surfaceContainerLowest = Color(0xFF130D0E),
+private fun dark(primary: Color, onPrimary: Color, container: Color, onContainer: Color, inverse: Color): ColorScheme = darkColorScheme(
+    primary = primary, onPrimary = onPrimary, primaryContainer = container, onPrimaryContainer = onContainer, inversePrimary = inverse,
+    secondary = Color(0xFFA9E0FF), onSecondary = Navy, secondaryContainer = Color(0xFF0B4A6B), onSecondaryContainer = Color(0xFFCDECFF),
+    tertiary = Color(0xFFFFE670), onTertiary = Bark, tertiaryContainer = Color(0xFF574700), onTertiaryContainer = Color(0xFFFFEC8C),
+    background = Color(0xFF10131B), onBackground = Color(0xFFE6E9F2), surface = Color(0xFF10131B), onSurface = Color(0xFFE6E9F2),
+    surfaceVariant = Color(0xFF424858), onSurfaceVariant = Color(0xFFC1C7D7), surfaceTint = primary,
+    inverseSurface = Color(0xFFE6E9F2), inverseOnSurface = Color(0xFF2A2F3C),
+    error = Color(0xFFFFB4A8), onError = Color(0xFF690A03), errorContainer = Color(0xFF7D1A10), onErrorContainer = Color(0xFFFFE3DE),
+    outline = Color(0xFF8B91A3), outlineVariant = Color(0xFF424858), scrim = Color.Black,
+    surfaceBright = Color(0xFF363B49), surfaceDim = Color(0xFF0C0F16), surfaceContainerLowest = Color(0xFF0A0D13), surfaceContainerLow = Color(0xFF161A24),
+    surfaceContainer = Color(0xFF1C212C), surfaceContainerHigh = Color(0xFF262B38), surfaceContainerHighest = Color(0xFF313746),
 )
 
-/** The card that matters most on a screen. Deep in both themes, so it doesn't glare at night. */
-val ColorScheme.hero: Color get() = if (surface.luminance() < 0.5f) primaryContainer else primary
-val ColorScheme.onHero: Color get() = if (surface.luminance() < 0.5f) onPrimaryContainer else onPrimary
+internal val TeacherLight = light(Cobalt, Color(0xFFDCE4FF), Color(0xFF0A2270), Color(0xFFB4C5FF))
+internal val StudentLight = light(Color(0xFF176B2C), Color(0xFFD4F3D3), Color(0xFF052E0F), Color(0xFF93DA98))
+internal val TeacherDark = dark(Color(0xFFB4C5FF), Color(0xFF0A2270), Color(0xFF2A3F8F), Color(0xFFDCE4FF), Cobalt)
+internal val StudentDark = dark(Color(0xFF93DA98), Color(0xFF052E0F), Color(0xFF1B5128), Color(0xFFD4F3D3), Color(0xFF176B2C))

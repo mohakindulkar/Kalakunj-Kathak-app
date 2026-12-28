@@ -36,5 +36,5 @@ if after != want: problems.append(f"still on {after}, not {want}"); shot("stuck"
 time.sleep(2); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
 skip_tips()  # New in this version for someone who has just updated.
 expect("Kalakunj Kathak Kendra", exact=True); shot("after")
-tap("Settings"); skip_tips(); tap("Check for updates", scroll=1); time.sleep(4); expect(f"Avartan {want} is the latest"); shot("up-to-date")
+tap("Settings"); skip_tips(); tap("Check for updates", scroll=4); time.sleep(4); expect(f"Avartan {want} is the latest"); shot("up-to-date")
 finish(api)

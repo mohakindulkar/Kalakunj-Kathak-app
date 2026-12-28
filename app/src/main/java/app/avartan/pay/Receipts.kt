@@ -66,24 +66,24 @@ object Receipts {
             this.color = color
             fontVariationSettings = "'wght' $weight, 'wdth' 100"
         }
-        val peacock = 0xFF00574C.toInt()
-        val dark = 0xFF17211F.toInt()
-        val grey = 0xFF56635F.toInt()
+        val blue = 0xFF1746D1.toInt()
+        val dark = 0xFF141824.toInt()
+        val grey = 0xFF4A5061.toInt()
         val left = 36f
         val right = W - 36f
 
         c.drawColor(0xFFFFFFFF.toInt())
-        c.drawRect(0f, 0f, W.toFloat(), 132f, Paint().apply { color = peacock })
+        c.drawRect(0f, 0f, W.toFloat(), 132f, Paint().apply { color = blue })
         // Sixteen beads, one full cycle, filled as far as the year this payment belongs to has run.
         val bead = Paint(Paint.ANTI_ALIAS_FLAG)
         for (i in 0 until 16) {
             val a = Math.toRadians(i * 22.5 - 90)
-            bead.color = if (i < (months.lastOrNull()?.monthValue ?: 12) * 16 / 12) 0xFFFFB94F.toInt() else 0x55FFFFFF
+            bead.color = if (i < (months.lastOrNull()?.monthValue ?: 12) * 16 / 12) 0xFFFFE14D.toInt() else 0x55FFFFFF
             c.drawCircle(right - 34 + 30 * cos(a).toFloat(), 66 + 30 * sin(a).toFloat(), 3.6f, bead)
         }
         fit(c, institute.name, left, 58f, right - left - 90, ink(22f, 0xFFFFFFFF.toInt(), 700))
-        fit(c, institute.teacher, left, 80f, right - left - 90, ink(12f, 0xFFD8F2EC.toInt()))
-        if (institute.phone.isNotBlank()) c.drawText(institute.phone, left, 97f, ink(12f, 0xFFD8F2EC.toInt()))
+        fit(c, institute.teacher, left, 80f, right - left - 90, ink(12f, 0xFFDCE4FF.toInt()))
+        if (institute.phone.isNotBlank()) c.drawText(institute.phone, left, 97f, ink(12f, 0xFFDCE4FF.toInt()))
 
         c.drawText(context.getString(R.string.receipt_title), left, 172f, ink(13f, grey))
         c.drawText(money(payment.amount), left, 214f, ink(40f, dark, 750))
@@ -93,7 +93,7 @@ object Receipts {
             c.drawText(name, left, y, ink(12f, grey))
             fit(c, value, 156f, y, right - 156f, ink(13f, dark, 600))
             y += 12f
-            c.drawLine(left, y, right, y, Paint().apply { color = 0xFFDDE5E2.toInt(); strokeWidth = 0.8f })
+            c.drawLine(left, y, right, y, Paint().apply { color = 0xFFDFE4EF.toInt(); strokeWidth = 0.8f })
             y += 21f
         }
         row(context.getString(R.string.receipt_no), payment.receipt?.toString() ?: context.getString(R.string.receipt_soon))

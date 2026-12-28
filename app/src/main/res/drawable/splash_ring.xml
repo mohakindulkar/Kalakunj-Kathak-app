@@ -3,9 +3,9 @@
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
 <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:name="thread" android:strokeColor="#7FC9BC" android:strokeWidth="1.1" android:trimPathEnd="0" android:pathData="M54,32.5a21.5,21.5 0 0,1 0,43.0a21.5,21.5 0 0,1 0,-43.0" />
+    <path android:name="thread" android:strokeColor="#9FDCFF" android:strokeWidth="1.1" android:trimPathEnd="0" android:pathData="M54,32.5a21.5,21.5 0 0,1 0,43.0a21.5,21.5 0 0,1 0,-43.0" />
     <group android:name="b0" android:pivotX="54.00" android:pivotY="32.50" android:scaleX="0" android:scaleY="0">
-        <path android:fillColor="#FFB94F" android:pathData="M47.60,32.50a6.40,6.40 0 1,0 12.80,0a6.40,6.40 0 1,0 -12.80,0" />
+        <path android:fillColor="#FFE14D" android:pathData="M47.60,32.50a6.40,6.40 0 1,0 12.80,0a6.40,6.40 0 1,0 -12.80,0" />
     </group>
     <group android:name="b1" android:pivotX="66.64" android:pivotY="36.61" android:scaleX="0" android:scaleY="0">
         <path android:fillColor="#FFFFFF" android:pathData="M62.54,36.61a4.10,4.10 0 1,0 8.20,0a4.10,4.10 0 1,0 -8.20,0" />

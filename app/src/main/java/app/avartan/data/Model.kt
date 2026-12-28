@@ -195,7 +195,6 @@ data class Prefs(
     val studentId: String? = null,
     val book: Book = Book.Mine,
     val theme: ThemeMode = ThemeMode.System,
-    val dynamicColor: Boolean = false,
     /** "en", "mr", or empty to follow the phone. Android 13+ keeps this itself. */
     val language: String = "",
     val haptics: Boolean = true,

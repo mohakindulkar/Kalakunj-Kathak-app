@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
     @Serializable data class RecordPayment(val studentId: String? = null) : Route
     @Serializable data class Receipt(val paymentId: String) : Route
     @Serializable data class NewNotice(val kind: String = "General") : Route
+    @Serializable data object Study : Route
     @Serializable data object NewMaterial : Route
     @Serializable data class EditExam(val id: String? = null) : Route
     @Serializable data class ExamPage(val id: String) : Route
@@ -31,6 +32,8 @@ import kotlinx.serialization.Serializable
     @Serializable data object MyAttendance : Route
 
     @Serializable data object Settings : Route
+    @Serializable data object Reminders : Route
+    @Serializable data object More : Route
     @Serializable data object EditInstitute : Route
     @Serializable data object PaymentSetup : Route
     @Serializable data object Backup : Route

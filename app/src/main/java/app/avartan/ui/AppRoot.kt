@@ -1,19 +1,5 @@
 package app.avartan.ui
 
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.key
-import kotlinx.coroutines.delay
-import app.avartan.ui.parts.LocalStill
-import app.avartan.ui.guide.Tours
-import app.avartan.ui.guide.LocalGuide
-import app.avartan.ui.guide.GuideOverlay
-import app.avartan.ui.guide.GuideEnd
-import app.avartan.ui.guide.Guide
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,6 +16,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -39,10 +26,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -54,11 +46,19 @@ import app.avartan.data.ClassData
 import app.avartan.data.Repo
 import app.avartan.data.Role
 import app.avartan.notify.Shortcuts
+import app.avartan.ui.guide.Guide
+import app.avartan.ui.guide.GuideEnd
+import app.avartan.ui.guide.GuideOverlay
+import app.avartan.ui.guide.LocalGuide
+import app.avartan.ui.guide.Tours
 import app.avartan.ui.parts.LocalSnack
+import app.avartan.ui.parts.LocalStill
 import app.avartan.ui.settings.BackupPage
 import app.avartan.ui.settings.EditInstitutePage
 import app.avartan.ui.settings.Locked
+import app.avartan.ui.settings.MorePage
 import app.avartan.ui.settings.PaymentSetupPage
+import app.avartan.ui.settings.RemindersPage
 import app.avartan.ui.settings.SettingsPage
 import app.avartan.ui.student.MyAttendancePage
 import app.avartan.ui.student.MyPassPage
@@ -77,14 +77,17 @@ import app.avartan.ui.teacher.RecordPaymentPage
 import app.avartan.ui.teacher.RollPage
 import app.avartan.ui.teacher.ScanPage
 import app.avartan.ui.teacher.StudentPage
+import app.avartan.ui.teacher.StudyPage
 import app.avartan.ui.teacher.TeacherHome
 import app.avartan.ui.welcome.JoinPage
 import app.avartan.ui.welcome.SetUpClassPage
 import app.avartan.ui.welcome.StudentTour
 import app.avartan.ui.welcome.TeacherTour
 import app.avartan.ui.welcome.WelcomePage
-import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.LocalDate
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 val LocalRepo = staticCompositionLocalOf<Repo> { error("No Repo") }
 val LocalShared = compositionLocalOf<SharedTransitionScope?> { null }
@@ -187,6 +190,7 @@ private fun Portal(role: Role?, dest: MutableStateFlow<String?>) {
                     entry<Route.RecordPayment> { RecordPaymentPage(nav, it.studentId) }
                     entry<Route.Receipt> { ReceiptPage(nav, it.paymentId) }
                     entry<Route.NewNotice> { NewNoticePage(nav, it.kind) }
+                    entry<Route.Study> { StudyPage(nav) }
                     entry<Route.NewMaterial> { NewMaterialPage(nav) }
                     entry<Route.EditExam> { EditExamPage(nav, it.id) }
                     entry<Route.ExamPage> { ExamPage(nav, it.id) }
@@ -197,6 +201,8 @@ private fun Portal(role: Role?, dest: MutableStateFlow<String?>) {
                     entry<Route.MyAttendance> { MyAttendancePage(nav) }
 
                     entry<Route.Settings> { SettingsPage(nav) }
+                    entry<Route.Reminders> { RemindersPage(nav) }
+                    entry<Route.More> { MorePage(nav) }
                     entry<Route.EditInstitute> { EditInstitutePage(nav) }
                     entry<Route.PaymentSetup> { PaymentSetupPage(nav) }
                     entry<Route.Backup> { BackupPage(nav) }

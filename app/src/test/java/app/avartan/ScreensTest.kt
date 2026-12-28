@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import app.avartan.data.ClassData
@@ -35,7 +36,9 @@ import app.avartan.ui.Route
 import app.avartan.ui.parts.LocalStill
 import app.avartan.ui.settings.BackupPage
 import app.avartan.ui.settings.EditInstitutePage
+import app.avartan.ui.settings.MorePage
 import app.avartan.ui.settings.PaymentSetupPage
+import app.avartan.ui.settings.RemindersPage
 import app.avartan.ui.settings.SettingsPage
 import app.avartan.ui.student.MyAttendancePage
 import app.avartan.ui.student.MyPassPage
@@ -53,6 +56,7 @@ import app.avartan.ui.teacher.RecordPaymentPage
 import app.avartan.ui.teacher.RollPage
 import app.avartan.ui.teacher.ScanPage
 import app.avartan.ui.teacher.StudentPage
+import app.avartan.ui.teacher.StudyPage
 import app.avartan.ui.teacher.TeacherHome
 import app.avartan.ui.theme.AvartanTheme
 import app.avartan.ui.welcome.JoinPage
@@ -114,7 +118,13 @@ open class ScreensTest {
     @Test fun welcome() = shoot("welcome", Repo(MemoryStorage())) { WelcomePage(nav) }
     @Test fun teacherTour() = shoot("tour_teacher", Repo(MemoryStorage())) { TeacherTour(nav) }
     @Test fun studentTour() = shoot("tour_student", Repo(MemoryStorage())) { StudentTour(nav) }
-    @Test @Config(qualifiers = TALL) fun setUp() = shoot("set_up", Repo(MemoryStorage())) { SetUpClassPage(nav) }
+    @Test fun setUp() {
+        shoot("set_up", Repo(MemoryStorage())) { SetUpClassPage(nav) }
+        compose.onNodeWithText("Class name").performTextInput("Test Class")
+        compose.onNodeWithText("Teacher’s name").performTextInput("Meera Rao")
+        compose.onNodeWithText("Next").performClick()
+        snap("set_up_batch")
+    }
     @Test fun welcomeBack() = shoot("welcome_back", Repo(MemoryStorage(ClassData(Institute("Test Class", "Meera Rao"))))) { WelcomePage(nav) }
     @Test fun backupFind() = shoot("backup_find", Repo(MemoryStorage())) { BackupPage(nav) }
     /** A parent's phone with two children from the class on it. */
@@ -133,8 +143,14 @@ open class ScreensTest {
     @Test @Config(qualifiers = TALL) fun fees() = home("teacher_fees", "fees")
     @Test @Config(qualifiers = "mr-$PHONE") fun feesMarathi() = home("teacher_fees_mr", "fees")
     @Test fun notices() = home("teacher_notices", "notices")
-    @Test fun study() = home("teacher_study", "study")
-    @Test @Config(qualifiers = TALL) fun studentPage() = shoot("student_page") { StudentPage(nav, "s-8") }
+    @Test fun study() = shoot("teacher_study") { StudyPage(nav) }
+    @Test @Config(qualifiers = TALL) fun studentPage() {
+        shoot("student_page") { StudentPage(nav, "s-8") }
+        compose.onNodeWithText("Month by month").performClick()
+        snap("student_page_months")
+        compose.onNodeWithText("Attendance").performClick()
+        snap("student_page_attendance")
+    }
     @Test fun recordPayment() = shoot("record_payment") { RecordPaymentPage(nav, "s-8") }
     @Test fun receipt() = shoot("receipt") { ReceiptPage(nav, teacher.data.value.payments.first { it.receipt != null }.id) }
     @Test @Config(qualifiers = TALL) fun editStudent() = shoot("edit_student") { EditStudentPage(nav, "s-8", null) }
@@ -162,7 +178,7 @@ open class ScreensTest {
     @Test fun studentClasses() = home("student_classes", "classes", student)
     @Test @Config(qualifiers = TALL) fun studentFees() = home("student_fees", "fees", student)
     @Test fun studentNotices() = home("student_notices", "notices", student)
-    @Test fun studentStudy() = home("student_study", "study", student)
+    @Test fun studentStudy() = shoot("student_study", student) { StudyPage(nav) }
     @Test fun pass() = shoot("student_pass", student) { MyPassPage(nav) }
     @Test fun attendance() = shoot("student_attendance", student) { MyAttendancePage(nav) }
     @Test @Config(qualifiers = TALL) fun pay() = shoot("student_pay", student) { PayPage(nav, false) }
@@ -179,8 +195,10 @@ open class ScreensTest {
         org.junit.Assert.assertEquals(PayMode.Upi, student.data.value.claims.first { it.studentId == Sample.STUDENT }.mode)
     }
 
-    @Test @Config(qualifiers = TALL) fun settingsTeacher() = shoot("settings_teacher") { SettingsPage(nav) }
-    @Test @Config(qualifiers = TALL) fun settingsStudent() = shoot("settings_student", student) { SettingsPage(nav) }
+    @Test fun settingsTeacher() = shoot("settings_teacher") { SettingsPage(nav) }
+    @Test fun settingsReminders() = shoot("settings_reminders") { RemindersPage(nav) }
+    @Test fun settingsMore() = shoot("settings_more") { MorePage(nav) }
+    @Test fun settingsStudent() = shoot("settings_student", student) { SettingsPage(nav) }
     @Test @Config(qualifiers = TALL) fun institute() = shoot("class_details") { EditInstitutePage(nav) }
     @Test fun payments() = shoot("getting_paid") { PaymentSetupPage(nav) }
     @Test fun backup() = shoot("backup") { BackupPage(nav) }
@@ -190,7 +208,7 @@ open class ScreensTest {
     private val okAt = WEDNESDAY.minusMinutes(3).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
     private fun talk(gateway: String = "none", order: Waiting? = null) = OnlineState(okAt = okAt, topics = listOf("t"), gateway = gateway, order = order)
 
-    @Test fun onlinePhones() { val (r, o) = phone(Role.Teacher, talk()); shoot("online_settings", r, o) { SettingsPage(nav) } }
+    @Test fun onlinePhones() { val (r, o) = phone(Role.Teacher, talk()); shoot("online_settings", r, o) { RemindersPage(nav) } }
     @Test fun onlineInvite() { val (r, o) = phone(Role.Teacher, talk()); shoot("online_invite", r, o) { InvitePage(nav, "s-8") } }
     @Test @Config(qualifiers = TALL) fun razorpayNone() { val (r, o) = phone(Role.Teacher, talk()); shoot("razorpay_none", r, o) { PaymentSetupPage(nav) } }
     @Test @Config(qualifiers = TALL) fun razorpayTest() { val (r, o) = phone(Role.Teacher, talk("test")); shoot("razorpay_test", r, o) { PaymentSetupPage(nav) } }
@@ -222,6 +240,9 @@ open class ScreensTest {
 
     /** Large text and a small phone: nothing should be cut off. */
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.5f) fun small() = home("teacher_today_small", "home")
+    @Test @Config(qualifiers = "mr-w320dp-h640dp-xhdpi", fontScale = 1.5f) fun smallStudents() = home("teacher_students_small", "students")
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.5f) fun smallFees() = home("teacher_fees_small", "fees")
+    @Test @Config(qualifiers = "mr-w320dp-h640dp-xhdpi", fontScale = 1.5f) fun smallMyFees() = home("student_fees_small", "fees", student)
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.5f) fun smallStudent() = home("student_home_small", "home", student)
 }
 

@@ -28,6 +28,7 @@ import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import app.avartan.data.Student
 import app.avartan.ui.theme.Wide
+import app.avartan.ui.theme.blocks
 import kotlin.math.absoluteValue
 
 /** Any point between two Material shapes, usable as a clip. */
@@ -82,12 +83,8 @@ fun Initials(text: String, size: Dp, bg: Color, fg: Color, modifier: Modifier = 
 
 @Composable
 fun avatarColors(id: String): Pair<Color, Color> {
-    val c = MaterialTheme.colorScheme
-    return when (id.hashCode().absoluteValue / 8 % 3) {
-        0 -> c.primaryContainer to c.onPrimaryContainer
-        1 -> c.secondaryContainer to c.onSecondaryContainer
-        else -> c.tertiaryContainer to c.onTertiaryContainer
-    }
+    val faces = blocks.faces
+    return faces[id.hashCode().absoluteValue / 8 % faces.size]
 }
 
 @Composable

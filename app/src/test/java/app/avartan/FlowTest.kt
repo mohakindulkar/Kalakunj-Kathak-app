@@ -8,13 +8,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -73,7 +74,8 @@ class FlowTest {
 
     @Test @Config(qualifiers = "w360dp-h720dp-xhdpi") fun `the keyboard never covers the box being typed in`() {
         open(fresh())
-        tap("I teach"); tap("Skip"); tap("Set up my class")
+        tap("I teach"); tap("Set up my class")
+        type("Class name", "Nupur Academy"); type("Teacher’s name", "Meera Rao"); tap("Next")
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Monthly fee"))
         tap("Monthly fee")
         keyboard(300)
@@ -88,9 +90,12 @@ class FlowTest {
     @Test fun `a teacher sets up a class, adds a student and takes the first fee`() {
         val repo = fresh()
         open(repo)
-        tap("I teach"); tap("Skip"); tap("Set up my class")
+        tap("I teach"); tap("Set up my class")
         type("Class name", "Nupur Academy")
+        tap("Next")
+        compose.onNodeWithText("This is needed").assertIsDisplayed()
         type("Teacher’s name", "Meera Rao")
+        tap("Next")
         type("Batch name", "Evening")
         type("Monthly fee", "1200")
         type("Number of students (optional)", "8")
@@ -170,6 +175,8 @@ class FlowTest {
         val register = repo.data.value
         open(repo)
         compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("More"))
+        tap("More")
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Switch portal"))
         tap("Switch portal")
         compose.onAllNodesWithText("Switch portal").let { it[it.fetchSemanticsNodes().lastIndex].performClick() }
@@ -187,6 +194,27 @@ class FlowTest {
         assertEquals(register, repo.data.value)
     }
 
+    @Test fun `ten batches still fit on one line`() {
+        val repo = sampleRepo(Role.Teacher)
+        val one = repo.data.value.batches.first()
+        repeat(8) { repo.saveBatch(one.copy(id = "", name = "Batch ${it + 1}")) }
+        open(repo)
+        tap("Students"); tap("All batches"); tap("Batch 8")
+        compose.onNodeWithText("No students in this batch").assertIsDisplayed()
+        tap("Batch 8"); tap(one.name)
+        compose.onNodeWithText(repo.data.value.inBatch(one.id).first().name).assertIsDisplayed()
+        compose.onAllNodesWithText(repo.data.value.active.first { it.batchId != one.id }.name).assertCountEquals(0)
+    }
+
+    @Test fun `the pages behind the corners open`() {
+        open(sampleRepo(Role.Teacher))
+        tap("Notices"); tap("Study")
+        compose.onNodeWithText("Add something").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+        tap("Students"); tap("Batches")
+        compose.onNodeWithText("Add a batch").assertIsDisplayed()
+    }
+
     @Test fun `a joined student pastes the teacher's update and their claim is settled`() {
         val teacher = sampleRepo(Role.Teacher)
         val phone = fresh()
@@ -197,6 +225,7 @@ class FlowTest {
         val clips = compose.activity.getSystemService(ClipboardManager::class.java)
 
         open(phone)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Last update", substring = true))
         compose.onNodeWithText("Last update", substring = true).performClick()
         clips.setPrimaryClip(ClipData.newPlainText("", "Good morning"))
         tap("Paste the copied message")
@@ -207,6 +236,7 @@ class FlowTest {
         tap("Done")
         compose.waitForIdle()
         assertTrue(phone.data.value.claims.isEmpty())
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Paid till", substring = true))
         compose.onNodeWithText("Paid till", substring = true).assertIsDisplayed()
     }
 }

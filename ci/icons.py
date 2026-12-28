@@ -3,7 +3,7 @@
 import math, pathlib
 res = pathlib.Path(__file__).resolve().parent.parent / "app/src/main/res"
 C, R, N = 54, 21.5, 10
-SAM, BEAD, THREAD = "#FFB94F", "#FFFFFF", "#7FC9BC"
+SAM, BEAD, THREAD = "#FFE14D", "#FFFFFF", "#9FDCFF"
 
 def circle(x, y, r): return f"M{x-r:.2f},{y:.2f}a{r:.2f},{r:.2f} 0 1,0 {2*r:.2f},0a{r:.2f},{r:.2f} 0 1,0 {-2*r:.2f},0"
 def spots(n=N, r=R, c=C): return [(c + r*math.sin(2*math.pi*i/n), c - r*math.cos(2*math.pi*i/n)) for i in range(n)]

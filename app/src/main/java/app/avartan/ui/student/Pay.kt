@@ -89,8 +89,7 @@ import app.avartan.ui.parts.SymTile
 import app.avartan.ui.parts.Symbol
 import app.avartan.ui.settings.online
 import app.avartan.ui.theme.Sym
-import app.avartan.ui.theme.hero
-import app.avartan.ui.theme.onHero
+import app.avartan.ui.theme.blocks
 import kotlinx.coroutines.launch
 
 /**
@@ -161,7 +160,7 @@ fun PayPage(nav: Nav, claim: Boolean) {
 
     Page(stringResource(R.string.pay_fees), nav::back) {
         item(key = "amount") {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.hero, contentColor = MaterialTheme.colorScheme.onHero, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = blocks.fees.bg, contentColor = blocks.fees.on, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(24.dp)) {
                     AnimatedContent(amount, label = "amount") { Text(money(it), style = MaterialTheme.typography.displayMedium) }
                     Text(stringResource(R.string.covers, monthList(months)), style = MaterialTheme.typography.bodyLarge)

@@ -145,7 +145,8 @@ def student():
     wait("the notice on the family's phone", lambda: "Costume trial on Sunday" in notes())
     shade("notice"); sh("cmd statusbar collapse")
 
-    start(); expect("Up to date"); shot("student-home")
+    start(); shot("student-home"); tap("Up to date", exact=False, scroll=8)
+    for _ in range(4): sh("input swipe 500 700 500 2000 200")
     tap("Pay now", scroll=2); time.sleep(1); shot("pay-online")
     # Chrome's own welcome pages are not what is being tested.
     sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
@@ -173,7 +174,7 @@ def real():
         w, h = phone.SIZE  # Only known once the emulator is ready.
         for _ in range(3): sh(f"input swipe {w//2} {int(h*.44)} {w//2} {int(h*.2)} 300"); time.sleep(0.5)
         expect("Razorpay did not accept these"); shot("razorpay-says-no")
-        sh(f"am force-stop {PKG}"); start(); tap("Settings"); tap("Keep them up to date", scroll=5); shot("stop"); tap("Stop")
+        sh(f"am force-stop {PKG}"); start(); tap("Settings"); tap("Reminders", scroll=3); tap("Keep them up to date", scroll=5); shot("stop"); tap("Stop")
         wait("the class is taken off the server", lambda: "not-connected" in partner("look", who)); shot("stopped")
     finally:
         # Whatever went wrong above, no made-up class stays on the real server. 401: it was gone already.
