@@ -66,7 +66,9 @@ def tips(name):
         if button == "Done": return
     problems.append(f"the {name} tips never end")
 def skip_tips():
-    if first("Skip"): tap("Skip"); time.sleep(0.5)
+    # A page with a single tip has nothing to skip, only Done.
+    button = first("Skip", "Done")
+    if button: tap(button); time.sleep(0.5)
 def back(): sh("input keyevent BACK"); time.sleep(0.8)
 def notes(): return sh("dumpsys notification --noredact")
 
