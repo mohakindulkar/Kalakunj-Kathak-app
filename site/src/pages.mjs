@@ -53,7 +53,10 @@ export function pages(c) {
   const aim = c.aim.replace(/[^\s]+–[^\s]+/g, (pair) => `<span class="whole">${pair}</span>`);
   const dated = `<p class="dated">Last updated ${c.updated}</p>`;
   const reach = `Call ${phone} or write to ${email}.`;
-  const call = c.phone ? `<a class="btn" href="tel:+91${c.phone}">Call ${c.short}</a><a class="btn second" href="sms:+91${c.phone}">Send a message</a>` : gap('Phone number to come');
+  // Opens a WhatsApp chat with her, with the first words already written.
+  const chat = (words, kind) => (c.phone ? `<a class="btn ${kind}" href="https://wa.me/91${c.phone}?text=${encodeURIComponent(words)}">Message on WhatsApp</a>` : '');
+  const call = c.phone ? `<a class="btn" href="tel:+91${c.phone}">Call ${c.short}</a>` : gap('Phone number to come');
+  const asking = `Hello, I have a question about ${c.subject} classes.`;
   const where = c.places.map((p) => `<li><h3>${p.name}</h3><p>${p.where}</p><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(p.map.replaceAll('&amp;', '&'))}">Find ${p.name} on Google Maps</a></li>`).join('');
 
   return {
@@ -75,7 +78,7 @@ ${STAGE.replace('%ALT%', PHOTOS.dancers.alt)}
 <section class="places" id="places"><h2>Where we dance</h2><ul>${where}</ul></section>
 <section class="album"><h2>${c.short} and her students</h2>${rows.map((r) => `<div class="photos">${r.map((id) => (id === 'film' ? film : `<figure class="${id}">${pic(id)}</figure>`)).join('')}</div>`).join('')}<p class="after">Do you dance with ${c.short}, or does your child? <a href="/reviews">Read reviews and write yours</a></p></section>
 <section class="row parents"><h2>For parents</h2><div><p>Each family gets the class app, with the timetable, attendance, notices and what is due.</p><p>Pay there by UPI, card or netbanking, for a month or up to a year. The receipt comes to the app.</p><p class="acts"><a class="btn dark" href="/app">Get the class app</a></p></div></section>
-<section class="ask"><svg viewBox="-480 -480 960 960" aria-hidden="true">${SUN}</svg><div><h2>Come and dance</h2>${c.phone ? `<p>Call ${c.short}</p><p class="number">${phone}</p>` : `<p>${phone}</p>`}<p>or write to<br>${email}</p></div></section>`,
+<section class="ask"><svg viewBox="-480 -480 960 960" aria-hidden="true">${SUN}</svg><div><h2>Come and dance</h2>${c.phone ? `<p>Call ${c.short}</p><p class="number">${phone}</p><p class="chat">${chat(asking, 'second')}</p>` : `<p>${phone}</p>`}<p>or write to<br>${email}</p></div></section>`,
     },
     about: {
       title: c.teacher, about: `${c.teacher}, who teaches ${c.subject} at ${c.name}.`,
@@ -87,7 +90,7 @@ ${STAGE.replace('%ALT%', PHOTOS.dancers.alt)}
     fees: {
       title: 'Fees', about: `How to ask about fees at ${c.name}, and how to pay.`,
       aside: jharokha('teacher', `${c.teacher}, hands in a ${c.subject} gesture`, '<rect y="-20" width="720" height="1180" fill="#ffa04a"/><image href="/photos/teacher.webp" x="-60" y="216" width="763" height="945"/>'),
-      body: `<p class="lead">Each batch has its own monthly fee. Call or send a message, and ${c.short} will tell you.</p><p class="acts">${call}</p>
+      body: `<p class="lead">Each batch has its own monthly fee. Call or message on WhatsApp, and ${c.short} will tell you.</p><p class="acts">${call}${chat(`Hello, I would like to know the fee for ${c.subject} classes.`, 'second')}</p>
 <p>It helps to say how old the student is and how much Kathak they have learned, so that she can suggest a batch.</p>
 <h2>Paying for longer</h2><p>You can pay for one month, three months, six months or a year. Paying for longer costs the same for each month. If the fee goes up later, months you have already paid for stay paid. All fees are in Indian rupees.</p>
 <h2>How to pay</h2><p>Open <a href="/app">the class app</a>, choose monthly, quarterly, 6 months or yearly, and pay by UPI, card, netbanking or wallet. Payments are handled by Razorpay. The payment is marked by itself and your receipt appears in the app.</p>
@@ -129,7 +132,7 @@ ${STAGE.replace('%ALT%', PHOTOS.dancers.alt)}
       body: `<p class="lead">We keep what is needed to teach a class and record its fees. We do not sell it or use it for advertising.</p>
 <h2>What we keep</h2><ul><li>The student’s name, and a parent’s name and phone number</li><li>The batch, the joining date and attendance</li><li>Fees paid, with receipts</li><li>Exam marks and remarks, and any notes the teacher makes</li></ul>
 <h2>Where it is</h2><p>It is kept on the teacher’s phone and on the phones of the families it belongs to. When the app sends updates between them, the details are locked so that only those phones can open them.</p>
-<h2>Who else is involved</h2><ul><li>Razorpay handles online payments. It receives the student’s name, the phone number in the app and the amount. We receive the amount, the time and a reference number, never your card or bank details.</li><li>Cloudflare hosts this website and passes on the app’s updates. It cannot read the locked details.</li><li>Google delivers the app’s notifications.</li></ul>
+<h2>Who else is involved</h2><ul><li>Razorpay handles online payments. It receives the student’s name, the phone number in the app and the amount. We receive the amount, the time and a reference number, never your card or bank details.</li><li>Cloudflare hosts this website and passes on the app’s updates. It cannot read the locked details.</li><li>Google delivers the app’s notifications.</li><li>If you message us on WhatsApp, that chat is handled by WhatsApp.</li></ul>
 <h2>Children</h2><p>Many students are under 18. We record a child’s details only when a parent or guardian enrols them.</p>
 <h2>Your choices</h2><p>You can ask to see, correct or delete what we hold about you or your child. Records of payments may be kept for as long as tax law requires.</p>
 <h2>Reviews</h2><p>If you write a review here, we keep your name, whether you are a student or a parent, your words and the date. ${c.teacher} reads it first and decides whether to show it. Once shown, anyone can read it. To have it taken off, tell us. Cloudflare stores the reviews for us.</p>
@@ -143,7 +146,7 @@ ${STAGE.replace('%ALT%', PHOTOS.dancers.alt)}
     contact: {
       title: 'Contact us', about: `How to reach ${c.name}.`,
       aside: jharokha('three', PHOTOS.three.alt, '<rect y="-20" width="720" height="60" fill="#3a3230"/><image href="/photos/three.webp" y="-20" width="720" height="1180" preserveAspectRatio="xMidYMax slice"/>'),
-      body: `<p class="lead">For joining, fees, refunds or anything else, ask for ${c.teacher}.</p><table class="facts big"><tbody><tr><th scope="row">Phone</th><td>${phone}</td></tr><tr><th scope="row">Email</th><td>${email}</td></tr>${c.address ? `<tr><th scope="row">Address</th><td>${c.address}</td></tr>` : ''}</tbody></table>
+      body: `<p class="lead">For joining, fees, refunds or anything else, ask for ${c.teacher}.</p><table class="facts big"><tbody><tr><th scope="row">Phone</th><td>${phone}</td></tr><tr><th scope="row">Email</th><td>${email}</td></tr>${c.address ? `<tr><th scope="row">Address</th><td>${c.address}</td></tr>` : ''}</tbody></table>${c.phone ? `<p class="acts">${chat(asking, '')}</p>` : ''}
 <h2 id="places">Where we dance</h2><p>Ask which place your batch meets at before you come.</p><ul class="places">${where}</ul>`,
     },
     reviews: {

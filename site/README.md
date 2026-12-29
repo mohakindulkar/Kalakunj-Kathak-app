@@ -4,11 +4,11 @@ Razorpay looks at a business's website before it lets it take real payments. Thi
 
 ## Putting it online
 
-1. In `class.json`, write the batches and the places. The teacher does not want fees on the website, so nobody should put them back without asking: the fees page tells people to call or send a message.
+1. In `class.json`, write the batches and the places. The teacher does not want fees on the website, so nobody should put them back without asking: the fees page tells people to call or message on WhatsApp.
 2. The teacher reads the refund rules. If they are right, set `"refundsApproved": true`.
 3. The photographs are in `site/photos`, and `src/pages.mjs` notes which ones show children. This repository is public and a photograph cannot be taken back once it is here, so before adding a new one, ask everyone in it and a parent for each child. `"photosAgreed": true` says they agreed. Crop or blur number plates, phone numbers and strangers, and keep the teacher’s number off the logo picture.
 4. Add these under Settings, Secrets and variables, Actions. They are not written in this repository, but **everyone who opens the website sees them**.
-   - `SITE_PHONE`
+   - `SITE_PHONE`, a number that is on WhatsApp: the message buttons open a chat with it
    - `SITE_EMAIL`
    - `SITE_ADDRESS` (can wait)
 5. Do part 1 of [the server’s guide](../server/README.md) and run **Server** first. The website uses the same `CLOUDFLARE_API_TOKEN`, and the address the server sets up.
